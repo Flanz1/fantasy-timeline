@@ -2,4 +2,117 @@
 
 # fantasy-timeline
 
-Created in [T3 Code](https://t3.codes).
+A web timeline for invented worlds: custom calendars, eras, events, and links out to a wiki and a globe embed.
+
+This repository holds the data format and a working demo. The demo is a static page with no server: it is not the finished site, and nothing is deployed.
+
+- [`schema/timeline.schema.json`](schema/timeline.schema.json) is the data format (JSON Schema 2020-12). Every field is described there.
+- [`examples/inara.timeline.json`](examples/inara.timeline.json) is a sample built from wiki.garmeley.com. The demo opens on it.
+- `src/core` is the calendar engine, `src/view` the timeline and info box, `src/edit` the edit mode, `src/ui` the dialogs, menu and snackbar, `src/css` the styles.
+- [`docs/design-guide.md`](docs/design-guide.md) is how it should look and behave: Material You, shared with editor.garmeley.com. [`AGENTS.md`](AGENTS.md) is how work on this repository is done.
+
+## Running the demo
+
+```
+npm install
+npm run dev      # then open the address it prints
+npm run validate # the sample against the schema
+npm run check    # types and tests
+npm run build    # static files in dist/, servable from any folder
+```
+
+**Looking around.** Drag to pan, scroll to zoom, click an event or era to read about it. The buttons at the bottom right zoom, fit everything and go full screen; **Log scale** compresses the deep past so 2.8 million years and the last decade fit on one screen. `[` and `]` step through events in order. The sun/moon button switches between light and dark; without it the page follows the system.
+
+**Editing.** Press **Edit**, then:
+
+| To | Do |
+| --- | --- |
+| move an event or era | drag it; drag an event up or down to change its track |
+| change when it starts or ends | select it, then drag either end |
+| add an event | double-click empty space, or Shift-drag to draw a span |
+| add an era | double-click or Shift-drag in the era strip |
+| change details | use the form that replaces the info box |
+| remove | select it and press Delete, or use **Delete event** in the form; **Undo** in the message that follows brings it back |
+| undo, redo | Ctrl+Z, Ctrl+Shift+Z |
+
+Dragging snaps to years, months or days depending on how far you are zoomed in. Changes are kept in this browser only, and the chip beside the name says whether they were saved. Under **More…**, **Export JSON** downloads the timeline, **Import…** loads one and **Reset to sample…** goes back to the start.
+
+**Not in the demo:** saving to a server, sign-in, more than one timeline, and forms for calendars, tracks and categories (edit those in the JSON and import it).
+
+## Layout
+
+Each part of the screen is drawn from one part of the document.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ ERA STRIP      Age of Steel        │ Modern Age              │  eras[], one row per band
+├──────────────────────────────────────────────────────────────┤
+│        ▮ Wolfsplague                                         │  events[] without end: marker
+│              ┌─────────────────────────────┐                 │  events[] with end/ongoing: bar
+│              │ Garmish Civil War           │                 │  one lane per tracks[] entry
+│              └─────────────────────────────┘                 │
+├──┬──────┬──────┬──────┬──────┬──────┬──────┬──────┬──────────┤
+│ 900          910           920         927 ▲ now             │  axis, labelled in view.axis.calendar
+├──────────────────────────────────────────────────────────────┤
+│ INFO BOX   name · date in each calendar · summary · fields   │  the selected event
+│            wiki excerpt + link · globe embed                 │  event.wiki, event.globe
+└──────────────────────────────────────────────────────────────┘
+```
+
+## Time
+
+Every date resolves to an integer **absolute day**. Day 0 is the zero point of the root calendar (the one calendar with no `epoch`); every other calendar states its own zero point as a date in another calendar. That is the whole conversion model: calendar date → absolute day → any other calendar.
+
+Calendars come in three kinds:
+
+| kind | years are | example |
+| --- | --- | --- |
+| `fixed` | built from the same months each year, plus optional leap rules | Common (10 × 40 days), Elven (4 × 90 + 40 intercalary) |
+| `lunar` | counted in months of a mean length, untied from the sun | Alder (39.5-day lunations) |
+| `observed` | proclaimed, so only exact at recorded anchors | Rakhian (Conflux to Conflux, nominally 3104 days) |
+
+Dates are written as short strings, `[~]YEAR[-MONTH[-DAY]] SUFFIX[@calendar]`:
+
+| string | means |
+| --- | --- |
+| `903PA` | the year 903PA in the default calendar |
+| `~2.8M BA` | about 2,800,000 BA |
+| `927-3-14PA` | day 14 of month 3, 927PA |
+| `1551@zuhuri` | year 1551 of the Zuhuri calendar |
+
+A date is as precise as it is written. As a `start` it means the first day of that period, as an `end` the last, so `644PA`–`652PA` covers all of 652PA.
+
+## Wiki (wiki.garmeley.com)
+
+The wiki is an Obsidian Publish site, and that shapes three things:
+
+- **Linking out.** `event.wiki` is the note's full vault path, optionally with `#Heading`. The page URL is `baseUrl` + `/` + path with spaces as `+`. A bare note name does not work in a URL.
+- **Reading in.** Notes are served as raw files, with cross-origin requests allowed, at `https://{contentHost}/access/{siteId}/{path}.md`. The info box can load a note's opening text straight from the browser.
+- **Existing dates.** The date strings accept the wiki's own notation unchanged. All 849 `data-date` values in the Complete Timeline note parse, so that note can be imported as a starting set of events.
+
+## Globe (editor.garmeley.com)
+
+`event.globe` holds the globe embed's own URL parameters (`region`, `regions`, `pins`, `routes`, `lat`, `lon`, `zoom`, `view`). The info box builds its iframe as `integrations.globe.baseUrl` + those parameters + `year`.
+
+The embed's `year` is a signed integer, so `integrations.globe.year` says how a date becomes one: `negative` sends 229BA as `-229`.
+
+The embed reads `year` only from its URL. Keeping the globe in step with the timeline therefore means replacing the iframe's address; a smoother sync needs a "set year" message added to the editor.
+
+## Embedding the timeline
+
+The page can be dropped into a wiki note the same way the globe is, as an iframe. Inside an iframe it shows only the timeline, its corner buttons and the info box: no top bar and no editing. URL parameters the demo reads:
+
+| parameter | effect |
+| --- | --- |
+| `event` | open with this event selected |
+| `from`, `to` | visible range, as date strings |
+| `scale` | `linear` or `log` |
+| `eras`, `infobox` | `0` hides that part |
+| `theme` | `light` or `dark`; embedded also `auto` (the default: follow the reader's system) |
+| `accent`, `panel`, `text` | embedded only: those colours, as hex with `#` written `%23` |
+| `embed` | `1` shows the embedded layout outside an iframe |
+| `edit` | `1` opens in edit mode |
+
+The embedded page takes its colours the way the globe embed does, from the same four tokens (`--wge-bg`, `--wge-on`, `--wge-accent`, `--wge-on-accent`), so a wiki theme that styles the globe styles the timeline too. It posts `{ type: "wge-theme-request" }` to its parent on load and accepts a `{ type: "wge-theme", theme, panel, text, accent }` reply; colours in the URL win over the page's. It also posts `{ type: "ft-select", event }` when the selection changes.
+
+Still to come: `tracks`, `categories` and `calendar` parameters.
