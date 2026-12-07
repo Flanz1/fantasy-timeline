@@ -8,11 +8,13 @@ import { Api, ApiError, NotListed, type Me } from "./api/client";
 import { needsRenewal, sessionRemembers, sessionStore, startSignIn, takeFragment } from "./api/session";
 import { SLUG } from "./core/access";
 import { parseDate, spanOf } from "./core/calendar";
+import { filterFromLists } from "./core/filter";
 import { resolveDoc } from "./core/model";
 import type { TimelineDoc } from "./core/types";
 import { Editor } from "./edit/editor";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
 import { parseThemeMessage, themeParams, themeVars } from "./ui/embed-theme";
+import { wireFilter } from "./ui/filter";
 import { fillIcons, icon, setIcon } from "./ui/icons";
 import { wireMenu } from "./ui/menu";
 import { peopleDialog } from "./ui/people";
@@ -170,6 +172,8 @@ function refreshThemeButton(): void {
 fillIcons();
 const view = new TimelineView($("stage"));
 const panel = $("panel");
+const filterUi = wireFilter($<HTMLButtonElement>("filter"), $("filter-panel"), { doc: () => doc, get: () => view.filter, set: (f) => view.setFilter(f) });
+view.onFilterChange = () => filterUi.refresh();
 const editor = new Editor({
   view,
   panel,
@@ -302,6 +306,9 @@ setSaveState(loaded.state);
 refreshThemeButton();
 const scale = params.get("scale");
 if (scale === "log" || scale === "linear") view.setScale(scale);
+
+// ?tracks=ilrakhan,behera and ?categories=war open it showing only those.
+if (params.has("tracks") || params.has("categories")) view.setFilter(filterFromLists(doc, params.get("tracks"), params.get("categories")));
 
 // ?from=900PA&to=927PA and ?event=<id> choose what the timeline opens on.
 try {
