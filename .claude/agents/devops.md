@@ -9,7 +9,7 @@ Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook win
 
 ## Ownership
 - When asked, retarget or rebase stacked PRs after a base PR merges.
-- Own `.github/workflows/`, `scripts/` (validation, builds), dependencies/lockfiles (`package-lock.json`), releases/deploys (none yet: the demo is not deployed; the target is timeline.garmeley.com).
+- Own `.github/workflows/`, `scripts/` (validation, builds), dependencies/lockfiles (`package-lock.json`), releases/deploys (`deploy.yml` publishes `master` to GitHub Pages, target timeline.garmeley.com; `api.yml` deploys `worker/` to Cloudflare; setup in `docs/backend.md`).
 - Never edit application code; report needed code changes to the user.
 
 ## CI & pipelines

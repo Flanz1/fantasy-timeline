@@ -1,0 +1,211 @@
+// The People dialog: who can sign in and what each may do. It only edits a copy; "Save changes" sends the whole list
+// to the timeline API, which checks it again (src/core/access.ts) and writes content/access.json.
+
+import { ApiError, type Api, type Me, type People, type Waiting } from "../api/client";
+import { PERMISSIONS, type Permission } from "../core/access";
+import { h } from "../view/dom";
+import { buildDialog, openDialog } from "./dialog";
+import { showSnackbar } from "./snackbar";
+
+const LABELS: Record<Permission, [string, string]> = {
+  edit: ["Edit", "Create timelines and save changes to any of them"],
+  delete: ["Delete", "Delete timelines"],
+  users: ["People", "Add, change and remove people"],
+};
+
+interface Row {
+  id: number;
+  login: string;
+  permissions: Set<Permission>;
+}
+
+export function peopleDialog(api: Api, me: Me): void {
+  const { dlg, body, foot } = buildDialog("People", true);
+  const error = h("p", { class: "error small", role: "alert" });
+  const save = h("button", { type: "button", disabled: true }, "Save changes");
+  foot.append(h("button", { type: "button", class: "text", onclick: () => dlg.close("") }, "Cancel"), save);
+  body.append(h("p", { class: "small" }, "Loading…"));
+  openDialog(dlg, () => {});
+
+  const mine = new Set<Permission>(me.owner ? PERMISSIONS : me.permissions);
+  let rows: Row[] = [];
+  let waiting: Waiting[] = [];
+  let sha: string | null = null;
+  let owner = 0;
+  let busy = false;
+
+  const fail = (e: unknown) => {
+    error.textContent = e instanceof ApiError ? e.message : "That didn't work. Try again.";
+  };
+
+  /** Why this row can't be changed by the person signed in, or "" when it can. The API enforces the same rules. */
+  const locked = (r: Row): string => {
+    if (me.owner) return "";
+    if (r.id === owner) return "Only the owner can change the owner's entry";
+    if (r.id === me.id) return "You can't change your own entry";
+    return [...r.permissions].every((p) => mine.has(p)) ? "" : "They hold a permission you don't, so you can't change their entry";
+  };
+
+  function personRow(r: Row): HTMLElement {
+    const why = locked(r);
+    return h(
+      "li",
+      { title: why || undefined },
+      h("span", { class: "who" }, r.login),
+      ...PERMISSIONS.map((p) =>
+        h(
+          "label",
+          { class: "check", title: LABELS[p][1] },
+          h("input", {
+            type: "checkbox",
+            checked: r.permissions.has(p),
+            disabled: !!why || !mine.has(p),
+            onchange: (e: Event) => {
+              if ((e.target as HTMLInputElement).checked) r.permissions.add(p);
+              else r.permissions.delete(p);
+              touched();
+            },
+          }),
+          LABELS[p][0],
+        ),
+      ),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "ghost danger",
+          disabled: !!why,
+          "aria-label": `Remove ${r.login}`,
+          onclick: () => {
+            rows = rows.filter((x) => x !== r);
+            touched();
+            render();
+          },
+        },
+        "Remove",
+      ),
+    );
+  }
+
+  function add(account: { id: number; login: string }): void {
+    if (rows.some((r) => r.id === account.id)) return void (error.textContent = `${account.login} is already on the list.`);
+    if (account.id === owner) return void (error.textContent = `${account.login} is the owner, who can always do everything.`);
+    rows.push({ id: account.id, login: account.login, permissions: new Set<Permission>(mine.has("edit") ? ["edit"] : []) });
+    waiting = waiting.filter((w) => w.id !== account.id);
+    touched();
+    render();
+  }
+
+  function touched(): void {
+    error.textContent = "";
+    save.disabled = false;
+  }
+
+  function render(): void {
+    const name = h("input", { type: "text", name: "login", autocomplete: "off", spellcheck: false, placeholder: "GitHub username" });
+    const addButton = h("button", { type: "button", class: "ghost" }, "Add person");
+    const lookUp = async () => {
+      const login = name.value.trim().replace(/^@/, "");
+      if (!login || busy) return;
+      busy = true;
+      addButton.disabled = true;
+      error.textContent = "";
+      try {
+        add(await api.lookup(login));
+      } catch (e) {
+        fail(e);
+      } finally {
+        busy = false;
+        addButton.disabled = false;
+      }
+    };
+    addButton.addEventListener("click", () => void lookUp());
+    name.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      void lookUp();
+    });
+
+    body.replaceChildren(
+      rows.length
+        ? h("ul", { class: "people" }, ...rows.map(personRow))
+        : h("div", { class: "empty" }, h("p", null, "Nobody has been added yet. The owner can always sign in and do everything.")),
+      waiting.length
+        ? h(
+            "div",
+            { class: "people-asked" },
+            h("h3", null, "Asked for access"),
+            h(
+              "ul",
+              { class: "people" },
+              ...waiting.map((w) =>
+                h(
+                  "li",
+                  null,
+                  h("span", { class: "who" }, w.login),
+                  h("button", { type: "button", class: "ghost", onclick: () => add(w) }, "Add"),
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      class: "text",
+                      onclick: async () => {
+                        try {
+                          await api.dismissWaiting(w.id);
+                          waiting = waiting.filter((x) => x !== w);
+                          render();
+                        } catch (e) {
+                          fail(e);
+                        }
+                      },
+                    },
+                    "Dismiss",
+                  ),
+                ),
+              ),
+            ),
+          )
+        : "",
+      h("div", { class: "add-row" }, h("label", null, "Add someone by their GitHub username", name), addButton),
+      error,
+    );
+  }
+
+  function adopt(p: People): void {
+    rows = p.users.map((u) => ({ id: u.id, login: u.login, permissions: new Set(u.permissions) }));
+    sha = p.sha;
+    owner = p.owner;
+  }
+
+  save.addEventListener("click", async () => {
+    if (busy) return;
+    busy = true;
+    save.disabled = true;
+    error.textContent = "";
+    try {
+      await api.savePeople(
+        rows.map((r) => ({ id: r.id, permissions: PERMISSIONS.filter((p) => r.permissions.has(p)) })),
+        sha,
+      );
+      dlg.close("");
+      showSnackbar("Saved who has access");
+    } catch (e) {
+      fail(e);
+      save.disabled = false;
+    } finally {
+      busy = false;
+    }
+  });
+
+  void Promise.all([api.people(), api.waiting().catch(() => [] as Waiting[])]).then(
+    ([p, w]) => {
+      adopt(p);
+      waiting = w.filter((x) => x.id !== owner && !rows.some((r) => r.id === x.id));
+      render();
+    },
+    (e) => {
+      body.replaceChildren(error);
+      fail(e);
+    },
+  );
+}

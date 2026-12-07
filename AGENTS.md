@@ -6,8 +6,8 @@ Canonical instructions for `Flanz1/fantasy-timeline` in vanilla T3 Code (Claude 
 - Work directly on the user's request in the current thread and worktree—do **not** launch extra top-level threads via `t3_thread_launch` unless the user explicitly asks for a new thread.
 - Before editing files in an area, read its matching playbook in `.claude/agents/` for domain invariants, security constraints, verification steps, and approval gates:
   - `schema/`, `src/core/types.ts` data types, `examples/`, `scripts/validate.mjs` → `.claude/agents/schema.md`
-  - `worker/` (none yet: the demo has no server) API, auth/session tokens, rate limiting → `.claude/agents/worker.md`
-  - `src/core/` calendar engine and model, `src/view/` timeline canvas and info box, `src/edit/` edit mode, `src/main.ts`, `tests/` → `.claude/agents/frontend.md`
+  - `worker/` API, auth/session tokens, rate limiting, `src/core/access.ts` permission rules, `tests/worker.test.ts` → `.claude/agents/worker.md` and `docs/backend.md`
+  - `src/core/` calendar engine and model, `src/view/` timeline canvas and info box, `src/edit/` edit mode, `src/api/` the page's API client and sign-in, `src/main.ts`, `tests/` → `.claude/agents/frontend.md`
   - Stylesheets (`src/css/`), theme tokens, layout, presentational markup (`index.html`), icons/assets, UI copy, UX flows, accessibility → `.claude/agents/ui-ux.md` and `docs/design-guide.md`
   - `.github/workflows/`, `scripts/`, builds, deploys, dependencies/lockfiles → `.claude/agents/devops.md`
 - For cross-layer features, implement and verify in order: `schema` → `worker` → `frontend` / `ui-ux`.

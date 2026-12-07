@@ -1,6 +1,7 @@
 name: Checks
 
-# Pull requests (and manual runs): the sample against the schema, types, tests and a build. Nothing is deployed.
+# Pull requests (and manual runs): the sample and content/ against the schemas, types, tests and a build. Nothing is deployed
+# from here: .github/workflows/deploy.yml publishes master, api.yml the timeline API.
 on:
   pull_request:
   workflow_dispatch:
