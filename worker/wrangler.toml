@@ -1,0 +1,40 @@
+# The timeline API: sign-in with GitHub and saving timelines to this repository. Deployed by .github/workflows/api.yml.
+# Secrets (set by that workflow from the repository's secrets): APP_PRIVATE_KEY, APP_CLIENT_SECRET, SESSION_KEY.
+name = "fantasy-timeline-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+# The API lives on its own address on Marko's domain. Cloudflare creates the DNS record and the certificate on the
+# first deploy; the deploy token needs Zone → Workers Routes → Edit for garmeley.com.
+workers_dev = false
+
+[[routes]]
+pattern = "timeline-api.garmeley.com"
+custom_domain = true
+
+[vars]
+REPO = "Flanz1/fantasy-timeline"
+BRANCH = "master"
+OWNER_ID = "45669787"
+# Where the sign-in may send people back to: the site, and nothing else. Comma-separated.
+SITE_URLS = "https://timeline.garmeley.com/"
+# APP_ID and APP_CLIENT_ID come from the workflow (repository variables), so they aren't hard-coded here.
+
+# People who signed in but aren't on the list yet (the People dialog's "Asked for access").
+[[kv_namespaces]]
+binding = "WAITING"
+id = "ca784f3ab76d431b8e740d10ff114992"
+
+# Rate limit across all Worker instances (the code also counts per instance, so this is optional).
+# One key per caller address and endpoint group; the Worker answers 429 over the limit.
+[[unsafe.bindings]]
+name = "RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "2001"
+simple = { limit = 300, period = 60 }
+
+# The sign-in endpoints (/auth/*) get their own, stricter limit across instances.
+[[unsafe.bindings]]
+name = "AUTH_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "2002"
+simple = { limit = 20, period = 60 }

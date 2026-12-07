@@ -1,0 +1,143 @@
+# Backend: sign-in, saving and deploys
+
+The site is static files on GitHub Pages. Everything that needs a server goes through the **timeline API**, a small
+Cloudflare Worker in `worker/`. It works the way the globe editor's admin API does (`Flanz1/world-globe-embed`):
+people **sign in with GitHub**, and the API is the only thing that writes to the repository. It checks each save and
+commits it as the site's **GitHub App**, credited to the person who made it.
+
+```
+browser ── GET timelines/<id>.json ─────────────▶ GitHub Pages (built from master by deploy.yml)
+   │
+   └── sign in, read the newest version, Save ──▶ timeline API (Cloudflare Worker, worker/)
+                                                     │  checks permissions, schema and model rules
+                                                     └─ commits content/… to master as the GitHub App
+                                                          └─ the push runs deploy.yml → the site updates
+```
+
+- `content/timelines/<id>.timeline.json` are the saved timelines; `content/access.json` is who may do what.
+- A reader never talks to the API: the page loads the copy the site was built with. Until a timeline has been saved
+  the site shows the bundled sample (`examples/inara.timeline.json`); the first **Save** puts it in `content/`.
+- Without `VITE_API` at build time (local `npm run dev`, a fork) the page is the old demo: edits stay in the browser.
+
+## Signing in and permissions
+
+**Sign in…** in the top bar goes to GitHub and comes back with a session: a token the API signs with `SESSION_KEY`.
+It lasts 12 hours in that tab, or 30 days rolling with **Keep me signed in**. The person's GitHub token is never
+kept; the API only learns their account id and username. Sign-in is off inside an iframe.
+
+| Permission | Lets someone |
+|---|---|
+| `edit` | create timelines and save changes to any of them |
+| `delete` | delete timelines (API only for now; the page has no button) |
+| `users` | open **People…** and add, change or remove people, but only with permissions they hold themselves, and never their own entry or the owner's |
+
+The repository owner (`OWNER_ID` in `worker/wrangler.toml`) can always do everything, whatever `access.json` says.
+Someone listed with no permissions can sign in and read. Someone who signs in before they are added is told they are
+waiting and shows up under **Asked for access** in the People dialog. Removing someone takes effect on their next
+save, even while they are still signed in.
+
+The rules live in `src/core/access.ts` and are enforced in the API; the page only hides what someone can't do.
+
+## Saving
+
+**Save** (edit mode) sends the whole timeline in one request. The API refuses it unless the person has `edit`, it
+matches `schema/timeline.schema.json`, it passes the rules in `src/core/model.ts` (unique ids, references that
+resolve, an end not before its start, calendars that work out) and the limits in `worker/src/check.ts`. Then it
+commits the file. Each save names the version it was made on; if someone else saved in between, the answer is `409`
+and the page asks before replacing their version. Unsaved changes are kept as a draft in the browser.
+
+A save is a push to `master`, so `deploy.yml` rebuilds the site: readers see it a minute or two later, and the person
+who saved sees it at once (signed in, the page reads the newest version from the API).
+
+## API reference
+
+Base address `https://timeline-api.garmeley.com`. Authentication: `Authorization: Bearer <session token>` on every
+route except `/`, `/auth/*` and `OPTIONS`. Errors are JSON `{ "message": "…" }` with the HTTP status. CORS allows the
+origins in `SITE_URLS`. Rate limit per caller IP: 20 requests a minute on `/auth/*`, 300 a minute on the rest (`429`
+with `Retry-After: 60`).
+
+| Method and path | Who | What |
+|---|---|---|
+| `GET /` | anyone | Plain-text hello. |
+| `GET /auth/login?return=&nonce=` | anyone | Starts GitHub sign-in. `return` must be under `SITE_URLS`; `remember=1` asks for the 30-day session. |
+| `GET /auth/callback` | anyone | Finishes sign-in and redirects to `return` with `#session=…&nonce=…` (or `#signin-error=…`). |
+| `GET /session` | signed in | `{ id, login, owner, permissions, repo, branch }`. Not on the list: `403` with `notListed`, and they join the waiting list. |
+| `POST /session/refresh` | signed in | Renews a "Keep me signed in" session: `{ session, exp }`. Others come back unchanged. |
+| `GET /timelines` | listed | `[{ id, sha }]` on the branch. |
+| `GET /timelines/<id>` | listed | `{ id, sha, doc }` as it is on the branch now. |
+| `PUT /timelines/<id>` | `edit` | Body `{ doc, base, message? }`; `base` is the `sha` last read, `null` for a new timeline. `201`/`200` with `{ id, sha, commit }`, `409` when the file moved on, `422` with `errors: […]` when the timeline is refused. |
+| `DELETE /timelines/<id>` | `delete` | Body `{ base }`. The file stays in the repository's history. |
+| `GET /access` | `users` | `{ users, sha, owner }`. |
+| `PUT /access` | `users` | Body `{ users: [{ id, permissions }], base }`. The API fills in the username GitHub has for a new id and who added them. |
+| `GET /users/<login>` | `users` | A GitHub account by username: `{ id, login }`. People only. |
+| `GET /waiting`, `DELETE /waiting/<id>` | `users` | People who asked for access; dismiss one. |
+
+Bindings and settings (`worker/wrangler.toml`): `REPO`, `BRANCH`, `OWNER_ID`, `SITE_URLS` (vars); `APP_ID`,
+`APP_CLIENT_ID`, `APP_PRIVATE_KEY`, `APP_CLIENT_SECRET` (the GitHub App); `SESSION_KEY` (32+ characters; changing it
+signs everyone out); `WAITING` (KV, the waiting list; written once per new person); `RATE_LIMITER`,
+`AUTH_RATE_LIMITER` (optional).
+
+`worker/src/generated/validators.js` is built from `schema/*.json` by `npm run worker:validators` (Workers can't
+compile schemas at run time). Run it after changing a schema; `tests/validators.test.ts` fails if you forget.
+`tests/worker.test.ts` runs the real handler in Node against the in-memory GitHub in `tests/mock-github.ts`.
+
+## One-time setup (repository owner)
+
+Until this is done both deploy workflows skip themselves with a notice, and nothing else changes.
+
+### 1. GitHub App
+
+Either reuse the globe editor's App or make a new one (**GitHub → Settings → Developer settings → GitHub Apps**).
+
+- **Reusing "World Globe Admin":** add `https://timeline-api.garmeley.com/auth/callback` as a second **Callback
+  URL**, then **Install App → Configure** and add `fantasy-timeline` to its repositories. The App ID, Client ID,
+  private key and client secret are the ones `world-globe-embed` already uses (generate a second private key and
+  client secret rather than copying them out of anywhere).
+- **A new App:** Homepage `https://timeline.garmeley.com/`, Callback URL
+  `https://timeline-api.garmeley.com/auth/callback`, leave **Expire user authorization tokens** on, untick
+  **Webhook → Active**, Repository permissions **Contents: Read and write** only, installable on **Any account**
+  (other people can't sign in with a private App). Generate a client secret and a private key, then install it on
+  `fantasy-timeline` only.
+
+### 2. Repository secrets and variables
+
+**fantasy-timeline → Settings → Secrets and variables → Actions.**
+
+| Secret | Value |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | a token from the "Edit Cloudflare Workers" template, with Zone Resources → garmeley.com |
+| `APP_PRIVATE_KEY` | the whole `.pem` file |
+| `APP_CLIENT_SECRET` | the App's client secret |
+| `SESSION_KEY` | a new long random string (32+ characters); don't reuse the globe editor's |
+
+| Variable | Value |
+|---|---|
+| `CLOUDFLARE_ACCOUNT_ID` | your Cloudflare account id |
+| `APP_ID` | the App ID |
+| `APP_CLIENT_ID` | the Client ID |
+| `API_URL` | `https://timeline-api.garmeley.com` |
+
+The KV namespace for the waiting list (`fantasy-timeline-waiting`) already exists and is set in
+`worker/wrangler.toml`. The API's DNS record and certificate are created by its first deploy.
+
+### 3. GitHub Pages and the site address
+
+1. **fantasy-timeline → Settings → Pages → Source: GitHub Actions.** The repository is private; Pages on a private
+   repository needs GitHub Pro (or make the repository public).
+2. **Cloudflare → garmeley.com → DNS:** `CNAME` `timeline` → `flanz1.github.io`, **DNS only** (grey cloud).
+3. **Settings → Pages → Custom domain:** `timeline.garmeley.com`, then **Enforce HTTPS** once the certificate is
+   ready. (Verify the domain under your profile's **Settings → Pages** first, as for `editor.garmeley.com`.)
+
+Sign-in only returns to addresses under `SITE_URLS`. To try the site at `flanz1.github.io/fantasy-timeline/` before
+the domain is set up, add that address to `SITE_URLS` (comma-separated) for the time being.
+
+### 4. Deploy
+
+**Actions → Timeline API → Run workflow**, then **Actions → Deploy → Run workflow** (so the page is built with
+`API_URL`). Open the site, **Sign in…**, **Edit**, **Save**: the first save creates
+`content/timelines/inara.timeline.json`.
+
+### 5. Branch rules
+
+If `master` is protected (pull requests required), give the GitHub App a bypass: saves are commits it pushes
+straight to `master`.

@@ -58,7 +58,8 @@ as one. New UI follows these rules; the design review checks plans and PRs again
 
 ## Names (use exactly these)
 Timeline, event, era, track, category, calendar, info box, *Log scale*, *Fit everything*, *Export JSON*, *Import…*,
-*Reset to sample…*.
+*Reset to sample…*; on the deployed site also *Sign in…*, *Sign out*, *Save*, *People…* and *Discard my changes…*
+(which takes the place of *Reset to sample…*).
 - An **event** has a start and may have an end; an **era** is a named span in the strip along the top; a **track** is
   one horizontal lane of events. A row of the era strip is a *row* to a person (`band` in the data).
 - Code, files and addresses keep the schema's names (`band`, `importance`, `ongoing`). Only what a person reads
@@ -68,10 +69,13 @@ Timeline, event, era, track, category, calendar, info box, *Log scale*, *Fit eve
 On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner buttons, form fields, menus).
 
 ## The timeline page
-- Top bar: the timeline's name, the save chip, then the tools on the right: the sun/moon button and **Edit**.
-- The save chip always shows the save state: the untouched sample (words only), saved in this browser (tick), not
-  saved (“!” on the error container, says why); never colour alone. Under 600 px it shows only its icon; its words stay
-  for screen readers and as its tooltip.
+- Top bar: the timeline's name, the save chip, then the tools on the right: the sun/moon button and **Edit**. On
+  the deployed site a reader sees **Sign in…** (outlined) instead of Edit; signed in, their username (a text button
+  that opens a menu: People…, Sign out) sits before Edit.
+- The save chip always shows the save state: the untouched sample (words only), saved (tick), not saved (“!” on the
+  error container, says why); on the deployed site also unsaved changes (“!” on the warn container) and saving
+  (words only). Never colour alone. Under 600 px it shows only its icon; its words stay for screen readers and as its
+  tooltip. A reader who can't edit sees no chip.
 - The era strip is the top of the canvas, the axis its bottom; tracks are lanes between them with their name at the
   top left of the lane.
 - Corner buttons sit bottom right, above the axis, in one floating pill: *Log scale* (a toggle), *Fit everything*,
@@ -83,12 +87,14 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
 ## Edit mode
 - Top bar: the name, the save chip, Undo, Redo (icon buttons, key in the tooltip, `aria-keyshortcuts`), **+ Event**,
   **More…** (Export JSON, Import…, then Reset to sample…) and **Done**. No light/dark button while editing. Under
-  600 px the name is visually hidden.
+  600 px the name is visually hidden. On the deployed site **Save** (tonal) sits before More…; it is disabled, with
+  a title saying why, when there is nothing to save. Done stays the one filled button.
 - A hint bar at the bottom centre of the timeline names what is selected and the next step (light on dark in both
   themes, with its own fixed colours). When there is no room beside the corner buttons it sits above them.
 - The edit form replaces the info box and keeps one height, so the timeline never jumps while clicking around.
 - Reversible edits need no confirm: deleting an event or era shows the snackbar with Undo. Only *Reset to sample…*
-  asks first, because it also drops the undo history.
+  (*Discard my changes…*) asks first, because it also drops the undo history, and so does saving over a version
+  someone else saved in the meantime.
 
 ## Embed
 - Colours: the four base tokens of the globe embed, `--wge-bg`, `--wge-on`, `--wge-accent`, `--wge-on-accent`, and

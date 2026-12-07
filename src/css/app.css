@@ -10,6 +10,9 @@
 .save-chip[data-state="sample"] { padding-left: 10px; }
 .save-chip[data-state="saved"] svg { color: var(--app-ok); }
 .save-chip[data-state="failed"] { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); border-color: transparent; }
+.save-chip[data-state="unsaved"] { background: var(--app-warn-container); color: var(--app-on-warn-container); border-color: transparent; }
+.save-chip[data-state="saving"] { padding-left: 10px; }
+.save-chip[hidden] { display: none; }
 .tools { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 4px; overflow-x: auto; scrollbar-width: none; }
 .tools::-webkit-scrollbar { display: none; }
 #edit-tools { display: contents; }
@@ -79,7 +82,7 @@
   .lead { gap: 8px; }
   /* The chip keeps its icon; its words stay for screen readers and as its tooltip. */
   .save-chip { padding: 2px; border-color: transparent; }
-  .save-chip[data-state="sample"] { display: none; }
+  .save-chip[data-state="sample"], .save-chip[data-state="saving"] { display: none; }
   .save-chip .words, .editing .topbar h1 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .tools { gap: 6px; }
   /* Too narrow to sit beside the dates: the checkbox takes its own line. */

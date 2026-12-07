@@ -4,11 +4,12 @@
 
 A web timeline for invented worlds: custom calendars, eras, events, and links out to a wiki and a globe embed.
 
-This repository holds the data format and a working demo. The demo is a static page with no server: it is not the finished site, and nothing is deployed.
+This repository holds the data format, the page, and the backend that lets people sign in with GitHub and save timelines to it. The site is static files on GitHub Pages (target: timeline.garmeley.com) plus a small Cloudflare Worker; run locally, the page is a demo with no server.
 
 - [`schema/timeline.schema.json`](schema/timeline.schema.json) is the data format (JSON Schema 2020-12). Every field is described there.
 - [`examples/inara.timeline.json`](examples/inara.timeline.json) is a sample built from wiki.garmeley.com. The demo opens on it.
-- `src/core` is the calendar engine, `src/view` the timeline and info box, `src/edit` the edit mode, `src/ui` the dialogs, menu and snackbar, `src/css` the styles.
+- `src/core` is the calendar engine, `src/view` the timeline and info box, `src/edit` the edit mode, `src/ui` the dialogs, menu and snackbar, `src/css` the styles, `src/api` the page's side of the backend.
+- `worker/` is the timeline API (sign-in, permissions, saving), `content/` the saved timelines and the access list. [`docs/backend.md`](docs/backend.md) explains how they fit together, the API, and the one-time setup.
 - [`docs/design-guide.md`](docs/design-guide.md) is how it should look and behave: Material You, shared with editor.garmeley.com. [`AGENTS.md`](AGENTS.md) is how work on this repository is done.
 
 ## Running the demo
@@ -37,7 +38,9 @@ npm run build    # static files in dist/, servable from any folder
 
 Dragging snaps to years, months or days depending on how far you are zoomed in. Changes are kept in this browser only, and the chip beside the name says whether they were saved. Under **More…**, **Export JSON** downloads the timeline, **Import…** loads one and **Reset to sample…** goes back to the start.
 
-**Not in the demo:** saving to a server, sign-in, more than one timeline, and forms for calendars, tracks and categories (edit those in the JSON and import it).
+**On the deployed site** editing needs a sign-in: **Sign in…**, then **Edit**. Changes are kept as a draft in the browser until **Save** commits them to the repository; the site shows them a minute or two later. **People…** (under your username) is where the owner adds others. See [`docs/backend.md`](docs/backend.md).
+
+**Not there yet:** a list of timelines to pick from (open one with `?t=<id>` or `/v/<id>/`; importing a file with a new id and saving it creates one), and forms for calendars, tracks and categories (edit those in the JSON and import it).
 
 ## Layout
 
@@ -104,6 +107,7 @@ The page can be dropped into a wiki note the same way the globe is, as an iframe
 
 | parameter | effect |
 | --- | --- |
+| `t` | which saved timeline to show (the same as the address `/v/<id>/`); without it, the first one |
 | `event` | open with this event selected |
 | `from`, `to` | visible range, as date strings |
 | `scale` | `linear` or `log` |
@@ -111,7 +115,7 @@ The page can be dropped into a wiki note the same way the globe is, as an iframe
 | `theme` | `light` or `dark`; embedded also `auto` (the default: follow the reader's system) |
 | `accent`, `panel`, `text` | embedded only: those colours, as hex with `#` written `%23` |
 | `embed` | `1` shows the embedded layout outside an iframe |
-| `edit` | `1` opens in edit mode |
+| `edit` | `1` opens in edit mode (on the deployed site: once signed in) |
 
 The embedded page takes its colours the way the globe embed does, from the same four tokens (`--wge-bg`, `--wge-on`, `--wge-accent`, `--wge-on-accent`), so a wiki theme that styles the globe styles the timeline too. It posts `{ type: "wge-theme-request" }` to its parent on load and accepts a `{ type: "wge-theme", theme, panel, text, accent }` reply; colours in the URL win over the page's. It also posts `{ type: "ft-select", event }` when the selection changes.
 

@@ -1,0 +1,95 @@
+name: Deploy
+
+# Builds the site and publishes it to GitHub Pages on every push to master: code merged through a pull request, and
+# every timeline saved from the page (the timeline API commits it to content/). Does nothing until Pages is switched
+# on for the repository (docs/backend.md).
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# Each job asks for what it needs below.
+permissions: {}
+
+# One run at a time, plus at most one waiting: a newer push replaces the waiting run and the running one is never
+# cancelled, so a burst of saves publishes twice at most and the newest commit always goes out last.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      ready: ${{ steps.ready.outputs.ready }}
+    steps:
+      - name: Check that Pages is switched on
+        id: ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh api "repos/$REPO/pages" --silent 2>/dev/null; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Site not deployed::GitHub Pages isn't switched on for this repository: Settings → Pages → Source → GitHub Actions (docs/backend.md)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - if: steps.ready.outputs.ready == 'true'
+        run: npm ci
+
+      - name: Validate the timelines and the access list
+        if: steps.ready.outputs.ready == 'true'
+        run: npm run validate
+
+      - name: Typecheck and test
+        if: steps.ready.outputs.ready == 'true'
+        run: npm run check
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        if: steps.ready.outputs.ready == 'true'
+
+      # The build uses relative paths, so it works at <user>.github.io/<repo>/ and on a custom domain alike.
+      - name: Build
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          # The timeline API (worker/) the page signs in and saves through. Empty: the site is the read-only demo.
+          VITE_API: ${{ vars.API_URL }}
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    # Only master deploys: a run on another branch (to test this workflow) stops after the build.
+    if: needs.build.outputs.ready == 'true' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
