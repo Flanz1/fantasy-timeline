@@ -48,6 +48,7 @@ let editing = false;
 
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
 const urlTheme = themeParams(location.search);
+const urlPinned = urlTheme.theme === "light" || urlTheme.theme === "dark";
 root.classList.toggle("embed", embedded);
 
 function setVars(vars: Record<string, string>): void {
@@ -320,8 +321,12 @@ if (embedded) {
     if (e.source !== window.parent) return;
     const m = parseThemeMessage(e.data);
     if (!m) return;
-    if (m.theme && !urlTheme.theme) root.dataset.wgeTheme = m.theme;
-    setVars(themeVars({ ...m.colours, ...urlTheme.colours }));
+    // Only ?theme=light or dark pins the mode; "auto" follows the page.
+    if (m.theme && !urlPinned) root.dataset.wgeTheme = m.theme;
+    // Each message is the page's whole theme: a colour it no longer sends goes back to the default.
+    const vars = themeVars({ ...m.colours, ...urlTheme.colours });
+    for (const name of ["--wge-bg", "--wge-on", "--wge-accent", "--wge-on-accent"]) if (!(name in vars)) root.style.removeProperty(name);
+    setVars(vars);
     view.readTheme();
   });
   window.parent.postMessage({ type: "wge-theme-request" }, "*");

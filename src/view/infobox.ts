@@ -122,13 +122,14 @@ export function renderInfo(el: HTMLElement, r: Resolved, sel: Selection, opts: {
   );
 
   const wiki = doc.integrations?.wiki;
-  if (wiki && data.wiki) {
+  const wikiHref = wiki && data.wiki ? wikiUrl(wiki, data.wiki) : null;
+  if (wiki && data.wiki && wikiHref) {
     const quote = h("p", { class: "muted" }, cfg.wiki !== false ? "Loading the wiki note…" : "");
     const block = h(
       "div",
       { class: "info-wiki" },
       quote,
-      h("a", { href: wikiUrl(wiki, data.wiki), target: "_blank", rel: "noopener" }, `Read “${data.wiki.split("#")[0].split("/").pop()}” on the wiki →`),
+      h("a", { href: wikiHref, target: "_blank", rel: "noopener" }, `Read “${data.wiki.split("#")[0].split("/").pop()}” on the wiki →`),
     );
     text.append(block);
     if (cfg.wiki !== false) {
@@ -151,7 +152,8 @@ export function renderInfo(el: HTMLElement, r: Resolved, sel: Selection, opts: {
       h(
         "div",
         { class: "info-globe" },
-        h("iframe", { src: globe, title: `Globe: ${data.name}`, loading: "lazy", allow: "fullscreen" }),
+        // Sandboxed: the frame can run and open links in a new tab, but it cannot navigate this page.
+        h("iframe", { src: globe, title: `Globe: ${data.name}`, loading: "lazy", allow: "fullscreen", sandbox: "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" }),
       ),
     );
   }

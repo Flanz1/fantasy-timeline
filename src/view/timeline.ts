@@ -6,6 +6,7 @@ import { formatDay, parseDate, spanOf, toDateString, type Precision } from "../c
 import { resolveDoc, type REra, type REvent, type Resolved } from "../core/model";
 import type { TimelineDoc } from "../core/types";
 import { makeScale, type Scale, type ScaleKind } from "./scale";
+import { onColour, parseColour } from "../ui/embed-theme";
 import { makeTicks } from "./ticks";
 
 export type Selection = { type: "event" | "era"; id: string } | null;
@@ -78,11 +79,10 @@ const FONT_SMALL = '11px system-ui, "Segoe UI", sans-serif';
 const MAX_LABEL = 230;
 const MIN_SPAN_DAYS = 6;
 
-function contrastOn(hex: string): string {
-  const h = hex.replace("#", "");
-  const full = h.length === 3 ? [...h].map((c) => c + c).join("") : h;
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? "#1b1812" : "#ffffff";
+/** Near-black or white, whichever reads better on a data colour. */
+function contrastOn(color: string): string {
+  const hex = parseColour(color);
+  return hex ? onColour(hex) : "#ffffff";
 }
 
 export class TimelineView {
@@ -327,6 +327,11 @@ export class TimelineView {
     }
     const cut = text.slice(0, lo).trimEnd() + "…";
     return { text: cut, w: this.measure(cut) };
+  }
+
+  /** Text colour on a bar: the theme's own pair for the accent, else whichever of dark and light reads better. */
+  private textOn(color: string): string {
+    return color === this.theme.accent ? this.theme.onAccent : contrastOn(color);
   }
 
   private colorOf(r: REvent): string {
@@ -635,7 +640,7 @@ export class TimelineView {
         if (p.labelMode === "inside") {
           // Keep the name on screen while its bar runs off the left edge.
           const lx = Math.min(Math.max(xa + 7, 7), xb - p.labelW - 7);
-          ctx.fillStyle = contrastOn(p.color);
+          ctx.fillStyle = this.textOn(p.color);
           ctx.fillText(p.label, lx, cy + 0.5);
         }
       }
@@ -700,7 +705,7 @@ export class TimelineView {
       const visW = Math.min(r.x + r.w, w) - Math.max(r.x, 0);
       if (visW > 34) {
         const fitted = this.fitText(e.era.name, visW - 14);
-        ctx.fillStyle = contrastOn(color);
+        ctx.fillStyle = this.textOn(color);
         ctx.fillText(fitted.text, Math.max(r.x, 0) + (visW - fitted.w) / 2, r.y + (ERA_ROW - 4) / 2 + 0.5);
       }
     }

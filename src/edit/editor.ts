@@ -387,6 +387,9 @@ export class Editor implements Delegate {
           if (item && key === "end" && span.end < item.start) throw new DateError("The end is before the start.");
           if (item && key === "start" && item.endP && span.start > spanOf(item.endP).end) throw new DateError("The start is after the end.");
           this.patch(key === "end" ? { end: text, ongoing: undefined } : { start: text });
+          // The form is not rebuilt after its own change, so untick what the end date has just switched off.
+          const going = this.host.panel.querySelector<HTMLInputElement>('input[name="ongoing"]');
+          if (key === "end" && going) going.checked = false;
         } catch (e) {
           err.textContent = e instanceof Error ? e.message : String(e);
           input.setAttribute("aria-invalid", "true");

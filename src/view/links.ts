@@ -4,8 +4,19 @@
 import type { Resolved, REvent } from "../core/model";
 import type { GlobeRef, WikiIntegration } from "../core/types";
 
-/** "Folder/Note name#Heading" → the note's page on the wiki. */
-export function wikiUrl(wiki: WikiIntegration, ref: string): string {
+/** A web address from a document, or null: only http(s) may become a link or a frame (never `javascript:` and the like). */
+function webUrl(value: string): URL | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+/** "Folder/Note name#Heading" → the note's page on the wiki. Null when the wiki's address is not a web address. */
+export function wikiUrl(wiki: WikiIntegration, ref: string): string | null {
+  if (!webUrl(wiki.baseUrl)) return null;
   const [path, heading] = ref.split("#");
   const page = path
     .split("/")
@@ -18,9 +29,11 @@ const excerpts = new Map<string, Promise<string | null>>();
 
 /** The opening paragraph of a wiki note, as plain text. Null when it has none; rejects when the note cannot be read. */
 export function wikiExcerpt(wiki: WikiIntegration, ref: string): Promise<string | null> {
-  if (!wiki.contentHost || !wiki.siteId) return Promise.resolve(null);
+  // A bare host only, so the address cannot be pointed somewhere else with a path, a fragment or a user part.
+  if (!wiki.contentHost || !wiki.siteId || !/^[a-z0-9.-]+(:d+)?$/i.test(wiki.contentHost)) return Promise.resolve(null);
   const path = ref.split("#")[0];
-  const url = `https://${wiki.contentHost}/access/${wiki.siteId}/${path.split("/").map(encodeURIComponent).join("/")}.md`;
+  const url = webUrl(`https://${wiki.contentHost}/access/${encodeURIComponent(wiki.siteId)}/${path.split("/").map(encodeURIComponent).join("/")}.md`)?.href;
+  if (!url) return Promise.resolve(null);
   let p = excerpts.get(url);
   if (!p) {
     p = fetch(url)
@@ -57,7 +70,8 @@ export function globeUrl(r: Resolved, e: REvent): string | null {
   const g = r.doc.integrations?.globe;
   const ref: GlobeRef | undefined = e.ev.globe;
   if (!g || !ref) return null;
-  const url = new URL(g.baseUrl);
+  const url = webUrl(g.baseUrl);
+  if (!url) return null;
   for (const [k, v] of Object.entries(g.params ?? {})) url.searchParams.set(k, v);
   for (const [k, v] of Object.entries(ref)) {
     if (k === "year" || v === undefined) continue;
