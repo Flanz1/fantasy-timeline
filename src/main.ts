@@ -8,11 +8,13 @@ import { Api, ApiError, NotListed, type Me } from "./api/client";
 import { needsRenewal, sessionRemembers, sessionStore, startSignIn, takeFragment } from "./api/session";
 import { SLUG } from "./core/access";
 import { parseDate, spanOf } from "./core/calendar";
+import { filterFromLists } from "./core/filter";
 import { resolveDoc } from "./core/model";
 import type { TimelineDoc } from "./core/types";
 import { Editor } from "./edit/editor";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
 import { parseThemeMessage, themeParams, themeVars } from "./ui/embed-theme";
+import { wireFilter } from "./ui/filter";
 import { fillIcons, icon, setIcon } from "./ui/icons";
 import { wireMenu } from "./ui/menu";
 import { peopleDialog } from "./ui/people";
@@ -21,6 +23,7 @@ import { renderInfo } from "./view/infobox";
 import { TimelineView, type Selection } from "./view/timeline";
 
 const THEME_STORE = "fantasy-timeline:theme";
+const INFO_STORE = "fantasy-timeline:infobox";
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
@@ -170,6 +173,9 @@ function refreshThemeButton(): void {
 fillIcons();
 const view = new TimelineView($("stage"));
 const panel = $("panel");
+const dock = $("dock");
+const filterUi = wireFilter($<HTMLButtonElement>("filter"), $("filter-panel"), { doc: () => doc, get: () => view.filter, set: (f) => view.setFilter(f) });
+view.onFilterChange = () => filterUi.refresh();
 const editor = new Editor({
   view,
   panel,
@@ -228,9 +234,9 @@ function setSaveState(state: SaveState, why?: string): void {
 
 function renderPanel(): void {
   const hidden = params.get("infobox") === "0" || doc.view?.infoBox?.show === false;
-  panel.hidden = hidden && !editing;
+  dock.hidden = hidden && !editing;
   renderHint();
-  if (panel.hidden) return;
+  if (dock.hidden) return;
   if (editing && editor.render()) return;
   renderInfo(panel, view.resolved, view.selection, { onAdd: editing ? () => editor.addEventInView() : undefined });
 }
@@ -303,6 +309,9 @@ refreshThemeButton();
 const scale = params.get("scale");
 if (scale === "log" || scale === "linear") view.setScale(scale);
 
+// ?tracks=ilrakhan,behera and ?categories=war open it showing only those.
+if (params.has("tracks") || params.has("categories")) view.setFilter(filterFromLists(doc, params.get("tracks"), params.get("categories")));
+
 // ?from=900PA&to=927PA and ?event=<id> choose what the timeline opens on.
 try {
   const from = params.get("from");
@@ -353,6 +362,36 @@ document.addEventListener("fullscreenchange", () => {
   fullscreen.setAttribute("aria-label", label);
   fullscreen.title = label;
 });
+
+// ---- info box ----------------------------------------------------------------
+// One height, whatever it shows; the arrow makes it taller and back. The choice is kept in this browser (not embedded).
+
+function setExpanded(on: boolean): void {
+  const button = $("expand");
+  const label = on ? "Collapse the info box" : "Expand the info box";
+  dock.classList.toggle("expanded", on);
+  setIcon(button, on ? "chevron-down" : "chevron-up");
+  button.setAttribute("aria-expanded", String(on));
+  button.setAttribute("aria-label", label);
+  button.title = label;
+}
+
+$("expand").onclick = () => {
+  const on = !dock.classList.contains("expanded");
+  setExpanded(on);
+  if (embedded) return;
+  try {
+    if (on) localStorage.setItem(INFO_STORE, "expanded");
+    else localStorage.removeItem(INFO_STORE);
+  } catch {
+    // Without storage the choice lasts for this visit.
+  }
+};
+try {
+  if (!embedded && localStorage.getItem(INFO_STORE) === "expanded") setExpanded(true);
+} catch {
+  // Without storage the info box starts at its usual height.
+}
 
 // ---- top bar -----------------------------------------------------------------
 
