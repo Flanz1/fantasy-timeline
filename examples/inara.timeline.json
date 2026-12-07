@@ -1,0 +1,261 @@
+{
+  "$schema": "../schema/timeline.schema.json",
+  "version": 1,
+  "id": "inara",
+  "title": "Inara",
+  "description": "Sample built from wiki.garmeley.com: the calendars from the Calendars note and a handful of entries from the Complete Timeline.",
+
+  "defaultCalendar": "common",
+  "now": "927PA",
+
+  "calendars": [
+    {
+      "id": "common",
+      "name": "Common Calendar",
+      "kind": "fixed",
+      "description": "400 days, 10 months of 40 days, no year 0. Counted from the Eruption of Al-Akka.",
+      "yearCount": {
+        "zeroYear": false,
+        "before": { "suffix": "BA" },
+        "after": { "suffix": "PA" }
+      },
+      "months": [{ "days": 40, "repeat": 10 }]
+    },
+    {
+      "id": "zuhuri",
+      "name": "Zuhuri Calendar",
+      "kind": "fixed",
+      "description": "400 days in forty Rays of ten. Counted from 624BA, so 927PA is year 1551. The year turns on the longest day; give the epoch a month and day once that day's place in the Common year is settled.",
+      "epoch": "624BA",
+      "monthTerm": "Ray",
+      "months": [{ "days": 10, "repeat": 40 }]
+    },
+    {
+      "id": "elven",
+      "name": "Elven Calendar",
+      "kind": "fixed",
+      "description": "Four seasons of 90 days, then 40 intercalary days while Sarhen is hidden. PLACEHOLDER epoch: the wiki does not say where the Elbae year count starts.",
+      "epoch": "1PA",
+      "monthTerm": "Season",
+      "months": [
+        { "days": 90, "repeat": 4 },
+        { "days": 40, "intercalary": true }
+      ]
+    },
+    {
+      "id": "alder",
+      "name": "Alder Calendar",
+      "kind": "lunar",
+      "description": "Months follow Luna Major, about 39.5 days each. Current count from about 819PA. PLACEHOLDER monthsPerYear: the wiki does not say how many months make an Alder year.",
+      "epoch": "~819PA",
+      "yearCount": { "zeroYear": true },
+      "lunation": 39.5,
+      "monthsPerYear": 10
+    },
+    {
+      "id": "rakhian",
+      "name": "Rakhian Calendar",
+      "kind": "observed",
+      "description": "A year runs from one proclaimed Conflux to the next, reckoned at 3104 solar days. Year 0 is the founding of Rakh in 881BA. Add an anchor for each year the Alwazattar Tablets fix to a known day.",
+      "epoch": "881BA",
+      "yearCount": { "zeroYear": true },
+      "nominalYearDays": 3104,
+      "anchors": []
+    }
+  ],
+
+  "eras": [
+    { "id": "age-of-stone", "name": "Age of Stone", "band": "ages", "start": "~2.8M BA", "end": "5501BA", "color": "#8a8377" },
+    { "id": "age-of-bronze", "name": "Age of Bronze", "band": "ages", "start": "5500BA", "end": "1151BA", "color": "#b07a3a" },
+    { "id": "age-of-iron", "name": "Age of Iron", "band": "ages", "start": "1150BA", "end": "1BA", "color": "#5f6b78" },
+    { "id": "age-of-silver", "name": "Age of Silver", "band": "ages", "start": "1PA", "end": "579PA", "color": "#a9b4bd" },
+    { "id": "age-of-steel", "name": "Age of Steel", "band": "ages", "start": "580PA", "end": "899PA", "color": "#4d7a9c" },
+    { "id": "modern-age", "name": "Modern Age", "band": "ages", "start": "900PA", "color": "#c9a94e" },
+    {
+      "id": "era-of-thunders",
+      "name": "Era of Thunders",
+      "band": "tal",
+      "start": "229BA",
+      "end": "294PA",
+      "color": "#7b5ea7",
+      "summary": "The age of splintered rule in Tal, from the fall of the Muyra Dynasty to the victory of the Golden Empire.",
+      "wiki": "Timeline/Era of Thunders"
+    }
+  ],
+
+  "tracks": [
+    { "id": "world", "name": "The World" },
+    { "id": "ilrakhan", "name": "Ilrakhan", "wiki": "The World/Ilrakhan/Ilrakhan" },
+    { "id": "nirydia", "name": "Nirydia", "wiki": "The World/Nirydia/Nirydia" },
+    { "id": "campaigns", "name": "Campaigns" }
+  ],
+
+  "categories": [
+    { "id": "war", "name": "War or battle", "color": "#b5483f", "icon": "swords" },
+    { "id": "disaster", "name": "Disaster", "color": "#c9772b", "icon": "flame" },
+    { "id": "founding", "name": "Founding", "color": "#4f8a5b", "icon": "flag" },
+    { "id": "discovery", "name": "Discovery", "color": "#3f84a8", "icon": "compass" },
+    { "id": "campaign", "name": "Campaign", "color": "#c9a94e", "icon": "dice" }
+  ],
+
+  "events": [
+    {
+      "id": "first-stone-tools",
+      "name": "Earliest use of stone tools by the Idrim",
+      "start": "~2.8M BA",
+      "track": "world",
+      "importance": 4
+    },
+    {
+      "id": "first-alder-calendar",
+      "name": "Year 0 of the First Alder Calendar",
+      "start": "~4720BA",
+      "track": "world",
+      "wiki": "Cultures & Traditions/Traditions/Calendars#The Alder Calendar"
+    },
+    {
+      "id": "founding-of-rakh",
+      "name": "Founding of the Great City of Rakh",
+      "start": "881BA",
+      "track": "ilrakhan",
+      "category": "founding",
+      "importance": 4,
+      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Rakh"
+    },
+    {
+      "id": "first-worship-of-pen-zuhur",
+      "name": "Pen Zuhur is first worshipped around Lake Pag",
+      "start": "624BA",
+      "track": "nirydia",
+      "category": "founding",
+      "globe": { "region": "zuhurism" }
+    },
+    {
+      "id": "eruption-of-al-akka",
+      "name": "The Eruption of Al-Akka",
+      "start": "1BA",
+      "track": "ilrakhan",
+      "category": "disaster",
+      "importance": 5,
+      "summary": "The eruption from which the Common Calendar counts its years."
+    },
+    {
+      "id": "eight-years-war",
+      "name": "Eight Years War",
+      "start": "644PA",
+      "end": "652PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 4,
+      "summary": "Fought between the Kingdom of Vihr and the Kingdom of Garmeley in and around the Trollback Mountains.",
+      "fields": [
+        { "label": "Location", "value": "Trollback Mountains, Garmeley" },
+        { "label": "Result", "value": "Garmish victory. End of the line of Alfin. The Kingdom of Garmeley becomes a Duchy." }
+      ],
+      "wiki": "Politics/Wars and Conflicts/Eight Years War",
+      "globe": { "region": "vihr" }
+    },
+    {
+      "id": "battle-of-greyfields",
+      "name": "Battle of Greyfields",
+      "start": "648PA",
+      "parent": "eight-years-war",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 2,
+      "summary": "King Ahlef II of Garmeley falls and the line of Alfin ends with him.",
+      "wiki": "Politics/Wars and Conflicts/Eight Years War#The War"
+    },
+    {
+      "id": "mini-campaign-3",
+      "name": "Mini Campaign 3: The Bad Omen & The Golden Ring",
+      "start": "904PA",
+      "track": "campaigns",
+      "category": "campaign"
+    },
+    {
+      "id": "wolfsplague",
+      "name": "The Wolfsplague",
+      "start": "910PA",
+      "track": "ilrakhan",
+      "category": "disaster",
+      "summary": "Strikes Urland, Garmeley, Vihr, Grevenna and Hainach."
+    },
+    {
+      "id": "vorellan-wars",
+      "name": "Vorellan Wars",
+      "start": "910PA",
+      "end": "919PA",
+      "category": "war"
+    },
+    {
+      "id": "campaign-1",
+      "name": "Campaign 1: The Chestbearers",
+      "start": "923PA",
+      "track": "campaigns",
+      "category": "campaign",
+      "importance": 5
+    },
+    {
+      "id": "garmish-civil-war",
+      "name": "Garmish Civil War",
+      "start": "923PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 4
+    },
+    {
+      "id": "discovery-of-sirenna",
+      "name": "The Voyage of the Cylla and discovery of Sirenna",
+      "start": "924PA",
+      "track": "world",
+      "category": "discovery",
+      "importance": 4,
+      "wiki": "Timeline/The Discovery of Sirenna"
+    },
+    {
+      "id": "standoff-at-dimrods-shrine",
+      "name": "Standoff at Dimrods Shrine",
+      "start": "927PA",
+      "wiki": "Timeline/Standoff at Dimrods Shrine"
+    },
+    {
+      "id": "campaign-2",
+      "name": "Campaign 2",
+      "start": "927PA",
+      "track": "campaigns",
+      "category": "campaign",
+      "importance": 5
+    }
+  ],
+
+  "integrations": {
+    "wiki": {
+      "type": "obsidian-publish",
+      "baseUrl": "https://wiki.garmeley.com",
+      "contentHost": "publish-01.obsidian.md",
+      "siteId": "636f45b62f78875e4300ae08139bd59b"
+    },
+    "globe": {
+      "baseUrl": "https://editor.garmeley.com/v/inara/",
+      "year": { "calendar": "common", "before": "negative" },
+      "followCursor": true,
+      "params": { "timeline": "0" }
+    }
+  },
+
+  "view": {
+    "range": { "start": "900PA", "end": "927PA" },
+    "scale": "linear",
+    "axis": { "calendar": "common" },
+    "eraStrip": { "show": true, "bands": ["ages"] },
+    "infoBox": {
+      "show": true,
+      "position": "bottom",
+      "calendars": ["common", "zuhuri"],
+      "wiki": true,
+      "globe": true
+    }
+  }
+}
