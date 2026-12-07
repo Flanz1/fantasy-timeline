@@ -1,32 +1,108 @@
-// Demo entry point. Loads the sample timeline (or this browser's saved copy),
-// draws it, and wires up the top bar, the corner buttons and edit mode. There is
-// no server: edits live in localStorage and leave through Export.
+// Entry point. Shows one timeline: the copy the site was published with (timelines/<id>.json), or the bundled sample
+// when there is none, and wires up the top bar, the corner buttons and edit mode.
+// Without a timeline API (VITE_API unset: local dev, the demo) edits live in this browser's localStorage and leave
+// through Export. With one (worker/), people sign in with GitHub and Save commits the timeline to the repository.
 
 import sample from "../examples/inara.timeline.json";
+import { Api, ApiError, NotListed, type Me } from "./api/client";
+import { needsRenewal, sessionRemembers, sessionStore, startSignIn, takeFragment } from "./api/session";
+import { SLUG } from "./core/access";
 import { parseDate, spanOf } from "./core/calendar";
 import { resolveDoc } from "./core/model";
 import type { TimelineDoc } from "./core/types";
 import { Editor } from "./edit/editor";
-import { askText, confirmDialog } from "./ui/dialog";
+import { askText, confirmDialog, signInDialog } from "./ui/dialog";
 import { parseThemeMessage, themeParams, themeVars } from "./ui/embed-theme";
 import { fillIcons, icon, setIcon } from "./ui/icons";
 import { wireMenu } from "./ui/menu";
+import { peopleDialog } from "./ui/people";
 import { hideSnackbar, showSnackbar } from "./ui/snackbar";
 import { renderInfo } from "./view/infobox";
 import { TimelineView, type Selection } from "./view/timeline";
 
-const STORE = "fantasy-timeline:demo";
 const THEME_STORE = "fantasy-timeline:theme";
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
 const embedded = window.parent !== window || params.get("embed") === "1";
 
-type SaveState = "sample" | "saved" | "failed";
+/** The timeline API (worker/). Set with VITE_API at build time; empty means there is none and the page is the demo. */
+const API_URL = ((import.meta.env.VITE_API as string | undefined) ?? "").trim().replace(/\/+$/, "");
+/** With an API, timelines are saved to the repository and editing needs a sign-in. Never inside a frame: the page acts for the person signed in. */
+const online = !!API_URL && !embedded;
+// First, before anything else reads the address: the session token in #session=… is taken out of it.
+const signInResult = online ? takeFragment() : {};
+
+/** sample: untouched. saved / failed: where the last change went. unsaved, saving: online only. none: nothing to say (a reader). */
+type SaveState = "sample" | "saved" | "failed" | "unsaved" | "saving" | "none";
+
+/** The timeline this page is for: ?t=<id>, or the <id> of /v/<id>/. Null: whichever comes first. */
+function pageTimelineId(): string | null {
+  const t = params.get("t");
+  if (t && SLUG.test(t)) return t;
+  const m = /\/v\/([a-z0-9][a-z0-9-]{0,63})\/(?:index\.html)?$/.exec(location.pathname);
+  return m ? m[1] : null;
+}
+
+/** The copy the site was built with (scripts/generate-pages.mjs), or null: no such timeline, or a build without any. */
+async function published(id: string | null): Promise<TimelineDoc | null> {
+  try {
+    let which = id;
+    if (!which) {
+      const list = (await (await fetch(new URL("timelines/index.json", document.baseURI), { cache: "no-cache" })).json()) as { id?: unknown }[];
+      const first = Array.isArray(list) ? list[0]?.id : null;
+      which = typeof first === "string" && SLUG.test(first) ? first : null;
+    }
+    if (!which) return null;
+    const r = await fetch(new URL(`timelines/${which}.json`, document.baseURI), { cache: "no-cache" });
+    if (!r.ok) return null;
+    const found = (await r.json()) as TimelineDoc;
+    resolveDoc(found);
+    return found;
+  } catch {
+    return null;
+  }
+}
+
+// Unsaved work, kept in this browser. The demo keeps the whole timeline; online it is a draft on top of the saved
+// version `base`, so a save can tell when someone else saved in between.
+interface Draft {
+  base: string | null;
+  doc: TimelineDoc;
+}
+const demoKey = (id: string | null) => (id ? `fantasy-timeline:demo:${id}` : "fantasy-timeline:demo");
+const draftKey = (id: string) => `fantasy-timeline:draft:${id}`;
+
+function readDraft(id: string): Draft | null {
+  try {
+    const raw = localStorage.getItem(draftKey(id));
+    if (!raw) return null;
+    const d = JSON.parse(raw) as Draft;
+    resolveDoc(d.doc);
+    return { base: typeof d.base === "string" ? d.base : null, doc: d.doc };
+  } catch {
+    // A draft that no longer loads is ignored.
+    return null;
+  }
+}
+
+function clearDraft(id: string): void {
+  try {
+    localStorage.removeItem(draftKey(id));
+  } catch {
+    // Nothing was stored, so there is nothing to remove.
+  }
+}
+
+const wanted = pageTimelineId();
+const live = await published(wanted);
+const DEMO_STORE = demoKey(live?.id ?? null);
 
 function loadDoc(): { doc: TimelineDoc; state: SaveState } {
+  const start = live ?? (structuredClone(sample) as unknown as TimelineDoc);
+  if (online) return { doc: start, state: "none" };
   try {
-    const saved = localStorage.getItem(STORE);
+    const saved = localStorage.getItem(DEMO_STORE);
     if (saved && !embedded) {
       const doc = JSON.parse(saved) as TimelineDoc;
       resolveDoc(doc);
@@ -35,12 +111,27 @@ function loadDoc(): { doc: TimelineDoc; state: SaveState } {
   } catch {
     // A saved copy that no longer loads is ignored; the sample is shown instead.
   }
-  return { doc: structuredClone(sample) as unknown as TimelineDoc, state: "sample" };
+  return { doc: start, state: "sample" };
 }
 
 const loaded = loadDoc();
 let doc = loaded.doc;
 let editing = false;
+
+// Online: who is signed in, and the saved version the page is working on.
+let api: Api | null = null;
+let me: Me | null = null;
+/** The username of whoever is signed in, also while they wait to be added to the list. */
+let who = "";
+/** The timeline this page shows; the draft is kept under it. */
+let pageId = wanted ?? doc.id;
+/** The version in the repository the changes build on (null: not saved there yet), and the timeline it belongs to. */
+let base: string | null = null;
+let baseId = pageId;
+let dirty = false;
+let saving = false;
+let missingShown = false;
+const mayEdit = () => !online || (!!me && (me.owner || me.permissions.includes("edit")));
 
 // ---- theme -------------------------------------------------------------------
 // The page itself: light or dark follows the system, the sun/moon button overrides it, ?theme= pins it for one visit.
@@ -97,9 +188,20 @@ const editor = new Editor({
   askText,
 });
 
+/** Every change lands here. The demo saves it in this browser; online it becomes a draft until Save sends it. */
 function save(): void {
+  if (online) {
+    dirty = true;
+    try {
+      localStorage.setItem(draftKey(pageId), JSON.stringify({ base, doc } satisfies Draft));
+    } catch {
+      // Without storage the changes last until the page is closed; Save still works.
+    }
+    setSaveState("unsaved");
+    return;
+  }
   try {
-    localStorage.setItem(STORE, JSON.stringify(doc));
+    localStorage.setItem(DEMO_STORE, JSON.stringify(doc));
     setSaveState("saved");
   } catch {
     // Storage can be unavailable (private windows); the page still works, and the chip says so.
@@ -107,12 +209,21 @@ function save(): void {
   }
 }
 
-function setSaveState(state: SaveState): void {
+function setSaveState(state: SaveState, why?: string): void {
   const chip = $("save-chip");
-  const words = { sample: "Sample · your changes stay in this browser", saved: "Saved in this browser", failed: "Not saved: this browser blocks storage" }[state];
+  const words = {
+    sample: online ? "Sample · Save puts it on the site" : "Sample · your changes stay in this browser",
+    saved: online ? "Saved" : "Saved in this browser",
+    failed: why ?? (online ? "Not saved" : "Not saved: this browser blocks storage"),
+    unsaved: "Unsaved changes",
+    saving: "Saving…",
+    none: "",
+  }[state];
+  chip.hidden = state === "none";
   chip.dataset.state = state;
   chip.title = words;
-  chip.replaceChildren(...(state === "sample" ? [] : [icon(state === "saved" ? "tick" : "alert")]), Object.assign(document.createElement("span"), { className: "words", textContent: words }));
+  const mark = state === "saved" ? [icon("tick")] : state === "failed" || state === "unsaved" ? [icon("alert")] : [];
+  chip.replaceChildren(...mark, Object.assign(document.createElement("span"), { className: "words", textContent: words }));
 }
 
 function renderPanel(): void {
@@ -145,8 +256,22 @@ function refreshTools(): void {
   // Edit is an Edit-type action (tonal); Done is the one main action while editing (filled).
   $("edit").textContent = editing ? "Done" : "Edit";
   $("edit").className = editing ? "" : "tonal";
+  $("edit").hidden = !mayEdit();
   $("edit-tools").hidden = !editing;
   $("theme").hidden = editing;
+  // Online: Sign in… for a reader, the account menu once signed in, and Save while editing.
+  $("signin").hidden = !online || !!who || editing;
+  const account = $("account");
+  account.hidden = !who || editing;
+  account.textContent = who;
+  account.title = me ? `Signed in as ${who}` : `Signed in as ${who}, waiting to be added`;
+  $("people").hidden = !me || !(me.owner || me.permissions.includes("users"));
+  const saveButton = $<HTMLButtonElement>("save");
+  const nothing = !dirty && base !== null;
+  saveButton.hidden = !online;
+  saveButton.disabled = saving || nothing;
+  saveButton.title = saving ? "Saving…" : nothing ? "Nothing to save" : "Save to the site";
+  $("reset").textContent = online ? "Discard my changes…" : "Reset to sample…";
   $("title").textContent = doc.title;
   document.title = `${doc.title} · timeline`;
 }
@@ -198,7 +323,7 @@ if (startEvent && view.resolved.events.some((e) => e.ev.id === startEvent)) {
   view.select(sel, false);
   requestAnimationFrame(() => view.reveal(sel));
 }
-if (params.get("edit") === "1" && !embedded) setEditing(true);
+if (params.get("edit") === "1" && !embedded && !online) setEditing(true);
 else {
   refreshTools();
   renderPanel();
@@ -287,6 +412,21 @@ $<HTMLInputElement>("file").onchange = async (e) => {
 };
 
 $("reset").onclick = async () => {
+  if (online) {
+    const yes = await confirmDialog({
+      title: "Discard your changes?",
+      message: "Everything you changed since the last save is discarded, and so is the undo history. Export first to keep a copy.",
+      action: "Discard",
+      danger: true,
+    });
+    if (!yes) return;
+    clearDraft(pageId);
+    doc = structuredClone(loaded.doc);
+    view.select(null);
+    view.setDoc(doc, { keepView: false });
+    await openLatest();
+    return;
+  }
   const yes = await confirmDialog({
     title: "Reset to the sample?",
     message: "Everything you changed in this browser is discarded, and so is the undo history. Export first to keep a copy.",
@@ -295,17 +435,203 @@ $("reset").onclick = async () => {
   });
   if (!yes) return;
   try {
-    localStorage.removeItem(STORE);
+    localStorage.removeItem(DEMO_STORE);
   } catch {
     // Nothing was stored, so there is nothing to remove.
   }
-  doc = structuredClone(sample) as unknown as TimelineDoc;
+  doc = structuredClone(live ?? (sample as unknown as TimelineDoc));
   view.select(null);
   view.setDoc(doc, { keepView: false });
   editor.reset();
   setSaveState("sample");
   renderPanel();
 };
+
+// ---- online: sign-in, the saved version, Save ---------------------------------
+
+const said = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** The newest saved version of this timeline, with this browser's unsaved changes on top when there are any. */
+async function openLatest(): Promise<void> {
+  if (!api) return;
+  let remote: Awaited<ReturnType<Api["timeline"]>> = null;
+  try {
+    remote = await api.timeline(pageId);
+    // The address names a timeline that doesn't exist anywhere: the page shows another one (the sample), so work on that.
+    if (!remote && pageId !== doc.id) {
+      pageId = doc.id;
+      remote = await api.timeline(pageId);
+    }
+    if (remote) resolveDoc(remote.doc);
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) return signedOut();
+    showBanner(`Couldn't open the saved timeline: ${said(e)}`);
+    return;
+  }
+  const draft = readDraft(pageId);
+  // A draft keeps the version it was started on, so saving it over a newer one asks first.
+  base = draft ? draft.base : (remote?.sha ?? null);
+  baseId = pageId;
+  dirty = !!draft;
+  const next = draft?.doc ?? remote?.doc;
+  if (next) {
+    doc = next;
+    view.setDoc(doc);
+  }
+  if (remote && missingShown) $("banner").hidden = true;
+  editor.reset();
+  setSaveState(dirty ? "unsaved" : remote ? "saved" : "sample");
+  refreshTools();
+  renderPanel();
+}
+
+/** Sends the timeline to the repository. `over`: save over whatever is there now (after asking). */
+async function publish(over = false): Promise<void> {
+  if (!api || saving) return;
+  saving = true;
+  setSaveState("saving");
+  refreshTools();
+  const sent = doc;
+  try {
+    let from = sent.id === baseId ? base : null;
+    if (over) from = (await api.timeline(sent.id))?.sha ?? null;
+    const done = await api.saveTimeline(sent, from);
+    base = done.sha;
+    baseId = sent.id;
+    clearDraft(pageId);
+    if (sent.id !== pageId) {
+      // An imported timeline with another id was saved as its own timeline: this page is now that one.
+      pageId = sent.id;
+      history.replaceState(null, "", `${location.pathname}?t=${encodeURIComponent(pageId)}`);
+    }
+    dirty = doc !== sent;
+    // Changed while the save was on its way: that is the next draft.
+    if (dirty) save();
+    else setSaveState("saved");
+    $("banner").hidden = true;
+    showSnackbar(done.unchanged ? "Already saved" : "Saved. The site shows it in a minute or two.");
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) return signedOut();
+    if (e instanceof ApiError && e.status === 409) {
+      setSaveState("unsaved");
+      saving = false;
+      refreshTools();
+      // Either the timeline moved on, or (after an import) another timeline already has this id.
+      const other = sent.id !== baseId;
+      const yes = await confirmDialog({
+        title: other ? `A timeline called “${sent.id}” already exists` : "Someone else saved this timeline",
+        message: other
+          ? "Saving replaces it with the one you have open. To keep it, cancel and give yours another id before importing it."
+          : "It changed in the repository since you opened it. Saving now replaces their version with yours. To keep theirs instead, cancel and use More… → Discard my changes….",
+        action: other ? "Replace it" : "Replace theirs",
+        danger: true,
+      });
+      if (yes) await publish(true);
+      return;
+    }
+    const errors = e instanceof ApiError && Array.isArray(e.body.errors) ? (e.body.errors as unknown[]).filter((x): x is string => typeof x === "string") : [];
+    setSaveState("failed", "Not saved");
+    showBanner(`Not saved: ${errors.length ? errors.slice(0, 3).join(" ") : said(e)}${errors.length > 3 ? ` (and ${errors.length - 3} more)` : ""}`);
+  } finally {
+    saving = false;
+    refreshTools();
+  }
+}
+
+/** A remembered session is renewed when the page opens and then every few hours while it stays open. */
+let renewTimer = 0;
+function keepFresh(client: Api, token: string): void {
+  clearTimeout(renewTimer);
+  if (!sessionRemembers(token)) return;
+  let current = token;
+  const renew = async () => {
+    if (needsRenewal(current)) {
+      try {
+        current = await client.refresh();
+        sessionStore.set(current);
+      } catch {
+        // Offline or the API is down: try again later; the old token still works until it expires.
+      }
+    }
+    renewTimer = window.setTimeout(renew, 6 * 3600_000);
+  };
+  void renew();
+}
+
+/** The session ended under the page (it expired, or the signing key changed). Unsaved changes stay in this browser. */
+function signedOut(): void {
+  clearTimeout(renewTimer);
+  sessionStore.clear();
+  api = null;
+  me = null;
+  who = "";
+  if (editing) setEditing(false);
+  else refreshTools();
+  setSaveState("none");
+  showBanner("You're signed out (the session expired). Sign in again; your unsaved changes are kept in this browser.");
+}
+
+function signOut(): void {
+  clearTimeout(renewTimer);
+  sessionStore.clear();
+  location.reload();
+}
+
+/** Checks a session with the API and, for someone who may edit, opens the newest saved version. */
+async function enter(token: string, fresh: boolean): Promise<void> {
+  const client = new Api(API_URL, token);
+  try {
+    me = await client.me();
+  } catch (e) {
+    if (e instanceof NotListed) {
+      // Signed in, but nobody has added them yet: whoever manages people sees them in the People dialog.
+      who = e.login;
+      refreshTools();
+      if (!fresh) return;
+      const out = await confirmDialog({
+        title: "Waiting for access",
+        message: `You're signed in as ${e.login}, but nobody has added you yet. Ask the site's owner: they can see that you asked.`,
+        action: "Sign out",
+      });
+      if (out) signOut();
+      return;
+    }
+    // An expired session just means signed out; anything else is worth saying.
+    if (e instanceof ApiError && e.status === 401) sessionStore.clear();
+    else showBanner(`Couldn't check your sign-in: ${said(e)}`);
+    return;
+  }
+  api = client;
+  who = me.login;
+  keepFresh(client, token);
+  if (mayEdit()) {
+    await openLatest();
+    if (params.get("edit") === "1" && api) setEditing(true);
+  }
+  refreshTools();
+}
+
+$("save").onclick = () => void publish();
+$("signin").onclick = async () => {
+  const answer = await signInDialog();
+  if (answer) startSignIn(API_URL, answer.remember);
+};
+$("signout").onclick = signOut;
+$("people").onclick = () => {
+  if (api && me) peopleDialog(api, me);
+};
+wireMenu($<HTMLButtonElement>("account"), $("account-menu"));
+
+if (wanted && !live) {
+  missingShown = true;
+  showBanner(`There's no published timeline called “${wanted}”. This is the sample.`);
+}
+if (online) {
+  if (signInResult.session) sessionStore.set(signInResult.session);
+  if (signInResult.error) showBanner(signInResult.error);
+  const token = signInResult.error ? null : sessionStore.get();
+  if (token) void enter(token, !!signInResult.session);
+}
 
 // Undo, redo and Delete work wherever the focus is, except while typing in a field or with a dialog or menu open.
 window.addEventListener("keydown", (e) => {
