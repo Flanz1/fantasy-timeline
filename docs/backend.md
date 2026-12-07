@@ -42,7 +42,8 @@ The rules live in `src/core/access.ts` and are enforced in the API; the page onl
 
 **Save** (edit mode) sends the whole timeline in one request. The API refuses it unless the person has `edit`, it
 matches `schema/timeline.schema.json`, it passes the rules in `src/core/model.ts` (unique ids, references that
-resolve, an end not before its start, calendars that work out) and the limits in `worker/src/check.ts`. Then it
+resolve, an end not before its start, calendars that work out) and the limits in `worker/src/check.ts` (sizes, and
+leap rules that repeat within 10,000 years). Then it
 commits the file. Each save names the version it was made on; if someone else saved in between, the answer is `409`
 and the page asks before replacing their version. Unsaved changes are kept as a draft in the browser.
 
@@ -83,7 +84,10 @@ compile schemas at run time). Run it after changing a schema; `tests/validators.
 
 ## One-time setup (repository owner)
 
-Until this is done both deploy workflows skip themselves with a notice, and nothing else changes.
+The workflows only run from `master`, so merge the backend first; steps 1 to 3 can be done before that. Until
+Pages is switched on `deploy.yml` skips itself with a notice, and `api.yml` does the same while
+`CLOUDFLARE_API_TOKEN`, `APP_PRIVATE_KEY` or `APP_ID` is missing (the other values are not checked: without them the
+deploy or the sign-in fails instead). Without `API_URL` the site is built as the read-only demo.
 
 ### 1. GitHub App
 

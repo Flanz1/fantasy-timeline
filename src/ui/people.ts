@@ -90,7 +90,7 @@ export function peopleDialog(api: Api, me: Me): void {
   function add(account: { id: number; login: string }): void {
     if (rows.some((r) => r.id === account.id)) return void (error.textContent = `${account.login} is already on the list.`);
     if (account.id === owner) return void (error.textContent = `${account.login} is the owner, who can always do everything.`);
-    rows.push({ id: account.id, login: account.login, permissions: new Set(["edit"]) });
+    rows.push({ id: account.id, login: account.login, permissions: new Set<Permission>(mine.has("edit") ? ["edit"] : []) });
     waiting = waiting.filter((w) => w.id !== account.id);
     touched();
     render();
@@ -114,9 +114,9 @@ export function peopleDialog(api: Api, me: Me): void {
         add(await api.lookup(login));
       } catch (e) {
         fail(e);
-        addButton.disabled = false;
       } finally {
         busy = false;
+        addButton.disabled = false;
       }
     };
     addButton.addEventListener("click", () => void lookUp());
