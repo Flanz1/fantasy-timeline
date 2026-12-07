@@ -82,6 +82,11 @@ export function wireFilter(button: HTMLButtonElement, panel: HTMLElement, host: 
     const f = host.get();
     const on = isFiltering(f);
     const open = panel.matches(":popover-open");
+    // The timeline changed under the open panel (the saved version arrived, say): list what it has now.
+    if (open) {
+      const now = filterKeys(host.doc());
+      if (String(now.tracks) !== String(keys.tracks) || String(now.categories) !== String(keys.categories)) build();
+    }
     const counts = on || open ? filterCounts(host.doc(), f) : null;
     const label = on && counts ? `Filter… (showing ${counts.shown} of ${counts.total} events)` : "Filter…";
     button.setAttribute("aria-label", label);
@@ -109,6 +114,7 @@ export function wireFilter(button: HTMLButtonElement, panel: HTMLElement, host: 
     const r = button.getBoundingClientRect();
     panel.style.bottom = `${Math.round(window.innerHeight - r.top + 8)}px`;
     panel.style.maxHeight = `${Math.round(Math.max(160, r.top - 16))}px`;
+    panel.querySelector<HTMLElement>("input, button:not(:disabled)")?.focus();
   });
 
   refresh();

@@ -420,7 +420,9 @@ export class TimelineView {
       .filter((t) => !hidden.has(t.id) || inUse.has(t.id))
       .map((t) => ({ track: t.id, name: t.name, color: t.color }));
     const laneIndex = new Map(defs.map((d, i) => [d.track as string, i]));
-    if (inUse.has(NONE) || (this.showLooseLane && !hidden.has(NONE)) || !defs.length) defs.push({ track: null, name: tracks.length ? "No track" : "", color: undefined });
+    const loose = inUse.has(NONE) || (this.showLooseLane && !hidden.has(NONE));
+    // With every track hidden there is still one lane to draw on; it has no name.
+    if (loose || !defs.length) defs.push({ track: null, name: loose && tracks.length ? "No track" : "", color: undefined });
     const laneOf = (e: REvent) => laneIndex.get(keyOf(e)) ?? defs.length - 1;
 
     // Share the height out in whole rows: one each, the rest by how busy a lane is.
@@ -1044,7 +1046,7 @@ export class TimelineView {
     else if (hit.type === "era") name = this.resolved.eras.find((e) => e.era.id === hit.id)?.era.name;
     else if (hit.label) {
       const key = hit.track ?? NONE;
-      const alone = this.trackKeys.every((k) => k === key || this.filter.tracks.has(k));
+      const alone = !this.filter.tracks.has(key) && this.trackKeys.every((k) => k === key || this.filter.tracks.has(k));
       name = alone ? "Show all tracks" : `Show only ${this.lanes.find((l) => l.track === (hit.track ?? null))?.name ?? "this track"}`;
     }
     if (!name) {
