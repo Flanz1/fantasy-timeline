@@ -19,8 +19,8 @@ as one. New UI follows these rules; the design review checks plans and PRs again
   `secondary(-container)`, `on-secondary(-container)`, `surface`, `surface-container-lowest|low|(none)|high|highest`,
   `on-surface`, `on-surface-variant`, `outline`, `outline-variant`, `inverse-surface`, `inverse-on-surface`,
   `inverse-primary`, `error(-container)`, `on-error(-container)`, plus project roles `--app-warn(-container)`,
-  `--app-on-warn(-container)`, `--app-ok`. The values are the scheme of the seed Gold #8a6a1f, copied from the globe
-  editor. Never hard-code a UI colour or add a `var()` fallback.
+  `--app-on-warn(-container)`, `--app-ok`. The values are the globe editor's default scheme, the wiki's Rosé Pine palette
+  (publish.css; light: Dawn, dark: main) mapped onto these roles. Never hard-code a UI colour or add a `var()` fallback.
 - Where things sit: page and timeline `surface`; top bar `surface-container`; the info box `surface-container-low`
   with an `outline-variant` hairline; boxes inside it `surface-container-high`; dialogs and floating panels (the corner
   buttons) `surface-container-high`; menus `surface-container`. Selected/pressed = `secondary-container` + a tick or
