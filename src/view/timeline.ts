@@ -3,6 +3,7 @@
 // through `delegate`; this file knows nothing about how documents change.
 
 import { formatDay, parseDate, spanOf, toDateString, type Precision } from "../core/calendar";
+import { filterKeys, isFiltering, matcher, NONE, NO_FILTER, prune, toggleOnly, type Filter } from "../core/filter";
 import { resolveDoc, type REra, type REvent, type Resolved } from "../core/model";
 import type { TimelineDoc } from "../core/types";
 import { makeScale, type Scale, type ScaleKind } from "./scale";
@@ -18,6 +19,8 @@ export interface Hit {
   edge?: "start" | "end";
   /** Track id of the lane, or null for the lane of events without a track. */
   track?: string | null;
+  /** Set when the pointer is on the name of a lane: a click there shows that track alone. */
+  label?: boolean;
   band?: string;
 }
 
@@ -76,6 +79,7 @@ const LANE_PAD = 3;
 const FOOT = 5;
 const FONT = '12px system-ui, "Segoe UI", sans-serif';
 const FONT_SMALL = '11px system-ui, "Segoe UI", sans-serif';
+const LANE_FONT = `600 ${FONT_SMALL}`;
 const MAX_LABEL = 230;
 const MIN_SPAN_DAYS = 6;
 
@@ -102,6 +106,11 @@ export class TimelineView {
   private placed: Placed[] = [];
   private packKey = "";
   private docVersion = 0;
+  private filterVersion = 0;
+  private shown: REvent[] = [];
+  private shownKey = "";
+  /** Every track that can be hidden, as the filter names them. */
+  private trackKeys: string[] = [];
   private theme!: Theme;
   private frame = 0;
   private textW = new Map<string, number>();
@@ -113,6 +122,10 @@ export class TimelineView {
   showLooseLane = false;
   onSelect: (s: Selection) => void = () => {};
   onViewChange: () => void = () => {};
+  /** Hidden tracks and categories. Change it with `setFilter`. */
+  filter: Filter = NO_FILTER;
+  /** Called when the filter changes, or the document it applies to. */
+  onFilterChange: () => void = () => {};
 
   constructor(private root: HTMLElement) {
     this.canvas = document.createElement("canvas");
@@ -136,11 +149,44 @@ export class TimelineView {
     const range = first ? null : this.visibleDays();
     this.resolved = resolveDoc(doc);
     this.docVersion++;
+    this.trackKeys = filterKeys(doc).tracks;
+    this.filter = prune(this.filter, doc);
     const kind: ScaleKind = this.scale?.kind ?? doc.view?.scale ?? "linear";
     this.scale = makeScale(kind, this.resolved.now);
     if (range && opts.keepView !== false) this.showDays(range.start, range.end, false);
     else this.resetView();
     this.invalidate();
+    this.onFilterChange();
+  }
+
+  /** Hides tracks and categories. What is selected stays in sight only if it still shows. */
+  setFilter(f: Filter): void {
+    this.filter = prune(f, this.resolved.doc);
+    this.filterVersion++;
+    const sel = this.selection;
+    if (sel?.type === "event") {
+      const ev = this.resolved.events.find((e) => e.ev.id === sel.id)?.ev;
+      if (ev && !matcher(this.resolved.doc, this.filter)(ev)) this.select(null);
+    }
+    this.invalidate();
+    this.onFilterChange();
+  }
+
+  /** Shows one track alone; again on the track that already stands alone, shows them all. */
+  focusTrack(track: string | null): void {
+    this.setFilter({ tracks: toggleOnly(this.filter.tracks, this.trackKeys, track ?? NONE), categories: this.filter.categories });
+  }
+
+  /** The events the filter leaves. The selected one always shows, so an event being edited never drops out of sight. */
+  private shownEvents(): REvent[] {
+    const selId = this.selection?.type === "event" ? this.selection.id : "";
+    const key = `${this.docVersion}|${this.filterVersion}|${selId}`;
+    if (key !== this.shownKey) {
+      this.shownKey = key;
+      const ok = matcher(this.resolved.doc, this.filter);
+      this.shown = isFiltering(this.filter) ? this.resolved.events.filter((e) => e.ev.id === selId || ok(e.ev)) : this.resolved.events;
+    }
+    return this.shown;
   }
 
   /** Opens on the document's `view.range`, or on everything. */
@@ -160,8 +206,18 @@ export class TimelineView {
     this.fit(false);
   }
 
+  /** Fits everything; under a filter, everything it shows. */
   fit(animate = true): void {
-    const { min, max } = this.resolved.extent;
+    let { min, max } = this.resolved.extent;
+    const shown = this.shownEvents();
+    if (isFiltering(this.filter) && shown.length) {
+      min = Infinity;
+      max = -Infinity;
+      for (const e of shown) {
+        min = Math.min(min, e.start);
+        max = Math.max(max, e.end);
+      }
+    }
     const a = this.scale.toU(min);
     const b = this.scale.toU(max + 1);
     const pad = Math.max((b - a) * 0.04, 1);
@@ -349,16 +405,23 @@ export class TimelineView {
    * not on where the view is panned to, so labels never jump while dragging.
    */
   private pack(): void {
-    const key = `${this.docVersion}|${this.w}x${this.h}|${this.ppu}|${this.scale.kind}|${this.selection?.id ?? ""}|${this.showLooseLane}|${this.stripH}`;
+    const key = `${this.docVersion}|${this.w}x${this.h}|${this.ppu}|${this.scale.kind}|${this.selection?.id ?? ""}|${this.showLooseLane}|${this.stripH}|${this.filterVersion}`;
     if (key === this.packKey) return;
     this.packKey = key;
-    const { doc, events } = this.resolved;
+    const { doc } = this.resolved;
+    const events = this.shownEvents();
     const tracks = doc.tracks ?? [];
-    const trackIndex = new Map(tracks.map((t, i) => [t.id, i]));
-    const loose = events.some((e) => !e.ev.track || !trackIndex.has(e.ev.track));
-    const defs: { track: string | null; name: string; color?: string }[] = tracks.map((t) => ({ track: t.id, name: t.name, color: t.color }));
-    if (loose || this.showLooseLane || !defs.length) defs.push({ track: null, name: tracks.length ? "No track" : "", color: undefined });
-    const laneOf = (e: REvent) => (e.ev.track && trackIndex.has(e.ev.track) ? trackIndex.get(e.ev.track)! : defs.length - 1);
+    const known = new Set(tracks.map((t) => t.id));
+    const keyOf = (e: REvent) => (e.ev.track && known.has(e.ev.track) ? e.ev.track : NONE);
+    // A hidden track has no lane, unless the selected event (which always shows) is in it.
+    const inUse = new Set(events.map(keyOf));
+    const hidden = this.filter.tracks;
+    const defs: { track: string | null; name: string; color?: string }[] = tracks
+      .filter((t) => !hidden.has(t.id) || inUse.has(t.id))
+      .map((t) => ({ track: t.id, name: t.name, color: t.color }));
+    const laneIndex = new Map(defs.map((d, i) => [d.track as string, i]));
+    if (inUse.has(NONE) || (this.showLooseLane && !hidden.has(NONE)) || !defs.length) defs.push({ track: null, name: tracks.length ? "No track" : "", color: undefined });
+    const laneOf = (e: REvent) => laneIndex.get(keyOf(e)) ?? defs.length - 1;
 
     // Share the height out in whole rows: one each, the rest by how busy a lane is.
     const counts = defs.map(() => 0);
@@ -555,6 +618,14 @@ export class TimelineView {
     }
 
     this.drawEvents(off);
+    if (!this.shown.length && isFiltering(this.filter)) {
+      ctx.font = FONT;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
+      ctx.fillStyle = t.muted;
+      ctx.fillText("No events match the filter.", w / 2, (this.stripH + axisY) / 2);
+      ctx.textAlign = "start";
+    }
     this.drawLaneLabels();
     if (this.stripH) this.drawEras();
     this.drawAxis(ticks, axisY);
@@ -655,12 +726,12 @@ export class TimelineView {
 
   private drawLaneLabels(): void {
     const { ctx, theme: t } = this;
-    ctx.font = `600 ${FONT_SMALL}`;
+    ctx.font = LANE_FONT;
     ctx.textBaseline = "middle";
     for (const lane of this.lanes) {
       if (!lane.name) continue;
       const text = lane.name.toUpperCase();
-      const tw = ctx.measureText(text).width;
+      const tw = this.measure(text, LANE_FONT);
       ctx.fillStyle = t.bg;
       ctx.globalAlpha = 0.82;
       ctx.beginPath();
@@ -788,6 +859,13 @@ export class TimelineView {
       }
       return { type: "strip", band };
     }
+    // The name of a lane, when there is another track to set it apart from.
+    if (this.trackKeys.length > 1 && x >= 6) {
+      for (const lane of this.lanes) {
+        if (!lane.name || y < lane.y + 2 || y > lane.y + 19) continue;
+        if (x <= 18 + this.measure(lane.name.toUpperCase(), LANE_FONT)) return { type: "lane", track: lane.track, label: true };
+      }
+    }
     const off = this.u0 * this.ppu;
     for (let i = 0; i < this.placed.length; i++) {
       const p = this.placed[i];
@@ -876,7 +954,8 @@ export class TimelineView {
         if (gesture) gesture.up(p.x, p.y, down.moved);
         else if (!down.moved) {
           const hit = down.hit;
-          this.select(hit.type === "event" || hit.type === "era" ? { type: hit.type, id: hit.id! } : null);
+          if (hit.label) this.focusTrack(hit.track ?? null);
+          else this.select(hit.type === "event" || hit.type === "era" ? { type: hit.type, id: hit.id! } : null);
         }
       }
       if (pointers.size === 0) {
@@ -910,6 +989,8 @@ export class TimelineView {
     c.addEventListener("dblclick", (e) => {
       const p = pos(e);
       const hit = this.hitTest(p.x, p.y);
+      // The two clicks already focused the track and brought the rest back.
+      if (hit.label) return;
       if (this.delegate?.dblclick(hit, p.x, p.y)) return;
       if (hit.type === "event" || hit.type === "era") this.reveal({ type: hit.type, id: hit.id! });
       else this.zoomBy(0.5, p.x);
@@ -935,7 +1016,7 @@ export class TimelineView {
 
   /** Selects the next or previous event in time. */
   step(dir: 1 | -1): void {
-    const list = [...this.resolved.events].sort((a, b) => a.start - b.start || a.end - b.end);
+    const list = [...this.shownEvents()].sort((a, b) => a.start - b.start || a.end - b.end);
     if (!list.length) return;
     const cur = this.selection?.type === "event" ? list.findIndex((e) => e.ev.id === this.selection!.id) : -1;
     let i: number;
@@ -954,15 +1035,22 @@ export class TimelineView {
     let cursor = "grab";
     if (hit.edge) cursor = "ew-resize";
     else if (hit.type === "event" || hit.type === "era") cursor = this.delegate ? "move" : "pointer";
+    else if (hit.label) cursor = "pointer";
     else if (this.delegate && (hit.type === "lane" || hit.type === "strip")) cursor = "crosshair";
     this.canvas.style.cursor = cursor;
 
-    if (hit.type !== "event" && hit.type !== "era") {
+    let name: string | undefined;
+    if (hit.type === "event") name = this.resolved.events.find((e) => e.ev.id === hit.id)?.ev.name;
+    else if (hit.type === "era") name = this.resolved.eras.find((e) => e.era.id === hit.id)?.era.name;
+    else if (hit.label) {
+      const key = hit.track ?? NONE;
+      const alone = this.trackKeys.every((k) => k === key || this.filter.tracks.has(k));
+      name = alone ? "Show all tracks" : `Show only ${this.lanes.find((l) => l.track === (hit.track ?? null))?.name ?? "this track"}`;
+    }
+    if (!name) {
       this.tip.hidden = true;
       return;
     }
-    const name = hit.type === "event" ? this.resolved.events.find((e) => e.ev.id === hit.id)?.ev.name : this.resolved.eras.find((e) => e.era.id === hit.id)?.era.name;
-    if (!name) return;
     this.tip.textContent = name;
     this.tip.hidden = false;
     const tw = this.tip.offsetWidth;

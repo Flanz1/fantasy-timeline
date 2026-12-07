@@ -8,7 +8,7 @@ as one. New UI follows these rules; the design review checks plans and PRs again
 - **Calm and familiar.** The same feature has the same name, control and place everywhere, and the same as on the
   globe editor where both sites have it (Undo, Redo, More…, the save chip, the corner buttons).
 - **The embed stays simple.** No settings and no top bar in an embedded timeline: only the small corner buttons
-  (Log scale, Fit everything, zoom, full screen) and the info box. Its colours come from the URL (`theme`, `accent`,
+  (Filter…, Log scale, Fit everything, zoom, full screen) and the info box. Its colours come from the URL (`theme`, `accent`,
   `panel`, `text`) or the page around it, never from a control.
 - **Always live.** No static image exports of a timeline: an embed must keep following the data.
 - **Works at 375 px.** Nothing scrolls sideways at phone width.
@@ -57,7 +57,7 @@ as one. New UI follows these rules; the design review checks plans and PRs again
 - Labels: verb first, sentence case. A trailing `…` means it opens a dialog or menu. `+ X` adds a thing.
 
 ## Names (use exactly these)
-Timeline, event, era, track, category, calendar, info box, *Log scale*, *Fit everything*, *Export JSON*, *Import…*,
+Timeline, event, era, track, category, calendar, info box, *Filter…*, *Show all*, *Only*, *Log scale*, *Fit everything*, *Export JSON*, *Import…*,
 *Reset to sample…*; on the deployed site also *Sign in…*, *Sign out*, *Save*, *People…* and *Discard my changes…*
 (which takes the place of *Reset to sample…*).
 - An **event** has a start and may have an end; an **era** is a named span in the strip along the top; a **track** is
@@ -78,9 +78,15 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
   tooltip. A reader who can't edit sees no chip.
 - The era strip is the top of the canvas, the axis its bottom; tracks are lanes between them with their name at the
   top left of the lane.
-- Corner buttons sit bottom right, above the axis, in one floating pill: *Log scale* (a toggle), *Fit everything*,
-  *Zoom out*, *Zoom in*, *Full screen*. Icon-only ones have `aria-label` and `title`; those with a key name it in the
+- Corner buttons sit bottom right, above the axis, in one floating pill: *Filter…*, *Log scale* (a toggle),
+  *Fit everything*, *Zoom out*, *Zoom in*, *Full screen*. Icon-only ones have `aria-label` and `title`; those with a key name it in the
   tooltip.
+- **Filter…** opens a floating panel above the corner buttons: a tick box per track and per category with how many
+  events each would show, **Only** beside each to show it alone (again on the one that stands alone brings the rest
+  back), and **Show all**. Clicking the name of a lane does the same as its **Only**. A filter changes what the page
+  shows, never the timeline, and is not saved; `?tracks=` and `?categories=` open the page with one. While a filter is
+  on, the button has the tonal fill and a dot, and its label says how many events show; *Fit everything* fits what
+  shows. The selected event always shows, so an event being edited never drops out of sight.
 - The info box is docked under the timeline (beside nothing: the globe frame sits inside it on the right, under the
   text at 720 px and below). It scrolls inside itself and never takes more than about half the height.
 

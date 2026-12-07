@@ -5,6 +5,7 @@ const PATHS = {
   redo: "M10.5 3l3 3-3 3M13.5 6h-7a3.5 3.5 0 0 0 0 7H10",
   plus: "M8 3v10M3 8h10",
   minus: "M3 8h10",
+  filter: "M2.5 3.5h11L9.5 8.5v4.5l-3 1v-5.5z",
   fit: "M2 8h12M5 5L2 8l3 3M11 5l3 3-3 3",
   fullscreen: "M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10",
   "fullscreen-exit": "M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5",
