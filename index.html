@@ -59,7 +59,10 @@
           <button class="icon" id="fullscreen" type="button" data-icon="fullscreen" aria-label="Full screen" title="Full screen"></button>
         </div>
       </main>
-      <section id="panel" class="panel" aria-label="Details" aria-live="polite"></section>
+      <div id="dock" class="dock">
+        <button class="icon dock-toggle" id="expand" type="button" data-icon="chevron-up" aria-controls="panel" aria-expanded="false" aria-label="Expand the info box" title="Expand the info box"></button>
+        <section id="panel" class="panel" aria-label="Details" aria-live="polite"></section>
+      </div>
     </div>
     <div id="more-menu" class="rmenu" role="menu" aria-labelledby="more" popover>
       <button id="export" type="button" role="menuitem">Export JSON</button>

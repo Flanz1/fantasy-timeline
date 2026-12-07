@@ -88,7 +88,9 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
   on, the button has the tonal fill and a dot, and its label says how many events show; *Fit everything* fits what
   shows. The selected event always shows, so an event being edited never drops out of sight.
 - The info box is docked under the timeline (beside nothing: the globe frame sits inside it on the right, under the
-  text at 720 px and below). It scrolls inside itself and never takes more than about half the height.
+  text at 720 px and below). It keeps one height whatever it shows (208 px, less on a short page), so the timeline
+  never jumps, and scrolls inside itself. The arrow at its top right (*Expand the info box* / *Collapse the info box*,
+  `aria-expanded`) makes it taller, upwards, to 70% of the height, and back; the choice is kept in this browser.
 
 ## Edit mode
 - Top bar: the name, the save chip, Undo, Redo (icon buttons, key in the tooltip, `aria-keyshortcuts`), **+ Event**,
@@ -97,7 +99,8 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
   a title saying why, when there is nothing to save. Done stays the one filled button.
 - A hint bar at the bottom centre of the timeline names what is selected and the next step (light on dark in both
   themes, with its own fixed colours). When there is no room beside the corner buttons it sits above them.
-- The edit form replaces the info box and keeps one height, so the timeline never jumps while clicking around.
+- The edit form replaces the info box and keeps one height (256 px), so the timeline never jumps while clicking
+  around. The same arrow makes it taller.
 - Reversible edits need no confirm: deleting an event or era shows the snackbar with Undo. Only *Reset to sample…*
   (*Discard my changes…*) asks first, because it also drops the undo history, and so does saving over a version
   someone else saved in the meantime.

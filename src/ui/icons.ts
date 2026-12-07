@@ -9,6 +9,8 @@ const PATHS = {
   fit: "M2 8h12M5 5L2 8l3 3M11 5l3 3-3 3",
   fullscreen: "M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10",
   "fullscreen-exit": "M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5",
+  "chevron-up": "M4 10l4-4 4 4",
+  "chevron-down": "M4 6l4 4 4-4",
   close: "M4 4l8 8M12 4l-8 8",
   tick: "M3 8.5l3.2 3.2L13 4.8",
   alert: "M8 3.5v5.5M8 12v.5",
