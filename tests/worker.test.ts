@@ -296,6 +296,12 @@ describe("saving a timeline", () => {
     const huge = await call("PUT", "/timelines/inara", { as: ann, body: { doc: { ...d, calendars: [{ id: "common", name: "Common", kind: "fixed", months: [{ days: 1, repeat: 2_000_000_000 }] }] }, base: null } });
     expect(huge.status).toBe(422);
     expect(huge.body.message).toMatch(/months in a year/);
+    const months = [{ id: "one", days: 1, repeat: undefined }, { days: 1, repeat: 999 }];
+    const slow = await call("PUT", "/timelines/inara", { as: ann, body: { doc: { ...d, calendars: [{ id: "common", name: "Common", kind: "fixed", months, leap: [{ month: 1, days: 1, rule: "999983" }] }] }, base: null } });
+    expect(slow.status).toBe(422);
+    expect(slow.body.message).toMatch(/leap rules repeat/);
+    const many = await call("PUT", "/timelines/inara", { as: ann, body: { doc: { ...d, calendars: [{ id: "common", name: "Common", kind: "fixed", months, leap: Array.from({ length: 21 }, () => ({ month: 1, days: 1, rule: "4" })) }] }, base: null } });
+    expect(many.body.message).toMatch(/leap rules/);
     expect(gh.commits).toHaveLength(0);
   });
 

@@ -12,6 +12,9 @@ export const MAX_CALENDARS = 50;
 /** Months in one year of a calendar, counting every `repeat`. */
 export const MAX_MONTHS = 1_000;
 export const MAX_ANCHORS = 1_000;
+export const MAX_LEAP_RULES = 20;
+/** Years before a calendar's leap rules repeat. The calendar engine builds a table this long (the Gregorian rule is 400). */
+export const MAX_LEAP_YEARS = 10_000;
 /** How many problems are sent back; a broken file can have thousands. */
 const MAX_PROBLEMS = 20;
 
@@ -31,6 +34,22 @@ function webAddress(value: string): boolean {
   }
 }
 
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+
+/** How many years pass before the calendar's leap rules repeat, stopping once it is over the limit. */
+function leapYears(rules: readonly { rule: string }[]): number {
+  let cycle = 1;
+  for (const r of rules) {
+    for (const t of r.rule.split(",")) {
+      const n = Number(t.replace("!", ""));
+      if (!Number.isInteger(n) || n < 1) continue; // The calendar engine reports a rule it cannot read.
+      cycle = (cycle * n) / gcd(cycle, n);
+      if (cycle > MAX_LEAP_YEARS) return cycle;
+    }
+  }
+  return cycle;
+}
+
 function limitProblems(doc: TimelineDoc): string[] {
   const out: string[] = [];
   if (doc.events.length > MAX_EVENTS) out.push(`A timeline holds at most ${MAX_EVENTS} events.`);
@@ -40,6 +59,8 @@ function limitProblems(doc: TimelineDoc): string[] {
     const months = (c.months ?? []).reduce((n, m) => n + (m.repeat ?? 1), 0);
     if (months > MAX_MONTHS || (c.monthsPerYear ?? 0) > MAX_MONTHS) out.push(`Calendar "${c.id}" has more than ${MAX_MONTHS} months in a year.`);
     if ((c.anchors?.length ?? 0) > MAX_ANCHORS) out.push(`Calendar "${c.id}" has more than ${MAX_ANCHORS} anchors.`);
+    if ((c.leap?.length ?? 0) > MAX_LEAP_RULES) out.push(`Calendar "${c.id}" has more than ${MAX_LEAP_RULES} leap rules.`);
+    else if (leapYears(c.leap ?? []) > MAX_LEAP_YEARS) out.push(`Calendar "${c.id}": its leap rules repeat only after more than ${MAX_LEAP_YEARS} years.`);
   }
   const { wiki, globe } = doc.integrations ?? {};
   if (wiki && !webAddress(wiki.baseUrl)) out.push("The wiki's address must start with https:// or http://.");

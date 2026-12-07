@@ -27,7 +27,7 @@ export function generatePages(dist = path.join(ROOT, "dist"), content = path.joi
     if (!SLUG.test(id) || doc.id !== id) throw new Error(`content/timelines/${file} must hold the timeline with the id "${id}".`);
     writeFileSync(path.join(dist, "timelines", `${id}.json`), JSON.stringify(doc));
     // The built page uses relative addresses, so two folders down it needs to be told where they start.
-    const html = page.replace("<head>", '<head>\n    <base href="../../" />').replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(String(doc.title))} · timeline</title>`);
+    const html = page.replace("<head>", '<head>\n    <base href="../../" />').replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(String(doc.title))} · timeline</title>`);
     mkdirSync(path.join(dist, "v", id), { recursive: true });
     writeFileSync(path.join(dist, "v", id, "index.html"), html);
     index.push({ id, title: String(doc.title) });
