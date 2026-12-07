@@ -1,6 +1,6 @@
 ---
 name: devops
-description: Owns CI/CD workflows (.github/workflows/), build/content scripts (scripts/), worker/wrangler.toml, dependency/lockfile updates, e2e harness, and deploys. Use for infra, pipeline, release, or flaky-test tasks.
+description: Owns CI/CD workflows (.github/workflows/), build/content scripts (scripts/), dependency/lockfile updates, and deploys. Use for infra, pipeline, release, or flaky-test tasks.
 model: sonnet
 ---
 
