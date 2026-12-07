@@ -1,0 +1,77 @@
+name: Timeline API
+
+# Deploys the timeline API (worker/) to Cloudflare Workers whenever it, or the code and schemas it is built from,
+# change on master. Does nothing until the Cloudflare and GitHub App secrets are set (see docs/backend.md).
+on:
+  push:
+    branches: [master]
+    paths:
+      - "worker/**"
+      # The Worker bundles the access rules, the calendar engine and the model from here.
+      - "src/core/**"
+      - "schema/*.schema.json"
+      - ".github/workflows/api.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: timeline-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check that the secrets are set
+        id: ready
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          KEY: ${{ secrets.APP_PRIVATE_KEY }}
+          APP_ID: ${{ vars.APP_ID }}
+        run: |
+          if [ -z "$CF" ] || [ -z "$KEY" ] || [ -z "$APP_ID" ]; then
+            echo "::notice title=Timeline API not deployed::Set the CLOUDFLARE_API_TOKEN, APP_PRIVATE_KEY, APP_CLIENT_SECRET and SESSION_KEY secrets and the CLOUDFLARE_ACCOUNT_ID, APP_ID and APP_CLIENT_ID variables (docs/backend.md)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - if: steps.ready.outputs.ready == 'true'
+        run: npm ci
+
+      # Includes the check that worker/src/generated/validators.js matches the schemas.
+      - name: Worker tests
+        if: steps.ready.outputs.ready == 'true'
+        run: npx vitest run tests/worker.test.ts tests/validators.test.ts tests/session.test.ts
+
+      # Only master deploys: a run on another branch (to test this workflow) stops after the tests.
+      - name: Deploy
+        if: steps.ready.outputs.ready == 'true' && github.ref == 'refs/heads/master'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        env:
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+          APP_CLIENT_SECRET: ${{ secrets.APP_CLIENT_SECRET }}
+          SESSION_KEY: ${{ secrets.SESSION_KEY }}
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy --var APP_ID:${{ vars.APP_ID }} --var APP_CLIENT_ID:${{ vars.APP_CLIENT_ID }}
+          secrets: |
+            APP_PRIVATE_KEY
+            APP_CLIENT_SECRET
+            SESSION_KEY

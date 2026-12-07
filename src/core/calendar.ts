@@ -107,11 +107,14 @@ export class CalendarRt {
         if (tokens.some((t) => !Number.isInteger(t.n) || t.n < 1)) {
           throw new DateError(`Calendar "${def.id}": leap rule "${rule.rule}" is not valid.`);
         }
-        for (const t of tokens) this.cycle = (this.cycle * t.n) / gcd(this.cycle, t.n);
+        for (const t of tokens) {
+          this.cycle = (this.cycle * t.n) / gcd(this.cycle, t.n);
+          // Checked as it grows, so a long list of rules can't run the number up first.
+          if (this.cycle > MAX_LEAP_CYCLE) {
+            throw new DateError(`Calendar "${def.id}": leap rules repeat only every ${this.cycle} years, which is too long.`);
+          }
+        }
         this.leaps.push({ month, days: rule.days, tokens });
-      }
-      if (this.cycle > MAX_LEAP_CYCLE) {
-        throw new DateError(`Calendar "${def.id}": leap rules repeat only every ${this.cycle} years, which is too long.`);
       }
       let total = 0;
       for (let y = 0; y < this.cycle; y++) {
@@ -178,9 +181,12 @@ export class CalendarRt {
     return leap;
   }
 
+  /** Days in a year without its leap days, summed once: the constructor asks for every year of the leap cycle. */
+  private baseDays = -1;
+
   private fixedYearLength(y: number): number {
-    let days = 0;
-    for (const m of this.baseMonths) days += m.days;
+    if (this.baseDays < 0) this.baseDays = this.baseMonths.reduce((n, m) => n + m.days, 0);
+    let days = this.baseDays;
     for (const l of this.leaps) if (this.isLeap(l.tokens, y)) days += l.days;
     return days;
   }
