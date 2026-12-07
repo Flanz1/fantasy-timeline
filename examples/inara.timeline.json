@@ -241,7 +241,7 @@
       "baseUrl": "https://editor.garmeley.com/v/inara/",
       "year": { "calendar": "common", "before": "negative" },
       "followCursor": true,
-      "params": { "timeline": "0" }
+      "params": { "timeline": "0", "controls": "0", "label": "0", "dim": "1" }
     }
   },
 
