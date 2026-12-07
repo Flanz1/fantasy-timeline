@@ -51,6 +51,7 @@
       <main id="stage" class="stage">
         <p id="hint" class="hintbar" aria-live="polite" hidden></p>
         <div class="corner" role="group" aria-label="View">
+          <button class="icon" id="filter" type="button" data-icon="filter" popovertarget="filter-panel" aria-haspopup="dialog" aria-expanded="false" aria-label="Filter…" title="Filter…"></button>
           <button id="log" type="button" aria-pressed="false" title="Compress the deep past so everything fits">Log scale</button>
           <button class="icon" id="fit" type="button" data-icon="fit" aria-label="Fit everything" title="Fit everything (Home)"></button>
           <button class="icon" id="zoom-out" type="button" data-icon="minus" aria-label="Zoom out" title="Zoom out (−)"></button>
@@ -58,7 +59,10 @@
           <button class="icon" id="fullscreen" type="button" data-icon="fullscreen" aria-label="Full screen" title="Full screen"></button>
         </div>
       </main>
-      <section id="panel" class="panel" aria-label="Details" aria-live="polite"></section>
+      <div id="dock" class="dock">
+        <button class="icon dock-toggle" id="expand" type="button" data-icon="chevron-up" aria-controls="panel" aria-expanded="false" aria-label="Expand the info box" title="Expand the info box"></button>
+        <section id="panel" class="panel" aria-label="Details" aria-live="polite"></section>
+      </div>
     </div>
     <div id="more-menu" class="rmenu" role="menu" aria-labelledby="more" popover>
       <button id="export" type="button" role="menuitem">Export JSON</button>
@@ -69,6 +73,7 @@
       <button id="people" type="button" role="menuitem" hidden>People…</button>
       <button id="signout" type="button" role="menuitem">Sign out</button>
     </div>
+    <div id="filter-panel" class="fpanel" role="dialog" aria-label="Filter" popover></div>
     <input id="file" type="file" accept="application/json,.json" hidden />
     <script type="module" src="./src/main.ts"></script>
   </body>

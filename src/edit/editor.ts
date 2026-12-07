@@ -139,7 +139,10 @@ export class Editor implements Delegate {
   addEventInView(): void {
     const v = this.host.view;
     const x = v.canvas.clientWidth / 2;
-    this.addEvent(v.dateAt(x), undefined, (this.host.getDoc().tracks ?? [])[0]?.id ?? null);
+    // On the first track that shows, so a filter does not swallow the new event.
+    const tracks = this.host.getDoc().tracks ?? [];
+    const first = tracks.find((t) => !v.filter.tracks.has(t.id)) ?? (v.filter.tracks.has("") ? tracks[0] : undefined);
+    this.addEvent(v.dateAt(x), undefined, first?.id ?? null);
   }
 
   deleteSelected(): void {
