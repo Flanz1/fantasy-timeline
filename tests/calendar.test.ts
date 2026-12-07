@@ -1,0 +1,206 @@
+import { describe, expect, it } from "vitest";
+import { buildCalendars, formatDay, formatRange, formatYear, parseDate, spanOf, toDateString, type CalendarSet } from "../src/core/calendar";
+import { resolveDoc } from "../src/core/model";
+import type { Calendar, TimelineDoc } from "../src/core/types";
+import inara from "../examples/inara.timeline.json";
+
+const doc = inara as unknown as TimelineDoc;
+const set = buildCalendars(doc.calendars, doc.defaultCalendar);
+const day = (s: string, cs: CalendarSet = set) => spanOf(parseDate(s, cs));
+const cal = (id: string) => set.cals.get(id)!;
+
+describe("the Common Calendar", () => {
+  it("builds without problems", () => {
+    expect(set.problems).toEqual([]);
+  });
+
+  it("has 400-day years and no year zero", () => {
+    expect(day("1PA")).toMatchObject({ start: 0, end: 399 });
+    expect(day("1BA")).toMatchObject({ start: -400, end: -1 });
+    expect(day("927PA").start).toBe(926 * 400);
+    expect(() => day("0PA")).toThrow(/no year 0/);
+  });
+
+  it("reads months and days", () => {
+    expect(day("927-3PA")).toMatchObject({ start: 926 * 400 + 80, end: 926 * 400 + 119 });
+    expect(day("927-3-14PA").start).toBe(926 * 400 + 80 + 13);
+    expect(() => day("927-11PA")).toThrow(/10 months/);
+    expect(() => day("927-3-41PA")).toThrow(/40 days/);
+  });
+
+  it("reads the wiki's own notation", () => {
+    expect(day("2.8M BA").start).toBe(-2_800_000 * 400);
+    expect(day("~2.8M BA").approx).toBe(true);
+    expect(day("700000BA").start).toBe(-700_000 * 400);
+    expect(day("644PA@common").start).toBe(643 * 400);
+  });
+
+  it("rejects what is not a date", () => {
+    expect(() => day("sometime in spring")).toThrow(/not a date/);
+    expect(() => day("12XY")).toThrow(/not a year suffix/);
+    expect(() => day("12PA@nowhere")).toThrow(/no calendar/);
+  });
+
+  it("formats years the way the wiki writes them", () => {
+    const c = cal("common");
+    expect(formatYear(c, c.yearOf(day("644PA").start))).toBe("644PA");
+    expect(formatYear(c, c.yearOf(day("1BA").start))).toBe("1BA");
+    expect(formatYear(c, c.yearOf(day("2.8M BA").start))).toBe("2.8M BA");
+    expect(formatDay(c, day("927-3-14PA").start, "day")).toBe("14 Month 3, 927PA");
+  });
+});
+
+describe("other calendars", () => {
+  it("counts 927PA as Zuhuri year 1551", () => {
+    const z = cal("zuhuri");
+    expect(formatYear(z, z.yearOf(day("927PA").start))).toBe("1551");
+    expect(day("1551@zuhuri")).toEqual({ ...day("927PA"), approx: false });
+    expect(formatDay(z, day("927-1-11PA").start, "month")).toBe("Ray 2, 1551");
+  });
+
+  it("puts the Elven intercalary days last", () => {
+    const months = cal("elven").monthsIn(0);
+    expect(months.map((m) => m.days)).toEqual([90, 90, 90, 90, 40]);
+    expect(months[4]).toMatchObject({ start: 360, intercalary: true });
+  });
+
+  it("walks lunar months without gaps or overlaps", () => {
+    const a = cal("alder");
+    let expected = a.yearStart(-3);
+    for (let y = -3; y < 6; y++) {
+      expect(a.yearStart(y)).toBe(expected);
+      for (const m of a.monthsIn(y)) {
+        expect(a.yearStart(y) + m.start).toBe(expected);
+        expect([39, 40]).toContain(m.days);
+        expected += m.days;
+      }
+    }
+    expect(a.yearOf(a.yearStart(4) - 1)).toBe(3);
+    expect(a.yearOf(a.yearStart(4))).toBe(4);
+  });
+
+  it("flags an unanchored observed year as approximate", () => {
+    const r = cal("rakhian");
+    expect(day("0@rakhian").start).toBe(day("881BA").start);
+    expect(day("0@rakhian").approx).toBe(false);
+    expect(day("5@rakhian")).toMatchObject({ start: day("881BA").start + 5 * 3104, approx: true });
+    expect(r.yearOf(day("881BA").start + 5 * 3104 - 1)).toBe(4);
+    expect(() => day("5-2@rakhian")).toThrow(/no months/);
+  });
+
+  it("interpolates between observed anchors", () => {
+    const defs: Calendar[] = [
+      doc.calendars[0],
+      {
+        id: "obs",
+        name: "Observed",
+        kind: "observed",
+        epoch: "1PA",
+        yearCount: { zeroYear: true },
+        nominalYearDays: 1000,
+        anchors: [{ year: 10, at: "31PA" }],
+      },
+    ];
+    const s = buildCalendars(defs, "common");
+    expect(s.problems).toEqual([]);
+    const o = s.cals.get("obs")!;
+    expect(o.yearStart(10)).toBe(30 * 400);
+    expect(o.yearStart(5)).toBe(15 * 400);
+    expect(o.yearStart(11)).toBe(30 * 400 + 1000);
+    for (const y of [-4, 0, 3, 10, 17]) expect(o.yearOf(o.yearStart(y))).toBe(y);
+    expect(spanOf(parseDate("10@obs", s)).approx).toBe(false);
+  });
+
+  it("applies leap rules against the written year", () => {
+    const defs: Calendar[] = [
+      {
+        id: "greg",
+        name: "Gregorian-like",
+        kind: "fixed",
+        yearCount: { after: { suffix: "AD" }, before: { suffix: "BC" } },
+        months: [{ id: "jan", days: 31 }, { id: "feb", days: 28 }, { days: 306 }],
+        leap: [{ month: "feb", days: 1, rule: "4,!100,400" }],
+      },
+    ];
+    const s = buildCalendars(defs, "greg");
+    const g = s.cals.get("greg")!;
+    const len = (n: number) => g.yearStart(n) - g.yearStart(n - 1); // length of year n AD
+    expect([len(1), len(4), len(100), len(400), len(2024), len(1900)]).toEqual([365, 366, 365, 366, 366, 365]);
+    expect(g.yearStart(400) - g.yearStart(0)).toBe(146097);
+    expect(spanOf(parseDate("4-feb-29AD", s)).start).toBe(g.yearStart(3) + 31 + 28);
+    expect(() => spanOf(parseDate("5-feb-29AD", s))).toThrow(/28 days/);
+    for (const d of [-800000, -1, 0, 59, 146096, 146097, 739000]) {
+      const p = g.partsOf(d);
+      expect(g.yearStart(p.y) + p.month!.start + p.dayOfMonth! - 1).toBe(d);
+    }
+  });
+
+  it("reports calendars that cannot be placed", () => {
+    const loop = buildCalendars(
+      [
+        doc.calendars[0],
+        { id: "a", name: "A", kind: "fixed", epoch: "1@b", months: [{ days: 10 }] },
+        { id: "b", name: "B", kind: "fixed", epoch: "1@a", months: [{ days: 10 }] },
+      ],
+      "common",
+    );
+    expect(loop.problems.join(" ")).toMatch(/loop/);
+    expect([...loop.cals.keys()]).toEqual(["common"]);
+  });
+});
+
+describe("date strings", () => {
+  it("round-trip through toDateString", () => {
+    for (const id of ["common", "zuhuri", "elven", "alder"]) {
+      const c = cal(id);
+      for (const d of [-1_120_000_000, -352_401, -1, 0, 1, 370_493, 370_799]) {
+        for (const precision of ["year", "month", "day"] as const) {
+          const s = toDateString(c, d, precision, { defaultCal: set.defaultCal });
+          const span = spanOf(parseDate(s, set));
+          expect(span.start, `${id} ${d} ${precision} → ${s}`).toBeLessThanOrEqual(d);
+          expect(span.end, `${id} ${d} ${precision} → ${s}`).toBeGreaterThanOrEqual(d);
+          if (precision === "day") expect(span.start).toBe(d);
+        }
+      }
+    }
+  });
+
+  it("formats a range in another calendar", () => {
+    const s = day("644PA");
+    const e = day("652PA");
+    expect(formatRange(cal("common"), s.start, e.end, "year")).toBe("644PA – 652PA");
+    expect(formatRange(cal("zuhuri"), s.start, e.end, "year")).toBe("1268 – 1276");
+    expect(formatRange(cal("rakhian"), s.start, e.end, "day")).toMatch(/^\d+ – \d+$/);
+  });
+});
+
+describe("resolving the sample", () => {
+  const r = resolveDoc(doc);
+  it("has no issues", () => {
+    expect(r.issues).toEqual([]);
+    expect(r.events).toHaveLength(doc.events.length);
+    expect(r.eras).toHaveLength(doc.eras!.length);
+  });
+
+  it("closes open eras and ongoing events at now", () => {
+    expect(r.now).toBe(927 * 400 - 1);
+    expect(r.eras.find((e) => e.era.id === "modern-age")).toMatchObject({ end: r.now, open: true });
+    expect(r.events.find((e) => e.ev.id === "garmish-civil-war")).toMatchObject({ end: r.now, point: false });
+    expect(r.events.find((e) => e.ev.id === "wolfsplague")).toMatchObject({ point: true, start: 909 * 400, end: 910 * 400 - 1 });
+  });
+
+  it("reports bad content without throwing", () => {
+    const bad: TimelineDoc = {
+      ...doc,
+      events: [
+        ...doc.events,
+        { id: "x", name: "X", start: "never" },
+        { id: "y", name: "Y", start: "900PA", end: "800PA" },
+        { id: "z", name: "Z", start: "900PA", track: "nowhere" },
+      ],
+    };
+    const rb = resolveDoc(bad);
+    expect(rb.issues.map((i) => i.id)).toEqual(["x", "y", "z"]);
+    expect(rb.events).toHaveLength(doc.events.length + 1);
+  });
+});
