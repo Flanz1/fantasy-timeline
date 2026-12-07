@@ -47,7 +47,9 @@
 .info-summary { font-size: 14px; }
 .info-wiki { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--md-sys-color-surface-container-high); font-size: 13px; }
 .info-wiki p:empty { display: none; }
-.info-globe { flex: 0 0 300px; max-height: 240px; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--app-map-bg); }
+/* The globe frame: a locator map beside the text. Wide enough for the embed to lay itself out (it hides its own
+   locator under 320 px), and never taller than the info box, so the box does not scroll just to show it. */
+.info-globe { flex: 0 0 clamp(320px, 32%, 440px); align-self: flex-start; aspect-ratio: 4 / 3; min-height: 200px; max-height: calc(44vh - 30px); border-radius: 12px; overflow: hidden; background: var(--app-map-bg); }
 .info-globe iframe { display: block; width: 100%; height: 100%; border: 0; }
 .issues { margin: 8px 0 0; padding-left: 18px; }
 .info-empty .empty { margin-top: 10px; }
@@ -70,7 +72,7 @@
 
 @media (max-width: 720px) {
   .panel { flex-direction: column; max-height: 50%; }
-  .info-globe { flex: none; width: 100%; }
+  .info-globe { flex: none; width: 100%; max-height: none; }
 }
 @media (max-width: 600px) {
   .topbar { gap: 8px; padding-left: 12px; padding-right: 8px; }
