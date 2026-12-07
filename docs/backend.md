@@ -126,8 +126,8 @@ The KV namespace for the waiting list (`fantasy-timeline-waiting`) already exist
 
 ### 3. GitHub Pages and the site address
 
-1. **fantasy-timeline → Settings → Pages → Source: GitHub Actions.** The repository is private; Pages on a private
-   repository needs GitHub Pro (or make the repository public).
+1. **fantasy-timeline → Settings → Pages → Source: GitHub Actions.** The repository is public, so this needs no
+   paid plan. Being public gives nobody write access: only the GitHub App writes, and only what the API allows.
 2. **Cloudflare → garmeley.com → DNS:** `CNAME` `timeline` → `flanz1.github.io`, **DNS only** (grey cloud).
 3. **Settings → Pages → Custom domain:** `timeline.garmeley.com`, then **Enforce HTTPS** once the certificate is
    ready. (Verify the domain under your profile's **Settings → Pages** first, as for `editor.garmeley.com`.)
