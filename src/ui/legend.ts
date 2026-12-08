@@ -3,7 +3,7 @@
 
 import { filterKeys, legendEntries, toggleOnly, type Filter, type LegendEntry } from "../core/filter";
 import type { TimelineDoc } from "../core/types";
-import { h } from "../lib/dom";
+import { h } from "../shared/dom";
 
 export interface LegendHost {
   doc(): TimelineDoc;
