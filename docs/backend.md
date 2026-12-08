@@ -106,7 +106,9 @@ signs everyone out); `WAITING` (KV, the waiting list; written once per new perso
 
 `worker/src/generated/validators.js` is built from `schema/*.json` by `npm run worker:validators` (Workers can't
 compile schemas at run time). Run it after changing a schema; `tests/validators.test.ts` fails if you forget.
-`tests/worker.test.ts` runs the real handler in Node against the in-memory GitHub in `tests/mock-github.ts`.
+`tests/worker-*.test.ts` (one file per module: `worker-auth`, `worker-http`, `worker-account`, `worker-timelines`,
+`worker-people`, `worker-ratelimit`) run the real handler in Node against the in-memory GitHub in `tests/mock-github.ts`;
+their shared setup is `tests/worker-harness.ts`.
 
 ## One-time setup (repository owner)
 
