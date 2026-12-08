@@ -53,6 +53,29 @@ describe("warnings", () => {
   });
 });
 
+describe("parent loops at scale", () => {
+  it("handles a 20,000 event chain and a tail feeding a loop quickly", () => {
+    const n = 20_000;
+    const events = Array.from({ length: n }, (_, i) => ev(`e${i}`, i < n - 1 ? { parent: `e${i + 1}` } : {}));
+    const t0 = performance.now();
+    expect(warnings(base({ events }))).toEqual([]);
+    // Tail e0..e9 feeds the loop e10 -> e11 -> e12 -> e10.
+    const tail = Array.from({ length: 13 }, (_, i) => ev(`e${i}`, { parent: i === 12 ? "e10" : `e${i + 1}` }));
+    const rest = events.slice(13).map((e) => ({ ...e, parent: undefined }));
+    expect(warnings(base({ events: [...tail, ...rest] })).map((i) => i.id)).toEqual(["e10", "e11", "e12"]);
+    expect(performance.now() - t0).toBeLessThan(2000);
+  });
+});
+
+describe("era overlap boundaries", () => {
+  it("allows adjacent inclusive spans", () => {
+    expect(warnings(base({ eras: [era("a", "1", "10"), era("b", "11", "20")] }))).toEqual([]);
+  });
+  it("flags spans that share one day", () => {
+    expect(warnings(base({ eras: [era("a", "1", "10"), era("b", "10", "20")] })).map((i) => i.id)).toEqual(["b"]);
+  });
+});
+
 describe("no usable calendar", () => {
   it("resolves to an empty timeline with an issue instead of throwing", () => {
     const d = base({ calendars: [], events: [ev("a")] });
