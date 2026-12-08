@@ -17,6 +17,7 @@ import { wireCorner } from "./app/corner";
 import { clearDraft, demoKey, draftKey, readDraft, type Draft } from "./app/draft";
 import { $, API_URL, embedded, online, params, root } from "./app/env";
 import { pageTimelineId, published, type SaveState } from "./app/page";
+import { Session } from "./app/session";
 import { setupTheme } from "./app/theme";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
 import { wireFilter } from "./ui/filter";
@@ -56,10 +57,7 @@ let doc = loaded.doc;
 let editing = false;
 
 // Online: who is signed in, and the saved version the page is working on.
-let api: Api | null = null;
-let me: Me | null = null;
-/** The username of whoever is signed in, also while they wait to be added to the list. */
-let who = "";
+const session = new Session();
 /** The timeline this page shows; the draft is kept under it. */
 let pageId = wanted ?? doc.id;
 /** The version in the repository the changes build on (null: not saved there yet), and the timeline it belongs to. */
@@ -68,7 +66,7 @@ let baseId = pageId;
 let dirty = false;
 let saving = false;
 let missingShown = false;
-const mayEdit = () => !online || (!!me && (me.owner || me.permissions.includes("edit")));
+const mayEdit = () => session.mayEdit(online);
 
 // ---- theme (src/app/theme.ts) ------------------------------------------------
 
@@ -176,12 +174,12 @@ function refreshTools(): void {
   $("edit-tools").hidden = !editing;
   $("theme").hidden = editing;
   // Online: Sign in… for a reader, the account menu once signed in, and Save while editing.
-  $("signin").hidden = !online || !!who || editing;
+  $("signin").hidden = !online || !!session.who || editing;
   const account = $("account");
-  account.hidden = !who || editing;
-  account.textContent = who;
-  account.title = me ? `Signed in as ${who}` : `Signed in as ${who}, waiting to be added`;
-  $("people").hidden = !me || !(me.owner || me.permissions.includes("users"));
+  account.hidden = !session.who || editing;
+  account.textContent = session.who;
+  account.title = session.me ? `Signed in as ${session.who}` : `Signed in as ${session.who}, waiting to be added`;
+  $("people").hidden = !session.me || !(session.me.owner || session.me.permissions.includes("users"));
   const saveButton = $<HTMLButtonElement>("save");
   const nothing = !dirty && base !== null;
   saveButton.hidden = !online;
@@ -337,14 +335,14 @@ const said = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** The newest saved version of this timeline, with this browser's unsaved changes on top when there are any. */
 async function openLatest(): Promise<void> {
-  if (!api) return;
+  if (!session.api) return;
   let remote: Awaited<ReturnType<Api["timeline"]>> = null;
   try {
-    remote = await api.timeline(pageId);
+    remote = await session.api.timeline(pageId);
     // The address names a timeline that doesn't exist anywhere: the page shows another one (the sample), so work on that.
     if (!remote && pageId !== doc.id) {
       pageId = doc.id;
-      remote = await api.timeline(pageId);
+      remote = await session.api.timeline(pageId);
     }
     if (remote) resolveDoc(remote.doc);
   } catch (e) {
@@ -371,15 +369,15 @@ async function openLatest(): Promise<void> {
 
 /** Sends the timeline to the repository. `over`: save over whatever is there now (after asking). */
 async function publish(over = false): Promise<void> {
-  if (!api || saving) return;
+  if (!session.api || saving) return;
   saving = true;
   setSaveState("saving");
   refreshTools();
   const sent = doc;
   try {
     let from = sent.id === baseId ? base : null;
-    if (over) from = (await api.timeline(sent.id))?.sha ?? null;
-    const done = await api.saveTimeline(sent, from);
+    if (over) from = (await session.api.timeline(sent.id))?.sha ?? null;
+    const done = await session.api.saveTimeline(sent, from);
     base = done.sha;
     baseId = sent.id;
     clearDraft(pageId);
@@ -423,9 +421,8 @@ async function publish(over = false): Promise<void> {
 }
 
 /** A remembered session is renewed when the page opens and then every few hours while it stays open. */
-let renewTimer = 0;
 function keepFresh(client: Api, token: string): void {
-  clearTimeout(renewTimer);
+  session.cancelRenew();
   if (!sessionRemembers(token)) return;
   let current = token;
   const renew = async () => {
@@ -437,18 +434,16 @@ function keepFresh(client: Api, token: string): void {
         // Offline or the API is down: try again later; the old token still works until it expires.
       }
     }
-    renewTimer = window.setTimeout(renew, 6 * 3600_000);
+    session.scheduleRenew(renew, 6 * 3600_000);
   };
   void renew();
 }
 
 /** The session ended under the page (it expired, or the signing key changed). Unsaved changes stay in this browser. */
 function signedOut(): void {
-  clearTimeout(renewTimer);
+  session.cancelRenew();
   sessionStore.clear();
-  api = null;
-  me = null;
-  who = "";
+  session.clear();
   if (editing) setEditing(false);
   else refreshTools();
   setSaveState("none");
@@ -456,7 +451,7 @@ function signedOut(): void {
 }
 
 function signOut(): void {
-  clearTimeout(renewTimer);
+  session.cancelRenew();
   sessionStore.clear();
   location.reload();
 }
@@ -464,12 +459,13 @@ function signOut(): void {
 /** Checks a session with the API and, for someone who may edit, opens the newest saved version. */
 async function enter(token: string, fresh: boolean): Promise<void> {
   const client = new Api(API_URL, token);
+  let me: Me;
   try {
     me = await client.me();
   } catch (e) {
     if (e instanceof NotListed) {
       // Signed in, but nobody has added them yet: whoever manages people sees them in the People dialog.
-      who = e.login;
+      session.waitForAccess(e.login);
       refreshTools();
       if (!fresh) return;
       const out = await confirmDialog({
@@ -485,12 +481,11 @@ async function enter(token: string, fresh: boolean): Promise<void> {
     else showBanner(`Couldn't check your sign-in: ${said(e)}`);
     return;
   }
-  api = client;
-  who = me.login;
+  session.signIn(client, me);
   keepFresh(client, token);
   if (mayEdit()) {
     await openLatest();
-    if (params.get("edit") === "1" && api) setEditing(true);
+    if (params.get("edit") === "1" && session.api) setEditing(true);
   }
   refreshTools();
 }
@@ -502,7 +497,7 @@ $("signin").onclick = async () => {
 };
 $("signout").onclick = signOut;
 $("people").onclick = () => {
-  if (api && me) peopleDialog(api, me);
+  if (session.api && session.me) peopleDialog(session.api, session.me);
 };
 wireMenu($<HTMLButtonElement>("account"), $("account-menu"));
 
