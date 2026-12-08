@@ -6,7 +6,7 @@
 // through Export. With one (worker/), people sign in with GitHub and Save commits the timeline to the repository.
 
 import sample from "../content/timelines/inara.timeline.json";
-import { handleApiError, isSignedOut, said, SIGNED_OUT_MESSAGE, type ApiErrorSinks } from "./api/errors";
+import { errorText, handleApiError, isSignedOut, SIGNED_OUT_MESSAGE, type ApiErrorSinks } from "./api/errors";
 import { keepFresh } from "./page/renew";
 import { Api, ApiError, NotListed, type Me } from "./api/client";
 import { sessionStore, startSignIn, takeFragment } from "./api/session";
@@ -351,7 +351,7 @@ async function openLatest(): Promise<void> {
       if (!resolved.usable) throw new Error(resolved.issues[0]?.message ?? "It has no usable calendar.");
     }
   } catch (e) {
-    handleApiError(e, apiSinks, (x) => `Couldn't open the saved timeline: ${said(x)}`);
+    handleApiError(e, apiSinks, (x) => `Couldn't open the saved timeline: ${errorText(x)}`);
     return;
   }
   const draft = readDraft(docState.pageId);
@@ -434,7 +434,7 @@ async function publish(over = false): Promise<void> {
     if (!isSignedOut(e)) setSaveState("failed", "Not saved");
     handleApiError(e, apiSinks, (x) => {
       const errors = x instanceof ApiError && Array.isArray(x.body.errors) ? (x.body.errors as unknown[]).filter((y): y is string => typeof y === "string") : [];
-      return `Not saved: ${errors.length ? errors.slice(0, 3).join(" ") : said(x)}${errors.length > 3 ? ` (and ${errors.length - 3} more)` : ""}`;
+      return `Not saved: ${errors.length ? errors.slice(0, 3).join(" ") : errorText(x)}${errors.length > 3 ? ` (and ${errors.length - 3} more)` : ""}`;
     });
   } finally {
     docState.endSave();
@@ -479,7 +479,7 @@ async function enter(token: string, fresh: boolean): Promise<void> {
       if (out) signOut();
       return;
     }
-    handleApiError(e, apiSinks, (x) => `Couldn't check your sign-in: ${said(x)}`);
+    handleApiError(e, apiSinks, (x) => `Couldn't check your sign-in: ${errorText(x)}`);
     return;
   }
   session.signIn(client, me);

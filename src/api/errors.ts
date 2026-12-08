@@ -17,9 +17,9 @@ export interface ApiErrorSinks {
  * 401 means signed out, the same everywhere. Anything else is shown with `describe` (default: the error's own words).
  * Callers handle their own special cases (403 not listed, 409 conflict) before calling this.
  */
-export function handleApiError(e: unknown, sinks: ApiErrorSinks, describe: (e: unknown) => string = said): void {
+export function handleApiError(e: unknown, sinks: ApiErrorSinks, describe: (e: unknown) => string = errorText): void {
   if (isSignedOut(e)) sinks.signedOut();
   else sinks.show(describe(e));
 }
 
-export const said = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+export const errorText = (e: unknown): string => (e instanceof Error ? e.message : String(e));

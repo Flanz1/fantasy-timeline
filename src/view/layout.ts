@@ -88,7 +88,7 @@ export function pack(this: TimelineView): void {
 
   const ppu = this.ppu;
   const X = (day: number) => this.scale.toU(day) * ppu;
-  const selId = this.selection?.type === "event" ? this.selection.id : null;
+  const selId = this.selId("event");
   // Selecting must not move anything, so the selected event only jumps the queue
   // when it would otherwise find no room and not be drawn at all.
   const ordered = (first: string | null) =>
