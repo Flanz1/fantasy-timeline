@@ -59,7 +59,9 @@ describe("types.ts has the enums of timeline.schema.json", () => {
   });
 
   it("version", () => {
-    expect(timeline.properties.version.const).toBe(1 satisfies T.TimelineDoc["version"]);
+    // Both ways: widening the type (to 1 | 2, or number) fails tsc here, as does changing it.
+    const version: 1 = 1 as T.TimelineDoc["version"];
+    expect(timeline.properties.version.const).toBe(version);
   });
 });
 
