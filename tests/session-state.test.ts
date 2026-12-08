@@ -5,18 +5,16 @@ import { Session, type Timers } from "../src/app/session";
 function fakeTimers() {
   let next = 1;
   const pending = new Map<number, () => void>();
-  const cleared: number[] = [];
   const timers: Timers = {
     set: (fn) => {
       pending.set(next, fn);
       return next++;
     },
     clear: (id) => {
-      cleared.push(id);
       pending.delete(id);
     },
   };
-  return { timers, pending, cleared };
+  return { timers, pending };
 }
 
 const client = {} as Api;

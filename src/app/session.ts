@@ -43,7 +43,7 @@ export class Session {
 
   /** Signed in, but nobody has added the account yet. */
   waitForAccess(login: string): void {
-    this.#me = null;
+    this.clear();
     this.#who = login;
   }
 
