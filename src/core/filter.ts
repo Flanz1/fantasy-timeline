@@ -72,7 +72,7 @@ export function prune(f: Filter, doc: TimelineDoc): Filter {
   return tracks.size === f.tracks.size && categories.size === f.categories.size ? f : { tracks, categories };
 }
 
-export interface FilterCounts {
+interface FilterCounts {
   /** Per track, the events the category filter leaves; what ticking that track adds. */
   tracks: Map<string, number>;
   /** Per category, the events the track filter leaves. */

@@ -1,6 +1,7 @@
 // Axis ticks for any calendar on any monotonic scale.
 
-import { formatYearCompact, type CalendarRt } from "../core/calendar";
+import type { CalendarRt } from "../core/calendar";
+import { formatYearCompact } from "../core/format";
 
 export interface Tick {
   x: number;
