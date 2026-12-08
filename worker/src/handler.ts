@@ -1,6 +1,7 @@
 /**
  * The timeline API: a Cloudflare Worker that is the only thing allowed to write timelines to the repository.
- * It works the way the globe editor's admin API does (Flanz1/world-globe-embed, worker/):
+ * It works the way the globe editor's admin API does (Flanz1/world-globe-embed, worker/). `returnAllowed`, `corsHeaders`, `authCallback` and
+ * `refreshSession` are hand-kept copies of the globe's (each is marked where it starts):
  *
  * - People sign in with GitHub (the GitHub App's user authorization). The API learns their account id and login,
  *   then hands the page a session token signed with SESSION_KEY. The person's GitHub token is never kept.
@@ -103,6 +104,7 @@ const allowedUrls = (env: Env) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+// Copy of returnAllowed in world-globe-embed worker/src/handler.ts (https://github.com/Flanz1/world-globe-embed/blob/03ce325/worker/src/handler.ts#L128), kept by hand.
 /** Whether the sign-in may send its session to `url`: only the site itself, never anywhere else. */
 export function returnAllowed(url: string, env: Env): boolean {
   for (let i = 0; i < url.length; i++) {
@@ -128,6 +130,7 @@ export function returnAllowed(url: string, env: Env): boolean {
   });
 }
 
+// Copy of corsHeaders in world-globe-embed worker/src/handler.ts (https://github.com/Flanz1/world-globe-embed/blob/03ce325/worker/src/handler.ts#L152), kept by hand.
 function corsHeaders(req: Request, env: Env): Record<string, string> {
   const origin = req.headers.get("Origin");
   if (!origin) return {};
@@ -386,6 +389,8 @@ async function authLogin(req: Request, env: Env): Promise<Response> {
   return new Response(null, { status: 302, headers: { Location: to.href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
 }
 
+// Copy of authCallback in world-globe-embed worker/src/handler.ts (https://github.com/Flanz1/world-globe-embed/blob/03ce325/worker/src/handler.ts#L386), kept by hand.
+// Intended differences: the User-Agent, the copy text and the text() helper.
 async function authCallback(req: Request, env: Env, up: Upstream): Promise<Response> {
   const url = new URL(req.url);
   const st = await verify<{ r: string; c?: string; m?: 1; exp: number }>(url.searchParams.get("state") ?? "", env.SESSION_KEY);
@@ -410,6 +415,7 @@ async function authCallback(req: Request, env: Env, up: Upstream): Promise<Respo
   return back(`session=${await sign(s, env.SESSION_KEY)}`);
 }
 
+// Copy of refreshSession in world-globe-embed worker/src/handler.ts (https://github.com/Flanz1/world-globe-embed/blob/03ce325/worker/src/handler.ts#L415), kept by hand.
 /**
  * Renews a "Keep me signed in" session for another 30 days. It is stateless (nothing stored) and only works while the
  * old session is still valid; sessions without the tick are returned unchanged and never grow. Access is still
