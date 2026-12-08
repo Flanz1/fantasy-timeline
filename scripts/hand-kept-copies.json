@@ -1,0 +1,14 @@
+{
+  "repo": "Flanz1/world-globe-embed",
+  "branch": "main",
+  "copies": [
+    { "path": "scripts/check-copies.mjs" },
+    { "path": "worker/src/crypto.ts" },
+    { "path": "worker/src/ratelimit.ts" },
+    { "path": "src/shared/embed-theme.ts" },
+    { "path": "worker/src/auth.ts", "name": "authCallback" },
+    { "path": "worker/src/auth.ts", "name": "refreshSession" },
+    { "path": "worker/src/http.ts", "name": "returnAllowed" },
+    { "path": "worker/src/http.ts", "name": "corsHeaders" }
+  ]
+}
