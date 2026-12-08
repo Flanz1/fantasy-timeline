@@ -3,7 +3,7 @@
 
 import { filterCounts, filterKeys, isFiltering, NONE, NO_FILTER, toggleOnly, type Filter } from "../core/filter";
 import type { TimelineDoc } from "../core/types";
-import { h } from "../lib/dom";
+import { h } from "../shared/dom";
 
 export interface FilterHost {
   doc(): TimelineDoc;
