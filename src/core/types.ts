@@ -79,6 +79,7 @@ export interface Category {
   id: string;
   name: string;
   color?: string;
+  /** Reserved: not used yet. */
   icon?: string;
 }
 
@@ -102,11 +103,13 @@ export interface TimelineEvent {
   ongoing?: boolean;
   track?: string;
   category?: string;
+  /** Reserved: not used yet. */
   tags?: string[];
   importance?: number;
   parent?: string;
   summary?: string;
   fields?: { label: string; value: string }[];
+  /** Reserved: not used yet. */
   image?: string;
   color?: string;
   wiki?: string;
@@ -123,6 +126,7 @@ export interface WikiIntegration {
 export interface GlobeIntegration {
   baseUrl: string;
   year?: { calendar?: string; before?: "negative" | "astronomical" };
+  /** Reserved: not used yet. */
   followCursor?: boolean;
   params?: Record<string, string>;
 }
@@ -134,11 +138,13 @@ export interface ViewConfig {
   eraStrip?: { show?: boolean; bands?: string[] };
   infoBox?: {
     show?: boolean;
+    /** Reserved: not used yet. */
     position?: "bottom" | "side";
     calendars?: string[];
     wiki?: boolean;
     globe?: boolean;
   };
+  /** Reserved: not used yet. */
   minImportance?: number;
 }
 
