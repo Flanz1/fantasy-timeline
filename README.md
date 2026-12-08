@@ -20,6 +20,8 @@ npm install
 npm run dev      # then open the address it prints
 npm run validate # every timeline in content/ and the access list against the schemas
 npm run check    # types and tests
+npm run test:e2e # the browser check: builds, then reading and edit mode in headless Chromium
+                 # (once: npx playwright install chromium)
 npm run build    # static files in dist/, servable from any folder
 ```
 
