@@ -27,7 +27,7 @@ const MAX_PROBLEMS = 20;
 
 /*
  * Sizes checked before the schema (sizeProblem). The schema validator lists every error, and a 2 MB body can fail in
- * a million places (each error is an object of about 150 bytes: far over a Worker's 128 MB), so any list the schema
+ * a million places (each error is an object of up to about 300 bytes: far over a Worker's 128 MB), so any list the schema
  * looks into is held to a size the save would refuse anyway, or that no real timeline comes near.
  */
 const MAX_TRACKS = 1_000;
@@ -45,7 +45,8 @@ const MAX_DEPTH = 8;
  * List entries and fields in the whole timeline, counted together. The lists above are limited one at a time, but they
  * multiply (20,000 events of 100 fields each), and an entry can fail the schema in about two places (an empty info-box
  * row lacks both label and value). The real timeline is about 35 bytes an entry, so a full 2 MB one holds some 60,000;
- * 100,000 holds a refused save's errors to some 30 MB.
+ * 100,000 holds a refused save's errors to some 60 MB (about 200,000 errors; world-globe-embed#348 measured 290 bytes
+ * each), under the Worker's 128 MB.
  */
 export const MAX_ENTRIES = 100_000;
 
