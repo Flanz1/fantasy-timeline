@@ -71,7 +71,15 @@ export class Editor implements Delegate {
     this.host.onHistory();
   }
 
+  /** The form is gone or rebuilt, so an empty Name in it no longer blocks Save. */
+  clearInvalid(): void {
+    if (!this.nameInvalid) return;
+    this.nameInvalid = false;
+    this.host.onValidity();
+  }
+
   reset(): void {
+    this.clearInvalid();
     this.history.clear();
     this.host.onHistory();
   }
@@ -297,7 +305,7 @@ export class Editor implements Delegate {
       this.refreshHints();
       return true;
     }
-    this.nameInvalid = false;
+    this.clearInvalid();
     const sel = this.host.view.selection;
     const item = sel ? this.find(sel) : undefined;
     const raw = sel ? (sel.type === "event" ? this.host.getDoc().events.find((e) => e.id === sel.id) : this.host.getDoc().eras?.find((e) => e.id === sel.id)) : undefined;
