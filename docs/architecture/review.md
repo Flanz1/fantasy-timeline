@@ -54,7 +54,7 @@ The diagrams that go with this review are indexed in [README.md](README.md).
 | 8 | E1 | M | 3, 7 | `edit/editor.ts:266-271`; `view/timeline.ts:997` | A resize drag with no valid date (or a pointer-cancel) calls `setDoc(base, false)`. That marks the page "Unsaved" although nothing changed. | Call `setDoc(base, true)` instead. | S | Low | Later (bug fix) |
 | 9 | E2 | M | 1, 3 | `main.ts:188-193, 240-247`; `edit/editor.ts:310-321` | Every pointer-move during a drag rebuilds the whole inspector form, which is DOM work on every frame. | On transient changes, refresh only the hints. | S | Low | Later (behaviour) |
 | 10 | E4 | M | 7 | `edit/editor.ts:346-348, 418, 535` | Clearing the required Name field deletes `name`. That invalid draft is saved and fails later as a server error. | Block it, or show an inline error like `dateField`. | S | Low | Later + question |
-| 11 | Seam-1 | M | 7 | globe `docs/obsidian-theme.md:20,41,48`; `src/main.ts:702` | The timeline gets no theme on the wiki (see the open question above). | Let the wiki script also allow `https://timeline.garmeley.com`. The change belongs in the globe repo. | S | Low | Later + question |
+| 11 | Seam-1 | M | 7 | globe `docs/obsidian-theme.md:20,41,48`; `src/main.ts:702` | The timeline gets no theme on the wiki (see the open question above). | Let the wiki script also allow `https://timeline.garmeley.com`. The change belongs in the globe repo. | S | Low | **Decided:** the wiki script now answers `https://timeline.garmeley.com` too (globe #310). Marko pastes the snippet into Obsidian Publish. |
 | 12 | W2 | M | 7 | `worker/src/handler.ts:625-628` | Unexpected errors become a bare 500 and are never logged. | Call `console.error(name, message, stack)`, never the request. | S | Low | Later (behaviour) |
 | 13 | W3 | M | 7 | `worker/src/handler.ts:398-407` | A network failure during the sign-in callback leaves the tab on a raw JSON 500 instead of `#signin-error=`. | Wrap the call in try/catch and redirect with `back("signin-error=…")`. | S | Low | Later (behaviour) |
 | 14 | SC8 | M | 9 | `schema/timeline.schema.json:5,249`; `src/core/model.ts:129-131,164-168`; `src/view/links.ts:82` | The schema promises reference and no-overlap checks that `model.ts` never makes: `infoBox.calendars`, `eraStrip.bands`, `globe.year.calendar`, era overlap in a band, and `parent` loops. | Add `Issue`s with tests. | M | Med (the API would refuse more saves) | Later + question |
@@ -113,7 +113,7 @@ The diagrams that go with this review are indexed in [README.md](README.md).
 
 ## The seam with world-globe-embed
 
-Drawn in [diagram 2](02-embed-contract.md) (owned by world-globe-embed, mirrored here from `85a7fe0`); this section is the timeline side with line numbers. The globe thread checked the same facts independently against `c8904f3` (`ft-select` at `src/main.ts:332`, `wge-theme-request` at `:702`, `globeUrl` at `src/view/links.ts:69`, the sandboxed iframe at `src/view/infobox.ts:156`) and logged the wiki theme gap as a question on its side too.
+Drawn in [diagram 2](02-embed-contract.md) (owned by world-globe-embed, mirrored here from `72d2db9`); this section is the timeline side with line numbers. The globe thread checked the same facts independently against `c8904f3` (`ft-select` at `src/main.ts:332`, `wge-theme-request` at `:702`, `globeUrl` at `src/view/links.ts:69`, the sandboxed iframe at `src/view/infobox.ts:156`) and logged the wiki theme gap as a question on its side too.
 
 **Who embeds whom.** The timeline puts the globe in its info box as an iframe (`src/view/infobox.ts:149-157`, sandbox
 `allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox`). The README (`README.md:120`) expects
@@ -137,7 +137,7 @@ The globe reads every parameter the timeline sends.
 | Type | From → to | Sent at | Handled at | Origin checks |
 |---|---|---|---|---|
 | `wge-theme` `{theme?, panel?, text?, accent?}` | embedding page → timeline or globe | wiki `publish.js` (globe `docs/obsidian-theme.md:39-43`) | timeline `src/main.ts:690-701` (parsed by `src/ui/embed-theme.ts:98-108`); globe `src/viewer/boot.ts:41-52` | The receivers check `e.source === window.parent` only. Every field is validated, so any origin is accepted on purpose. |
-| `wge-theme-request` | timeline or globe → parent | timeline `src/main.ts:702` (`"*"`); globe `boot.ts:55` (`"*"`) | wiki `obsidian-theme.md:47-49` | The wiki answers only `https://editor.garmeley.com` (Seam-1). The timeline does not answer the globe's request either, so the globe in the info box keeps its own default theme. |
+| `wge-theme-request` | timeline or globe → parent | timeline `src/main.ts:702` (`"*"`); globe `boot.ts:55` (`"*"`) | wiki `obsidian-theme.md:47-49` | Before globe #310 the wiki answered only `https://editor.garmeley.com` (Seam-1). Decided: it now answers `https://timeline.garmeley.com` too. The timeline does not answer the globe's request either, so the globe in the info box keeps its own default theme. |
 | `ft-select` `{event: id \| null}` | timeline → parent | `src/main.ts:332` (`"*"`, embedded only) | nothing, in either repo | – (Seam-2) |
 
 The globe's `wge-preview`, `wge-region`, `wge-pins` and `wge-pins-wanted` messages stay inside the globe (its admin
@@ -174,8 +174,8 @@ These are open decisions. In each case the safest reversible option was taken, a
 1. **`worker/src/handler.ts` (629 lines): split it or keep it whole?** **Decided: split it.** Marko finds many small
    modules easier to read. The split is move-only and mirrors the module names of the globe's split
    (world-globe-embed#297), so the copied functions sit in same-named files on both sides (`arch/handler-split`).
-2. **Wiki theme for the timeline.** Should the wiki's `publish.js` (globe `docs/obsidian-theme.md:20`) also answer
-   `https://timeline.garmeley.com`? That change is in the globe repo, so nothing was changed. Is the timeline actually embedded in the wiki?
+2. **Wiki theme for the timeline.** **Decided:** the wiki script now answers `https://timeline.garmeley.com` too
+   (globe #310). Marko pastes the snippet into Obsidian Publish.
 3. **`ft-select`.** Is anything meant to listen for it? Today it goes to any parent and nobody handles it.
 4. **Unused schema fields** (`icon`, `tags`, `image`, `minImportance`, `infoBox.position`, `followCursor`): are they planned
    and "reserved", or should they be dropped in a later schema version?

@@ -1,5 +1,5 @@
-<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/02-embed-contract.md at commit 85a7fe0. The globe copy is the source: change it there and copy it here in a paired PR. -->
-> Mirrored from [world-globe-embed `docs/architecture/02-embed-contract.md`](https://github.com/Flanz1/world-globe-embed/blob/85a7fe0/docs/architecture/02-embed-contract.md) at `85a7fe0`. Do not edit here.
+<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/02-embed-contract.md at commit 72d2db9. The globe copy is the source: change it there and copy it here in a paired PR. -->
+> Mirrored from [world-globe-embed `docs/architecture/02-embed-contract.md`](https://github.com/Flanz1/world-globe-embed/blob/72d2db9/docs/architecture/02-embed-contract.md) at `72d2db9`. Do not edit here.
 
 # 2. Embed contract (the seam between the globe and the timeline)
 
@@ -23,7 +23,7 @@ sequenceDiagram
 
   Note over W,T: The wiki frames the timeline (?embed)
   T->>W: wge-theme-request (to "*")
-  W-->>T: wge-theme {theme, panel, text, accent}<br/>(today: NOT sent, see open question)
+  W-->>T: wge-theme {theme, panel, text, accent}<br/>(targetOrigin timeline.garmeley.com)
   Note over T,G: The reader selects an event with a globe link
   T->>G: iframe src = baseUrl + g.params + event.globe params + year
   G->>T: wge-theme-request (to "*", parent = timeline)
@@ -72,7 +72,7 @@ The timeline builds the address in
 | `wge-theme-request` | timeline embed → parent | posted to `"*"` | `{type}` | [`fantasy-timeline/src/main.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/main.ts#L702) |
 | `wge-theme` | parent → timeline embed | `type` checked, fields parsed, any origin | same as the globe's | [`fantasy-timeline/src/ui/embed-theme.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/ui/embed-theme.ts) |
 | `ft-select` | timeline embed → parent | posted to `"*"` | `{type, event: id \| null}` | [`fantasy-timeline/src/main.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/main.ts#L332) — no listener in either repo or the wiki script |
-| wiki theme script | wiki → embeds | sends only to frames whose `src` starts with `https://editor.garmeley.com/`, answers only requests from that origin | `wge-theme` | [`docs/obsidian-theme.md`](https://github.com/Flanz1/world-globe-embed/blob/main/docs/obsidian-theme.md) |
+| wiki theme script | wiki → embeds | `EMBEDS` lists `https://editor.garmeley.com` and `https://timeline.garmeley.com`: sends to a frame only if its `src` starts with a listed origin, addressed to that origin; answers `wge-theme-request` only from a listed origin, to that origin | `wge-theme` | [`docs/obsidian-theme.md`](https://github.com/Flanz1/world-globe-embed/blob/main/docs/obsidian-theme.md) |
 
 **Globe-internal (same origin, never crosses the seam):** `wge-preview`, `wge-region`, `wge-pins` (admin page →
 preview iframe) and `wge-pins-wanted` (preview → admin page); both sides check `e.origin === location.origin` and
@@ -88,14 +88,16 @@ gets a header comment naming its counterpart (the "S1 headers" change from the a
 | Globe | Timeline | Known difference |
 |---|---|---|
 | [`worker/src/crypto.ts`](https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/crypto.ts) | [`worker/src/crypto.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/worker/src/crypto.ts) | header wording only |
-| [`worker/src/ratelimit.ts`](https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/ratelimit.ts) | [`worker/src/ratelimit.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/worker/src/ratelimit.ts) | `GENERAL` limit: 900/min globe, 300/min timeline |
+| [`worker/src/ratelimit.ts`](https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/ratelimit.ts) | [`worker/src/ratelimit.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/worker/src/ratelimit.ts) | header wording only; `GENERAL` is 900/min in both (the timeline's 300 was drift, raised to 900 in its paired PR) |
 | [`src/shared/embed-theme.ts`](https://github.com/Flanz1/world-globe-embed/blob/main/src/shared/embed-theme.ts) | [`src/ui/embed-theme.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/ui/embed-theme.ts) | the globe copy adds the `DARK`/`LIGHT` defaults and `THEME_CSS` (the base-token CSS its page template inlines) |
 
 The four theme tokens are shared by name: `--wge-bg`, `--wge-on`, `--wge-accent`, `--wge-on-accent`.
 
-## Open question
+## Wiki theme (decided)
 
-The wiki theme script answers only `editor.garmeley.com`. A timeline embedded straight in a wiki note sends
-`wge-theme-request` from `https://timeline.garmeley.com`, which the script ignores, so the timeline stays on the
-reader's system theme on the wiki. The fix would be in the wiki's `publish.js` (a list of embed origins, posting to
-each frame's own origin); it is recorded as a question, not changed.
+The wiki theme script used to answer only `editor.garmeley.com`, so a timeline embedded straight in a wiki note stayed on
+the reader's system theme. Marko decided the wiki themes the timeline too: the `publish.js` snippet in
+[`docs/obsidian-theme.md`](https://github.com/Flanz1/world-globe-embed/blob/main/docs/obsidian-theme.md) takes a list of
+embed origins and posts to each frame's own origin. No repository deploys that file; it is live once the snippet is
+pasted into the wiki's Obsidian Publish `publish.js`. A globe inside a timeline's info box still asks the timeline,
+which does not answer, so it keeps its URL colours or the system theme.
