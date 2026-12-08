@@ -1,6 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { frameOrigin, themeMessage } from "../src/shared/theme-forward";
 import { GLOBE_MAX_YEAR, globeUrl, wikiExcerpt } from "../src/view/links";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("wikiExcerpt content host", () => {
   const wiki = (contentHost: string) => ({ baseUrl: "https://wiki.example.com", contentHost, siteId: "abc" }) as never;
@@ -19,7 +23,6 @@ describe("wikiExcerpt content host", () => {
       "https://localhost:8080/access/abc/N2.md",
       "https://a-b.example.com/access/abc/N3.md",
     ]);
-    vi.unstubAllGlobals();
   });
   it("rejects anything that is not a bare host", async () => {
     const fetchMock = vi.fn();
@@ -28,15 +31,14 @@ describe("wikiExcerpt content host", () => {
       expect(await wikiExcerpt(wiki(h), "N")).toBeNull();
     }
     expect(fetchMock).not.toHaveBeenCalled();
-    vi.unstubAllGlobals();
   });
 });
 
 describe("globeUrl year", () => {
   const cal = { yearOf: () => 0, yearNumber: () => ({ n: 0, side: "after" }) };
-  function make(year: number | undefined, computed = 5) {
-    cal.yearNumber = () => ({ n: computed, side: "after" });
-    const r = { doc: { integrations: { globe: { baseUrl: "https://globe.example.com/v/x/", params: { a: "1" } } } }, set: { cals: new Map(), defaultCal: cal } };
+  function make(year: number | undefined, computed = 5, side = "after", baseUrl = "https://globe.example.com/v/x/") {
+    cal.yearNumber = () => ({ n: computed, side });
+    const r = { doc: { integrations: { globe: { baseUrl, params: { a: "1" } } } }, set: { cals: new Map(), defaultCal: cal } };
     const e = { start: 0, ev: { globe: { region: "r1", ...(year === undefined ? {} : { year }) } } };
     return new URL(globeUrl(r as never, e as never)!);
   }
@@ -53,6 +55,11 @@ describe("globeUrl year", () => {
     const u = make(GLOBE_MAX_YEAR + 1);
     expect(u.searchParams.get("region")).toBe("r1");
     expect(u.searchParams.get("a")).toBe("1");
+    expect(make(GLOBE_MAX_YEAR + 1, 5, "after", "https://globe.example.com/v/x/?year=7").searchParams.has("year")).toBe(false);
+  });
+  it("applies the limit to computed years before the epoch", () => {
+    expect(make(undefined, GLOBE_MAX_YEAR, "before").searchParams.get("year")).toBe("-1000000");
+    expect(make(undefined, GLOBE_MAX_YEAR + 1, "before").searchParams.has("year")).toBe(false);
   });
 });
 
@@ -68,5 +75,7 @@ describe("theme forwarding", () => {
     expect(frameOrigin("javascript:alert(1)")).toBeNull();
     expect(frameOrigin("data:text/html,x")).toBeNull();
     expect(frameOrigin("not a url")).toBeNull();
+    expect(frameOrigin("")).toBeNull();
+    expect(frameOrigin("about:blank")).toBeNull();
   });
 });

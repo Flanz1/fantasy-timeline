@@ -55,6 +55,7 @@ export function setupTheme() {
       }
       refreshThemeButton();
       view.readTheme();
+      tellGlobes();
     };
   }
 
@@ -85,7 +86,7 @@ export function setupTheme() {
     // The globe in the info box asks for the theme as a page that frames it would be asked.
     window.addEventListener("message", (e) => {
       if (!e.data || typeof e.data !== "object" || (e.data as { type?: unknown }).type !== "wge-theme-request") return;
-      const frame = globeFrames().find((f) => f.win === e.source);
+      const frame = globeFrames().find((f) => f.win === e.source && f.origin === e.origin);
       if (frame) frame.win.postMessage(currentThemeMessage(), frame.origin);
     });
     // Embedded, follow the host page's colours the way the globe embed does. The URL's own values win over the page's.
@@ -108,6 +109,7 @@ export function setupTheme() {
     systemDark.addEventListener("change", () => {
       if (!embedded) refreshThemeButton();
       view.readTheme();
+      tellGlobes();
     });
   }
 
