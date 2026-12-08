@@ -76,10 +76,10 @@ The diagrams that go with this review are indexed in [README.md](README.md).
 | 30 | B4, B7, B8 | L | 7 | `api.yml:9-15, 56-59`; `ci.yml` | The Worker deploy ignores `package.json`, the lockfile and the validator generator. `wrangler` is unpinned. There is no PR cancel-in-progress, no `timeout-minutes` in `ci.yml`, and no typecheck in `api.yml`. | Small workflow fixes. | XS-S | Low | **Fixed in #36** |
 | 31 | SC3, SC4, SC5, SC6, SC12 | L | 4, 5, 6 | `scripts/build-worker-validators.mjs:5,50-60`; `core/access.ts:29-43`; `worker/src/check.ts:37-51` | The `--check` branch is never run. Slug and path helpers live in `access.ts`. `validate.mjs` re-implements two model rules. The leap-cycle maths is written twice, with caps of 10k and 1M. | Tidy up after SC1. | S | Low | **Fixed in #48** |
 | 32 | W7, W8 | L | 4 | `worker/src/handler.ts:223-250, 400-405, 474, 492, 528` | GitHub headers are built 4 times (`/user` lacks the API version). The `base` check is written 3 times, and `/access` accepts any string. | Add `ghHeaders()` and `baseOf()`. | S | Low | **Fixed in #43** |
-| 33 | W10 | L | 9 | `.claude/agents/worker.md:18`; `worker/src/handler.ts:575` | The playbook says "never list KV per request", but `GET /waiting` lists KV each time People opens. | Reword the rule, or change the code (see Questions). | S | None | **Fixed in #DOCS** (decided: fine on the free plan; playbook reworded) |
-| 34 | Seam-2 | L | 6 | `src/main.ts:332` | `ft-select` is posted to any parent (`"*"`), but nothing in either repo listens. | Keep it as a documented outbound hook, or drop it. | S | Low | **Fixed in #DOCS** (decided: a documented outbound hook) |
+| 33 | W10 | L | 9 | `.claude/agents/worker.md:18`; `worker/src/handler.ts:575` | The playbook says "never list KV per request", but `GET /waiting` lists KV each time People opens. | Reword the rule, or change the code (see Questions). | S | None | **Fixed in #49** (decided: fine on the free plan; playbook reworded) |
+| 34 | Seam-2 | L | 6 | `src/main.ts:332` | `ft-select` is posted to any parent (`"*"`), but nothing in either repo listens. | Keep it as a documented outbound hook, or drop it. | S | Low | **Fixed in #49** (decided: a documented outbound hook) |
 | 35 | Seam-3 | L | 7 | `src/view/links.ts:84-86`; globe `src/shared/timeline.ts:59-60` | The globe accepts years in ±1,000,000. A deep-past event (for example ~2.8M BA) gives a `year` the globe silently ignores. | Clamp the year or leave it out, and document it in diagram 2. | S | Low | **Fixed in #34** |
-| 36 | M7 | L | 6, 9 | `src/main.ts:710` | `window.__ft` ships in production, and its comment says "the demo". The browser check uses it. | Guard it, or keep it as a documented test hook. | S | Low | **Fixed in #DOCS** (decided: kept as a documented test hook) |
+| 36 | M7 | L | 6, 9 | `src/main.ts:710` | `window.__ft` ships in production, and its comment says "the demo". The browser check uses it. | Guard it, or keep it as a documented test hook. | S | Low | **Fixed in #49** (decided: kept as a documented test hook) |
 | 37 | W1 | M | 1 | `worker/src/handler.ts:1-629` | 629 lines: HTTP plumbing, GitHub, sign-in, access cache, timelines and people in one file. No function is over 80 lines. | **Decided: split it** (question 1). Move-only, mirroring the module names of the globe's split (world-globe-embed#297): `types`, `http`, `github`, `session`, `auth`, `account`, plus `timelines` and `people` for the timeline-only routes. `handler.ts` keeps the router (76 lines) and re-exports what the tests import; the copied functions sit in same-named files on both sides (#30, stacked on #27). | M | Low | **Fixed in #30** |
 | 38 | C2 | L | 1 | `src/core/calendar.ts` (584 lines) | Large but readable: one concept, with section banners. A split would expose `CalendarRt` internals. | Leave it. If it passes about 650 lines, move the formatting block (503-584) to `format.ts`. | – | – | **Fixed in #45** (split: formatting to `core/format.ts`) |
 | 39 | E6 | L | 1 | `src/edit/editor.ts` (579 lines; `eventForm` 410-523) | Large but readable. | Leave it. If E8 extracts the history and patch logic, move the form to `edit/form.ts` with it. | – | – | **Fixed in #46** (split: the form to `edit/form.ts`) |
@@ -209,7 +209,7 @@ Marko chose a fix for every open finding (the "Open findings: pick a fix" doc). 
 | #43 | W7, W8, W4, W5 | #42 |
 | #44 | W6, W9 | #43 |
 | #48 | SC3, SC4, SC5, SC6, SC12 | #47 (with #44, #38 merged in) |
-| #DOCS | W10, M7, Seam-2, S4, S3, this table, diagrams after round 2 | #48 |
+| #49 | W10, M7, Seam-2, S4, S3, this table, diagrams after round 2 | #48 |
 
 ## Questions for Marko
 
@@ -220,13 +220,13 @@ Every question is now decided; each answer names the PR that carries it out.
    (world-globe-embed#297), so the copied functions sit in same-named files on both sides (`arch/handler-split`).
 2. **Wiki theme for the timeline.** **Decided:** the wiki script now answers `https://timeline.garmeley.com` too
    (globe #310). Marko pastes the snippet into Obsidian Publish.
-3. **`ft-select`.** **Decided:** keep it as a documented outbound hook (#DOCS; globe #316 notes it in diagram 2).
+3. **`ft-select`.** **Decided:** keep it as a documented outbound hook (#49; globe #316 notes it in diagram 2).
 4. **Unused schema fields** (`icon`, `tags`, `image`, `minImportance`, `infoBox.position`, `followCursor`): **Decided:** marked "Reserved" in the schema (#37).
 5. **Missing model checks** (SC8): **Decided:** warnings in the editor, Save still allowed (#33).
 6. **A timeline with no usable calendar** (C7): **Decided:** show an empty timeline with an issue (#33).
 7. **Empty names** (E4): **Decided:** an inline error, and Save is blocked until the name is filled (#32).
-8. **`window.__ft`** (M7): **Decided:** keep it as a documented test hook (#DOCS).
-9. **KV listing** (W10): **Decided:** fine on the free plan; the worker playbook rule is reworded (#DOCS).
+8. **`window.__ft`** (M7): **Decided:** keep it as a documented test hook (#49).
+9. **KV listing** (W10): **Decided:** fine on the free plan; the worker playbook rule is reworded (#49).
 10. **Deploys that skip quietly** (B2): **Decided:** fail on `master` behind a repository variable (#36).
 11. **New folders**: `src/shared/` (neutral DOM and colour helpers) and `src/page/` (page state and wiring below `main.ts`)
     are introduced by fixes 3-5. **Decided: rename them** to `src/shared/` (the name the globe uses for its shared
