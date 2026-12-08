@@ -3,16 +3,10 @@
 // in sessionStorage (this tab only, 12 hours); with it, in localStorage for 30 days, renewed while the page is used.
 // The token is never logged and never sent anywhere but the API.
 
+import { tryStorage } from "../core/storage";
+
 const SESSION_KEY = "fantasy-timeline:session";
 const NONCE_KEY = "fantasy-timeline:signin-nonce";
-
-function tryStorage<T>(fn: () => T, fallback: T): T {
-  try {
-    return fn();
-  } catch {
-    return fallback;
-  }
-}
 
 export const sessionStore = {
   get: (): string | null => tryStorage(() => localStorage.getItem(SESSION_KEY), null) ?? tryStorage(() => sessionStorage.getItem(SESSION_KEY), null),

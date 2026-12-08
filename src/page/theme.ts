@@ -1,6 +1,7 @@
 // Light/dark theme: the page's own button and system following, and the embedded host-page colours (globe embed rules).
 // setupTheme() runs where the theme code used to sit in main.ts; its wire functions run where the handlers used to.
 
+import { tryStorage } from "../core/storage";
 import { parseThemeMessage, themeParams, themeVars } from "../shared/embed-theme";
 import { frameOrigin, themeMessage } from "../shared/theme-forward";
 import { setIcon } from "../ui/icons";
@@ -47,12 +48,8 @@ export function setupTheme() {
       const follow = next === (systemDark.matches ? "dark" : "light");
       if (follow) delete root.dataset.theme;
       else root.dataset.theme = next;
-      try {
-        if (follow) localStorage.removeItem(THEME_STORE);
-        else localStorage.setItem(THEME_STORE, next);
-      } catch {
-        // Without storage the choice lasts for this visit.
-      }
+      // Without storage the choice lasts for this visit.
+      tryStorage(() => (follow ? localStorage.removeItem(THEME_STORE) : localStorage.setItem(THEME_STORE, next)), undefined);
       refreshThemeButton();
       view.refreshTheme();
       tellGlobes();
