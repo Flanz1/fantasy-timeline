@@ -49,7 +49,7 @@ The diagrams that go with this review are indexed in [README.md](README.md).
 | 3 | V2 (T3) | H | 8 | `tests/` | Nothing tests `src/view` or `src/edit`. A blank or crashing built page passes CI. | A permanent headless browser check in CI (decision 6) that covers reading and edit mode. | M | Low | **Fix** |
 | 4 | M2 (T2) | M | 1 | `src/main.ts:1-710` | 710 lines, and the top-level `await` (102) blocks importing it in tests. | Move-only: pure helpers, drafts, theme and corner buttons go to `src/app/`. `main.ts` keeps boot and wiring. | M | Low | **Fix** |
 | 5 | V3 (T4) | M | 2 | `view/timeline.ts:10`; `ui/*.ts` imports of `view/dom` | Imports run against the folder layering. | Add a neutral `src/lib/` with `dom.ts` (moved from `view/`) and `colour.ts` (the colour helpers from `ui/embed-theme.ts`). A layer-rules test enforces diagram 4. | S | Low | **Fix** |
-| 6 | S1, W12 | L | 9 | `worker/src/crypto.ts:1`, `worker/src/ratelimit.ts:1`, `src/ui/embed-theme.ts:1`, `worker/src/handler.ts:107,131,389,418` | The copies don't say they are copies. `ratelimit.ts` `GENERAL` is 300 here and 900 in the globe, on purpose, with no comment. | Add a header naming the source file in world-globe-embed. Note the intended differences. | S | None | **Fix** |
+| 6 | S1, W12 | L | 9 | `worker/src/crypto.ts:1`, `worker/src/ratelimit.ts:1`, `src/ui/embed-theme.ts:1`, `worker/src/handler.ts:107,131,389,418` | The copies don't say they are copies. `ratelimit.ts` `GENERAL` was 300 here and 900 in the globe. **Decided: drift, matched to 900** (`arch/ratelimit-900`, stacked on #21). | Add a header naming the source file in world-globe-embed. Note the intended differences. | S | None | **Fix** |
 | 7 | E3 | M | 3 | `main.ts:467-471, 499-513, 526`; `edit/editor.ts:99-103` | Online "Discard my changes" swaps `doc`, but the undo history is cleared only when `openLatest` succeeds. After an early return, Undo brings the discarded work back. | Add one `replaceDoc(next)` that resets the editor and `dirty` together. | S | Low | Later (bug fix) |
 | 8 | E1 | M | 3, 7 | `edit/editor.ts:266-271`; `view/timeline.ts:997` | A resize drag with no valid date (or a pointer-cancel) calls `setDoc(base, false)`. That marks the page "Unsaved" although nothing changed. | Call `setDoc(base, true)` instead. | S | Low | Later (bug fix) |
 | 9 | E2 | M | 1, 3 | `main.ts:188-193, 240-247`; `edit/editor.ts:310-321` | Every pointer-move during a drag rebuilds the whole inspector form, which is DOM work on every frame. | On transient changes, refresh only the hints. | S | Low | Later (behaviour) |
@@ -151,7 +151,7 @@ preview) and never reach the timeline.
 | Here | world-globe-embed | Last globe commit | Intended difference |
 |---|---|---|---|
 | `worker/src/crypto.ts` | `worker/src/crypto.ts` | `1327f7b` | Header wording only. |
-| `worker/src/ratelimit.ts` | `worker/src/ratelimit.ts` | `03ce325` | `GENERAL` is 300 per minute here and 900 there. Whether that is intended or drift is question 12. |
+| `worker/src/ratelimit.ts` | `worker/src/ratelimit.ts` | `03ce325` | Comments only. `GENERAL` was 300 per minute here and 900 there. **Decided: drift, matched to 900** (question 12). |
 | `worker/src/handler.ts`: `returnAllowed` (107), `corsHeaders` (131), `authCallback` (389), `refreshSession` (418) | `worker/src/handler.ts` (128, 152, 386, 415) | `03ce325` | User-Agent, wording, the `text()` helper. |
 | `src/ui/embed-theme.ts` (108 lines) | `src/shared/embed-theme.ts` (133 lines) | `6a1d967` | Lines 1-108 are the same code. The globe's `DARK`, `LIGHT` and `THEME_CSS` base-token block is not copied, because `src/css/tokens.css` carries those values. |
 
@@ -171,8 +171,9 @@ Each fix is its own PR, in this order. The order decides which PRs stack (see th
 
 These are open decisions. In each case the safest reversible option was taken, and the review notes it.
 
-1. **`worker/src/handler.ts` (629 lines): split it or keep it whole?** For now it stays whole, so it keeps mirroring the
-   globe's `handler.ts`. A five-file split is written up (W1).
+1. **`worker/src/handler.ts` (629 lines): split it or keep it whole?** **Decided: split it.** Marko finds many small
+   modules easier to read. The split is move-only and mirrors the module names of the globe's split
+   (world-globe-embed#297), so the copied functions sit in same-named files on both sides (`arch/handler-split`).
 2. **Wiki theme for the timeline.** Should the wiki's `publish.js` (globe `docs/obsidian-theme.md:20`) also answer
    `https://timeline.garmeley.com`? That change is in the globe repo, so nothing was changed. Is the timeline actually embedded in the wiki?
 3. **`ft-select`.** Is anything meant to listen for it? Today it goes to any parent and nobody handles it.
@@ -190,9 +191,9 @@ These are open decisions. In each case the safest reversible option was taken, a
     And should the browser check also gate `deploy.yml`, or is running it on the PR enough?
 11. **New folders**: `src/lib/` (neutral DOM and colour helpers) and `src/app/` (page state and wiring below `main.ts`)
     are introduced by fixes 3-5. Are you happy with the names?
-12. **Rate limit, 300 vs 900 a minute.** `worker/src/ratelimit.ts` `GENERAL` (and the `RATE_LIMITER` binding in
-    `worker/wrangler.toml`) allows 300 requests a minute here, but the globe's copy allows 900. Is the difference
-    intended, or has one of them drifted? The value is unchanged. The S1 header names the difference.
+12. **Rate limit, 300 vs 900 a minute.** **Decided: drift, matched to 900.** The globe has allowed 900 a minute since
+    its first rate-limit commit (`fd13066`, 2026-11-15). The timeline's copy took 300 when it was made (`ad23712`,
+    2026-12-07). `GENERAL` and the `RATE_LIMITER` binding are now 900 on `arch/ratelimit-900`. The auth limit stays at 20.
 
 ## Before and after
 
