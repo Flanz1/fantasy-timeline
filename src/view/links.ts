@@ -87,6 +87,8 @@ export function globeUrl(r: Resolved, e: REvent): string | null {
     year = side === "after" ? n : g.year?.before === "astronomical" ? 1 - n : -n;
   }
   // The globe ignores years beyond this, so none is sent rather than a value it would drop.
+  // A year already in the base address is dropped too.
   if (Math.abs(year) <= GLOBE_MAX_YEAR) url.searchParams.set("year", String(year));
+  else url.searchParams.delete("year");
   return url.href;
 }
