@@ -4836,6 +4836,26 @@
       "wiki": "Nation Entries/Nations of Behera/Elven Nations/Elbae"
     },
     {
+      "id": "berngrader-peace",
+      "name": "Berngrader Peace: Thorsten I of Korsfall ends the rising of the Ralfantites in the Drakeshills, and their leader, the wizard Kanman Goldbeard, becomes the first Court Magus of Korsfall",
+      "start": "330PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten I#The Berngrader Peace",
+      "summary": "Thorsten I met Kanman Goldbeard at Berngrad and negotiated a peaceful end to the rising, opening the hills of central Meadland to the mines and roads of the Crown."
+    },
+    {
+      "id": "the-first-all-crowns-horse-race-is-held-under-thorsten",
+      "name": "The first All-Crowns horse race is held under Thorsten I",
+      "start": "330PA",
+      "track": "ilrakhan",
+      "category": "peoples",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten I#Court and the All-Crowns",
+      "summary": "The race is still held every year in the first week of spring."
+    },
+    {
       "id": "karajal-founds-the-school-of-insight-at-alparak",
       "name": "Karajal founds the School of Insight at Alparak",
       "start": "331PA",
@@ -5052,6 +5072,16 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Black Tanya"
     },
     {
+      "id": "redstone-hall-the-first-gethric-church-of-korsfall-is",
+      "name": "Redstone Hall, the first Gethric church of Korsfall, is raised in the Kor quarter on land granted by Siegmar III",
+      "start": "363PA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar III#The Candleflame comes to Korsfall",
+      "summary": "The Gethric merchants and boatmen of the city built it of a red stone; it still stands as Redstone Church."
+    },
+    {
       "id": "death-of-toskar-lord-of-the-highlands-his-son-hadmar",
       "name": "Death of Toskar, Lord of the Highlands, his son Hadmar becomes Lord of Medlan",
       "start": "366PA",
@@ -5130,12 +5160,12 @@
     },
     {
       "id": "feast-of-dragons-dagrin-longhand-of-korsfall-slays",
-      "name": "Feast of Dragons, Dagrin \"Longhand\" of Korsfall slays Lerran du Argon, King of Rulais",
+      "name": "Feast of Dragons in the Latwater Gorge, Dagrin \"Longhand\" of Korsfall, Master of the Brethren of the Sword, slays Lerran du Argon, King of Rulais",
       "start": "381PA",
       "track": "ilrakhan",
       "category": "war",
       "importance": 2,
-      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar III#The war with Rulais"
     },
     {
       "id": "korsfall-conquers-dirneux-thierry-du-jera-is-declared",
@@ -5659,6 +5689,16 @@
       "wiki": "Nation Entries/Underland Realms/Drow/Tur Filash"
     },
     {
+      "id": "siegmar-iv-of-korsfall-almost-drowns-in-lake-rog-and",
+      "name": "Siegmar IV of Korsfall almost drowns in Lake Rog, and the Stagshelm of the von Weide is lost",
+      "start": "451PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Torvald I#The Stagshelm",
+      "summary": "The antlered helm of Torvald I is rumoured to lie still on the bottom of the lake."
+    },
+    {
       "id": "golden-age-of-urland",
       "name": "Golden Age of Urland",
       "start": "454PA",
@@ -6046,6 +6086,16 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Othir Nations/Cimfon"
     },
     {
+      "id": "king-karl-i-von-kor-disbands-the-brethren-of-the-sword",
+      "name": "King Karl I von Kor disbands the Brethren of the Sword by force",
+      "start": "493PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Torvald I#Ecksgram",
+      "summary": "The order formed to guard the sword Ecksgram had grown too powerful for the new dynasty."
+    },
+    {
       "id": "with-the-last-recognised-dunling-dying-the-royal-line",
       "name": "With the last recognised Dunling dying, the Royal line of Urland ends",
       "start": "494PA",
@@ -6156,7 +6206,7 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 2,
-      "wiki": "Religions/Gethric Faith/The Saints/Kasimir"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Vihri Royals/Boris Szinmo#The Boris Uprising"
     },
     {
       "id": "death-of-marlina-i",
@@ -6181,7 +6231,7 @@
       "start": "505PA",
       "track": "ilrakhan",
       "importance": 1,
-      "wiki": "Cities, Locations & Wonders/Cities/Vihri Cities/Zavlech"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Vihri Royals/Boris Szinmo#Death"
     },
     {
       "id": "roygviil-concedes-and-cedes-vast-stretches-of-land-to",
