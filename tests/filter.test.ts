@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterCounts, filterFromLists, filterKeys, isFiltering, matcher, NONE, NO_FILTER, only, prune, toggleOnly } from "../src/core/filter";
+import { filterCounts, filterFromLists, filterKeys, isFiltering, legendEntries, matcher, NONE, NO_FILTER, only, prune, toggleOnly } from "../src/core/filter";
 import type { TimelineDoc, TimelineEvent } from "../src/core/types";
 
 const ev = (id: string, track?: string, category?: string): TimelineEvent => ({ id, name: id, start: "1", track, category });
@@ -77,5 +77,26 @@ describe("filter", () => {
     expect([...f.categories]).toEqual(["faith", NONE]);
     expect(isFiltering(filterFromLists(doc, "nowhere", null))).toBe(false);
     expect(isFiltering(filterFromLists(doc, null, ""))).toBe(false);
+  });
+
+  it("lists the colours events are drawn in: own colour, else category, else track", () => {
+    const coloured: TimelineDoc = {
+      ...doc,
+      tracks: [
+        { id: "north", name: "North", color: "#111111" },
+        { id: "south", name: "South", color: "#222222" },
+      ],
+      categories: [
+        { id: "war", name: "War", color: "#333333" },
+        { id: "faith", name: "Faith", color: "#444444" },
+        { id: "unused", name: "Unused", color: "#555555" },
+      ],
+      events: [ev("a", "north", "war"), { ...ev("b", "north", "faith"), color: "#666666" }, ev("c", "south")],
+    };
+    expect(legendEntries(coloured)).toEqual([
+      { group: "categories", key: "war", name: "War", color: "#333333" },
+      { group: "tracks", key: "south", name: "South", color: "#222222" },
+    ]);
+    expect(legendEntries(doc)).toEqual([]);
   });
 });

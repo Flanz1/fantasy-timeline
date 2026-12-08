@@ -15,6 +15,7 @@ import { Editor } from "./edit/editor";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
 import { parseThemeMessage, themeParams, themeVars } from "./ui/embed-theme";
 import { wireFilter } from "./ui/filter";
+import { wireLegend } from "./ui/legend";
 import { fillIcons, icon, setIcon } from "./ui/icons";
 import { wireMenu } from "./ui/menu";
 import { peopleDialog } from "./ui/people";
@@ -175,7 +176,11 @@ const view = new TimelineView($("stage"));
 const panel = $("panel");
 const dock = $("dock");
 const filterUi = wireFilter($<HTMLButtonElement>("filter"), $("filter-panel"), { doc: () => doc, get: () => view.filter, set: (f) => view.setFilter(f) });
-view.onFilterChange = () => filterUi.refresh();
+const legendUi = wireLegend($("legend"), { doc: () => doc, get: () => view.filter, set: (f) => view.setFilter(f) });
+view.onFilterChange = () => {
+  filterUi.refresh();
+  legendUi.refresh();
+};
 const editor = new Editor({
   view,
   panel,
