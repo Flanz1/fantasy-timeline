@@ -200,6 +200,7 @@ function setEditing(on: boolean): void {
   // The form is not a status message; only the read-only info box is announced when it changes.
   panel.setAttribute("aria-live", on ? "off" : "polite");
   if (!on) hideSnackbar();
+  editor.clearInvalid();
   view.invalidate();
   refreshTools();
   renderPanel();
