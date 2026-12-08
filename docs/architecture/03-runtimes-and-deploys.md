@@ -46,6 +46,7 @@ flowchart LR
   repo -. "push to master" .-> ci
   ci -. "deploy.yml: validate, check, build, generate-pages" .-> dist
   ci -. "api.yml: test job, then deploy job on master only" .-> worker
+  ci -. "a failed or timed-out master run opens an issue" .-> repo
 ```
 
 ## Workflows
@@ -53,8 +54,8 @@ flowchart LR
 | Workflow | Runs on | Does | Deploys to |
 |---|---|---|---|
 | [`ci.yml`](../../.github/workflows/ci.yml) | every pull request, manual | job `changes`: decides whether the browser check is needed; job `check`: `npm ci`, `validate` (schemas only), `check` (typecheck + vitest, which includes the model rules), `build`; job `e2e`: the Playwright browser check of the built demo page, skipped (and reported as skipped) on a pull request that changes only `docs/` or `.md` files | nothing |
-| [`deploy.yml`](../../.github/workflows/deploy.yml) | push to `master` (merged PRs and every save from the page), manual | the same checks, then `build` with `VITE_API` = repo variable `API_URL` | GitHub Pages (skips with a notice until Pages is on; fails instead once the repo variable `PAGES_DEPLOY_REQUIRED` is `true`) |
-| [`api.yml`](../../.github/workflows/api.yml) | pull request or push to `master` touching `worker/**`, `src/core/**`, `schema/*.schema.json`, `scripts/build-worker-validators.mjs`, `package.json`, `package-lock.json`, `tsconfig.json` or the workflow itself; manual | job `test` (no secrets, always runs): typecheck and the worker tests. Job `deploy` (needs `test`, `master` pushes only, the only job that reads secrets): `wrangler deploy` with the App and session secrets | Cloudflare Worker (the `deploy` job skips with a notice until the secrets are set; fails instead once the repo variable `API_DEPLOY_REQUIRED` is `true`) |
+| [`deploy.yml`](../../.github/workflows/deploy.yml) | push to `master` (merged PRs and every save from the page), manual | the same checks, then `build` with `VITE_API` = repo variable `API_URL` | GitHub Pages (skips with a notice until Pages is on; fails instead once the repo variable `PAGES_DEPLOY_REQUIRED` is `true`). A failed or timed-out run opens the issue \
+| [`api.yml`](../../.github/workflows/api.yml) | pull request or push to `master` touching `worker/**`, `src/core/**`, `schema/*.schema.json`, `scripts/build-worker-validators.mjs`, `package.json`, `package-lock.json`, `tsconfig.json` or the workflow itself; manual | job `test` (no secrets, always runs): typecheck and the worker tests. Job `deploy` (needs `test`, `master` pushes only, the only job that reads secrets): `wrangler deploy` with the App and session secrets | Cloudflare Worker (the `deploy` job skips with a notice until the secrets are set; fails instead once the repo variable `API_DEPLOY_REQUIRED` is `true`). A failed or timed-out `master` run opens the issue \
 
 Without `VITE_API` (local `npm run dev`, CI builds, forks) the page never talks to the Worker: edits stay in
 `localStorage` and leave through Export.
