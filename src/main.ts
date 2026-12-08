@@ -6,7 +6,7 @@
 // through Export. With one (worker/), people sign in with GitHub and Save commits the timeline to the repository.
 
 import sample from "../content/timelines/inara.timeline.json";
-import { handleApiError, isSignedOut, said, SIGNED_OUT_MESSAGE, type ApiErrorSinks } from "./page/api-errors";
+import { handleApiError, isSignedOut, said, SIGNED_OUT_MESSAGE, type ApiErrorSinks } from "./api/errors";
 import { keepFresh } from "./page/renew";
 import { Api, ApiError, NotListed, type Me } from "./api/client";
 import { sessionStore, startSignIn, takeFragment } from "./api/session";
