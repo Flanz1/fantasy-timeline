@@ -13,6 +13,7 @@ import { sessionStore, startSignIn, takeFragment } from "./api/session";
 import { parseDate, spanOf } from "./core/calendar";
 import { filterFromLists } from "./core/filter";
 import { resolveDoc } from "./core/model";
+import { tryStorage } from "./core/storage";
 import type { TimelineDoc } from "./core/types";
 import { Editor } from "./edit/editor";
 import { wireCorner } from "./page/corner";
@@ -44,16 +45,14 @@ const DEMO_STORE = demoKey(live?.id ?? null);
 function loadDoc(): { doc: TimelineDoc; state: SaveState } {
   const start = live ?? (structuredClone(sample) as unknown as TimelineDoc);
   if (online) return { doc: start, state: "none" };
-  try {
-    const saved = localStorage.getItem(DEMO_STORE);
-    if (saved && !embedded) {
-      const doc = JSON.parse(saved) as TimelineDoc;
-      if (resolveDoc(doc).usable) return { doc, state: "saved" };
-    }
-  } catch {
-    // A saved copy that no longer loads is ignored; the sample is shown instead.
-  }
-  return { doc: start, state: "sample" };
+  // A saved copy that no longer loads is ignored; the sample is shown instead.
+  const saved = tryStorage(() => {
+    const text = localStorage.getItem(DEMO_STORE);
+    if (!text || embedded) return null;
+    const doc = JSON.parse(text) as TimelineDoc;
+    return resolveDoc(doc).usable ? doc : null;
+  }, null);
+  return saved ? { doc: saved, state: "saved" } : { doc: start, state: "sample" };
 }
 
 const loaded = loadDoc();
@@ -85,7 +84,7 @@ const editor = new Editor({
   setDoc(next, transient) {
     docState.replaceDoc(next);
     view.setDoc(docState.doc);
-    if (!transient) save();
+    if (!transient) storeInBrowser();
     // A drag changes the document on every pointer move: refresh the open form's dates, and rebuild it only on drop.
     if (transient && docState.editing && editor.refreshDerived()) return;
     renderPanel();
@@ -103,24 +102,17 @@ const editor = new Editor({
 const swapDoc = (next: TimelineDoc, opts?: SwapOptions) => replaceDoc({ state: docState, editor, view }, next, opts);
 
 /** Every change lands here. The demo saves it in this browser; online it becomes a draft until Save sends it. */
-function save(): void {
+function storeInBrowser(): void {
   if (online) {
     docState.markUnsaved();
-    try {
-      localStorage.setItem(draftKey(docState.pageId), JSON.stringify({ base: docState.base, doc: docState.doc } satisfies Draft));
-    } catch {
-      // Without storage the changes last until the page is closed; Save still works.
-    }
+    // Without storage the changes last until the page is closed; Save still works.
+    tryStorage(() => localStorage.setItem(draftKey(docState.pageId), JSON.stringify({ base: docState.base, doc: docState.doc } satisfies Draft)), undefined);
     setSaveState("unsaved");
     return;
   }
-  try {
-    localStorage.setItem(DEMO_STORE, JSON.stringify(docState.doc));
-    setSaveState("saved");
-  } catch {
-    // Storage can be unavailable (private windows); the page still works, and the chip says so.
-    setSaveState("failed");
-  }
+  // Storage can be unavailable (private windows); the page still works, and the chip says so.
+  const stored = tryStorage(() => (localStorage.setItem(DEMO_STORE, JSON.stringify(docState.doc)), true), false);
+  setSaveState(stored ? "saved" : "failed");
 }
 
 function setSaveState(state: SaveState, why?: string): void {
@@ -320,11 +312,8 @@ $("reset").onclick = async () => {
     danger: true,
   });
   if (!yes) return;
-  try {
-    localStorage.removeItem(DEMO_STORE);
-  } catch {
-    // Nothing was stored, so there is nothing to remove.
-  }
+  // If storage fails, nothing was stored, so there is nothing to remove.
+  tryStorage(() => localStorage.removeItem(DEMO_STORE), undefined);
   swapDoc(structuredClone(live ?? (sample as unknown as TimelineDoc)), { fresh: true });
   setSaveState("sample");
   renderPanel();
@@ -369,7 +358,7 @@ async function openLatest(): Promise<void> {
 }
 
 /** Sends the timeline to the repository. `over`: save over whatever is there now (after asking). */
-async function publish(over = false): Promise<void> {
+async function saveToSite(over = false): Promise<void> {
   if (!session.api || docState.saving) return;
   const blocked = editor.blocker();
   if (blocked) {
@@ -393,7 +382,7 @@ async function publish(over = false): Promise<void> {
       history.replaceState(null, "", `${location.pathname}?t=${encodeURIComponent(docState.pageId)}`);
     }
     // Changed while the save was on its way: that is the next draft.
-    if (docState.settleSave(sent)) save();
+    if (docState.settleSave(sent)) storeInBrowser();
     else setSaveState("saved");
     $("banner").hidden = true;
     showSnackbar(done.unchanged ? "Already saved" : "Saved. The site shows it in a minute or two.");
@@ -428,7 +417,7 @@ async function publish(over = false): Promise<void> {
         details,
         danger: true,
       });
-      if (yes) await publish(true);
+      if (yes) await saveToSite(true);
       return;
     }
     if (!isSignedOut(e)) setSaveState("failed", "Not saved");
@@ -460,7 +449,7 @@ function signOut(): void {
 }
 
 /** Checks a session with the API and, for someone who may edit, opens the newest saved version. */
-async function enter(token: string, fresh: boolean): Promise<void> {
+async function startSession(token: string, fresh: boolean): Promise<void> {
   const client = new Api(API_URL, token);
   let me: Me;
   try {
@@ -491,7 +480,7 @@ async function enter(token: string, fresh: boolean): Promise<void> {
   refreshTools();
 }
 
-$("save").onclick = () => void publish();
+$("save").onclick = () => void saveToSite();
 $("signin").onclick = async () => {
   const answer = await signInDialog();
   if (answer) startSignIn(API_URL, answer.remember);
@@ -510,7 +499,7 @@ if (online) {
   if (signInResult.session) sessionStore.set(signInResult.session);
   if (signInResult.error) showBanner(signInResult.error);
   const token = signInResult.error ? null : sessionStore.get();
-  if (token) void enter(token, !!signInResult.session);
+  if (token) void startSession(token, !!signInResult.session);
 }
 
 // Undo, redo and Delete work wherever the focus is, except while typing in a field or with a dialog or menu open.
