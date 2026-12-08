@@ -1,7 +1,6 @@
 // What the page shows: the save-state type, which timeline the address names, and the copy the site was built with.
 
 import { SLUG } from "../core/access";
-import { resolveDoc } from "../core/model";
 import type { TimelineDoc } from "../core/types";
 import { params } from "./env";
 
@@ -29,7 +28,8 @@ export async function published(id: string | null): Promise<TimelineDoc | null> 
     const r = await fetch(new URL(`timelines/${which}.json`, document.baseURI), { cache: "no-cache" });
     if (!r.ok) return null;
     const found = (await r.json()) as TimelineDoc;
-    resolveDoc(found);
+    // Only a document shaped like a timeline; one with no usable calendar still shows, empty, with its issue.
+    if (!found || !Array.isArray(found.calendars) || !Array.isArray(found.events)) return null;
     return found;
   } catch {
     return null;

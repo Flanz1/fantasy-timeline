@@ -48,8 +48,7 @@ function loadDoc(): { doc: TimelineDoc; state: SaveState } {
     const saved = localStorage.getItem(DEMO_STORE);
     if (saved && !embedded) {
       const doc = JSON.parse(saved) as TimelineDoc;
-      resolveDoc(doc);
-      return { doc, state: "saved" };
+      if (resolveDoc(doc).usable) return { doc, state: "saved" };
     }
   } catch {
     // A saved copy that no longer loads is ignored; the sample is shown instead.
@@ -282,7 +281,8 @@ $<HTMLInputElement>("file").onchange = async (e) => {
   try {
     const next = JSON.parse(await file.text()) as TimelineDoc;
     if (!next || !Array.isArray(next.calendars) || !Array.isArray(next.events)) throw new Error("It has no calendars or events.");
-    resolveDoc(next);
+    const resolved = resolveDoc(next);
+    if (!resolved.usable) throw new Error(resolved.issues[0]?.message ?? "It has no usable calendar.");
     $("banner").hidden = true;
     view.select(null);
     editor.commit(next);
@@ -346,7 +346,10 @@ async function openLatest(): Promise<void> {
       docState.followDocId();
       remote = await session.api.timeline(docState.pageId);
     }
-    if (remote) resolveDoc(remote.doc);
+    if (remote) {
+      const resolved = resolveDoc(remote.doc);
+      if (!resolved.usable) throw new Error(resolved.issues[0]?.message ?? "It has no usable calendar.");
+    }
   } catch (e) {
     handleApiError(e, apiSinks, (x) => `Couldn't open the saved timeline: ${said(x)}`);
     return;
