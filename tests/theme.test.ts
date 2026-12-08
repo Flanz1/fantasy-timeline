@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import css from "../src/css/tokens.css?raw";
 import { contrastRatio, onColour, parseColour, parseThemeMessage, themeParams, themeVars } from "../src/shared/embed-theme";
+import { hostColours } from "../src/shared/theme-forward";
 
 function tokens(from: string, to: string): Map<string, string> {
   const block = css.slice(css.indexOf(from), css.indexOf(to));
@@ -87,5 +88,23 @@ describe("embed colours from a URL or a message", () => {
     expect(themeVars({ accent: "#c9a94e" })).toEqual({ "--wge-accent": "#c9a94e", "--wge-on-accent": "#1b1812" });
     expect(onColour("#402d00")).toBe("#ffffff");
     expect(themeVars({})).toEqual({});
+  });
+});
+
+describe("hostColours", () => {
+  const page = { panel: "#111111", text: "#eeeeee", accent: "#ff0000" };
+  it("takes only the accent of the page when the URL pins the mode", () => {
+    expect(hostColours(page, {}, true)).toEqual({ accent: "#ff0000" });
+  });
+  it("takes all of the page's colours when the mode is not pinned", () => {
+    expect(hostColours(page, {}, false)).toEqual(page);
+  });
+  it("lets the URL's colours win, pinned or not", () => {
+    const url = { accent: "#00ff00", panel: "#222222" };
+    expect(hostColours(page, url, true)).toEqual({ accent: "#00ff00", panel: "#222222" });
+    expect(hostColours(page, url, false)).toEqual({ panel: "#222222", text: "#eeeeee", accent: "#00ff00" });
+  });
+  it("takes no accent when pinned and the page sends none", () => {
+    expect(hostColours({ panel: "#111111" }, {}, true).accent).toBeUndefined();
   });
 });
