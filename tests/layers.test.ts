@@ -84,5 +84,6 @@ describe("folder layering (docs/architecture/04-folder-dependencies.md)", () => 
     const layer = layerOf(resolve("src/view/x.ts", "../ui/menu")!)!;
     expect(ALLOWED[own].includes(layer)).toBe(false);
     expect(specifiers(`import type { A } from "./a";\nexport { b } from "../b";\nimport "./c.css";`)).toEqual(["./a", "../b", "./c.css"]);
+    expect(specifiers(`import {\n  a,\n  b,\n} from "../ui/x";\nexport * from "./y";`)).toEqual(["../ui/x", "./y"]);
   });
 });
