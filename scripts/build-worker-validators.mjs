@@ -16,7 +16,8 @@ const VALIDATORS_FILE = path.join(ROOT, "worker/src/generated/validators.js");
 export function generateValidators() {
   // Formats are left out (the generated code would need ajv-formats at run time). The one the schemas use, "uri" on
   // the wiki and globe addresses, is checked more strictly in worker/src/check.ts: http(s) only.
-  const ajv = new Ajv2020({ allErrors: false, validateFormats: false, code: { source: true, esm: true, lines: true } });
+  // allErrors: a refused save lists every schema error, as `npm run validate` does (src/core/schema-errors.js words them).
+  const ajv = new Ajv2020({ allErrors: true, validateFormats: false, code: { source: true, esm: true, lines: true } });
   for (const name of ["timeline", "access"]) ajv.addSchema(JSON.parse(readFileSync(path.join(ROOT, "schema", `${name}.schema.json`), "utf8")), name);
   const gen = standaloneCode.default ?? standaloneCode;
   const code = gen(ajv, { validateTimeline: "timeline", validateAccess: "access" })

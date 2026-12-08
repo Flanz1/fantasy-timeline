@@ -1,6 +1,6 @@
 /** The timeline routes: list, read, save and delete content/timelines/<id>.timeline.json on the branch. */
 import { SLUG, TIMELINES_DIR, timelineIdOf, timelinePath } from "../../src/core/paths";
-import { timelineProblems } from "./check";
+import { checkTimeline } from "./check";
 import { CONFLICT, gh, readFile, writeFile } from "./github";
 import { MAX_TIMELINE_BODY, baseOf, branchOf, decodeParam, json, readJson, readObject, repoPath } from "./http";
 import { listedActor } from "./session";
@@ -55,8 +55,9 @@ export async function saveTimeline(req: Request, env: Env, up: Upstream, id: str
   const actor = await listedActor(req, env, up, { need: "edit" });
   const body = await readObject(req, MAX_TIMELINE_BODY);
   const base = baseOf(body.base, { orNull: true });
-  const problems = timelineProblems(body.doc, id);
-  if (problems.length) throw new HttpError(422, problems.length === 1 ? problems[0] : `${problems[0]} (and ${problems.length - 1} more)`, { errors: problems });
+  const { problems, schemaErrors } = checkTimeline(body.doc, id);
+  // `errors` is what the page shows; `schemaErrors` (only when the schema failed) lists every schema error, as the globe's admin API does.
+  if (problems.length) throw new HttpError(422, problems.length === 1 ? problems[0] : `${problems[0]} (and ${problems.length - 1} more)`, { errors: problems, ...(schemaErrors.length ? { schemaErrors } : {}) });
   const path = timelinePath(id);
   const current = await readFile(env, up, path);
   if ((current?.sha ?? null) !== base) throw new HttpError(409, CONFLICT, { conflict: true, current: current?.sha ?? null });
