@@ -30,7 +30,9 @@ const tiny = (more: Partial<TimelineDoc> = {}): TimelineDoc => ({
   events: [{ id: "a", name: "A", start: "5", track: "t", category: "k" }],
   ...more,
 });
-const messages = (doc: TimelineDoc) => resolveDoc(doc).issues.map((i) => i.message);
+// The rules that refuse a timeline. Warnings (issues with severity "warning", where the model has them) are left out.
+const errors = (doc: TimelineDoc) => resolveDoc(doc).issues.filter((i) => (i as { severity?: string }).severity !== "warning");
+const messages = (doc: TimelineDoc) => errors(doc).map((i) => i.message);
 
 describe("model rules", () => {
   it("accept the tiny timeline", () => {
@@ -67,7 +69,7 @@ describe("model rules", () => {
         { id: "c", name: "C", start: "5", parent: "a" },
       ],
     });
-    expect(resolveDoc(doc).issues.map((i) => i.id)).toEqual(["a", "b"]);
+    expect(errors(doc).map((i) => i.id)).toEqual(["a", "b"]);
   });
 
   it("refuse an event with both an end and ongoing", () => {
@@ -75,7 +77,7 @@ describe("model rules", () => {
   });
 
   it("refuse an era that ends before it starts", () => {
-    expect(resolveDoc(tiny({ eras: [{ id: "e", name: "E", start: "5", end: "4" }] })).issues).toEqual([{ kind: "era", id: "e", message: "It ends before it starts." }]);
+    expect(errors(tiny({ eras: [{ id: "e", name: "E", start: "5", end: "4" }] }))).toMatchObject([{ kind: "era", id: "e", message: "It ends before it starts." }]);
   });
 
   it("refuse a present day that is not a date", () => {
