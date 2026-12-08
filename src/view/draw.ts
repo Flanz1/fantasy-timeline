@@ -12,7 +12,8 @@ export function textOn(this: TimelineView, color: string): string {
   return color === this.theme.accent ? this.theme.onAccent : contrastOn(color);
 }
 
-export function readTheme(this: TimelineView): void {
+/** Reads the theme tokens from the page into `this.theme`, then redraws. */
+export function refreshTheme(this: TimelineView): void {
   // A token can be a mix of others (color-mix). The browser works each one out to a plain colour the canvas accepts.
   const probe = document.createElement("span");
   probe.hidden = true;
@@ -92,7 +93,7 @@ export function draw(this: TimelineView): void {
 
 export function drawEvents(this: TimelineView, off: number): void {
   const { ctx, w, theme: t } = this;
-  const selId = this.selection?.type === "event" ? this.selection.id : null;
+  const selId = this.selId("event");
   ctx.textBaseline = "middle";
   ctx.font = FONT;
   for (const p of this.placed) {
@@ -216,7 +217,7 @@ export function drawEras(this: TimelineView): void {
   ctx.fillRect(0, 0, w, this.stripH);
   ctx.font = `600 ${FONT}`;
   ctx.textBaseline = "middle";
-  const selId = this.selection?.type === "era" ? this.selection.id : null;
+  const selId = this.selId("era");
   for (const e of this.resolved.eras) {
     const r = this.eraRect(e);
     if (!r || r.x > w || r.x + r.w < 0) continue;
