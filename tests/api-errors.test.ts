@@ -3,9 +3,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApiError, NotListed } from "../src/api/client";
 import { RENEW_BELOW_SECONDS, RENEW_TAB_BELOW_SECONDS, needsRenewal, renewCheckMs } from "../src/api/session";
-import { handleApiError, isSignedOut } from "../src/app/api-errors";
-import { keepFresh } from "../src/app/renew";
-import { Session, type Timers } from "../src/app/session";
+import { handleApiError, isSignedOut } from "../src/page/api-errors";
+import { keepFresh } from "../src/page/renew";
+import { Session, type Timers } from "../src/page/session";
 import { sign } from "../worker/src/crypto";
 
 const KEY = "k".repeat(40);
