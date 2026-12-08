@@ -2,7 +2,7 @@
 // what, and what a save must pass before it reaches the repository.
 
 import { beforeEach, describe, expect, it } from "vitest";
-import sample from "../examples/inara.timeline.json";
+import sample from "../content/timelines/inara.timeline.json";
 import type { AccessFile, Permission } from "../src/core/access";
 import type { TimelineDoc } from "../src/core/types";
 import { sign } from "../worker/src/crypto";
