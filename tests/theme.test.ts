@@ -106,5 +106,7 @@ describe("hostColours", () => {
   });
   it("takes no accent when pinned and the page sends none", () => {
     expect(hostColours({ panel: "#111111" }, {}, true).accent).toBeUndefined();
+    // So the page sets no accent variables, and theme.ts removes any it set before.
+    expect(themeVars(hostColours({ panel: "#111111" }, {}, true))).toEqual({});
   });
 });
