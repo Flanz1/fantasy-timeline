@@ -21,11 +21,12 @@ describe("the session token, as the page sees it", () => {
     expect(sessionRemembers("abc")).toBe(false);
   });
 
-  it("renews only a remembered session that has used up a day and has not expired", async () => {
+  it("renews a session that has used up part of its time and has not expired", async () => {
     const token = (left: number, m?: 1) => sign({ id: 2, login: "ann", ...(m ? { m } : {}), exp: now + left }, KEY);
     expect(needsRenewal(await token(RENEW_BELOW_SECONDS - 60, 1), now)).toBe(true);
     expect(needsRenewal(await token(RENEW_BELOW_SECONDS + 60, 1), now)).toBe(false);
     expect(needsRenewal(await token(-60, 1), now)).toBe(false);
-    expect(needsRenewal(await token(3600), now)).toBe(false);
+    expect(needsRenewal(await token(3600), now)).toBe(true); // a tab-only session is renewed too, once under 6 hours are left
+    expect(needsRenewal(await token(7 * 3600), now)).toBe(false);
   });
 });

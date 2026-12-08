@@ -6,8 +6,10 @@
 // through Export. With one (worker/), people sign in with GitHub and Save commits the timeline to the repository.
 
 import sample from "../content/timelines/inara.timeline.json";
+import { handleApiError, isSignedOut, said, SIGNED_OUT_MESSAGE, type ApiErrorSinks } from "./app/api-errors";
+import { keepFresh } from "./app/renew";
 import { Api, ApiError, NotListed, type Me } from "./api/client";
-import { needsRenewal, sessionRemembers, sessionStore, startSignIn, takeFragment } from "./api/session";
+import { sessionStore, startSignIn, takeFragment } from "./api/session";
 import { parseDate, spanOf } from "./core/calendar";
 import { filterFromLists } from "./core/filter";
 import { resolveDoc } from "./core/model";
@@ -322,7 +324,8 @@ $("reset").onclick = async () => {
 
 // ---- online: sign-in, the saved version, Save ---------------------------------
 
-const said = (e: unknown) => (e instanceof Error ? e.message : String(e));
+/** Where main.ts shows API errors (the banner), and what an ended session does. */
+const apiSinks: ApiErrorSinks = { signedOut: () => signedOut(), show: showBanner };
 
 /** The newest saved version of this timeline, with this browser's unsaved changes on top when there are any. */
 async function openLatest(): Promise<void> {
@@ -337,8 +340,7 @@ async function openLatest(): Promise<void> {
     }
     if (remote) resolveDoc(remote.doc);
   } catch (e) {
-    if (e instanceof ApiError && e.status === 401) return signedOut();
-    showBanner(`Couldn't open the saved timeline: ${said(e)}`);
+    handleApiError(e, apiSinks, (x) => `Couldn't open the saved timeline: ${said(x)}`);
     return;
   }
   const draft = readDraft(docState.pageId);
@@ -380,7 +382,6 @@ async function publish(over = false): Promise<void> {
     $("banner").hidden = true;
     showSnackbar(done.unchanged ? "Already saved" : "Saved. The site shows it in a minute or two.");
   } catch (e) {
-    if (e instanceof ApiError && e.status === 401) return signedOut();
     if (e instanceof ApiError && e.status === 409) {
       setSaveState("unsaved");
       docState.endSave();
@@ -398,32 +399,15 @@ async function publish(over = false): Promise<void> {
       if (yes) await publish(true);
       return;
     }
-    const errors = e instanceof ApiError && Array.isArray(e.body.errors) ? (e.body.errors as unknown[]).filter((x): x is string => typeof x === "string") : [];
-    setSaveState("failed", "Not saved");
-    showBanner(`Not saved: ${errors.length ? errors.slice(0, 3).join(" ") : said(e)}${errors.length > 3 ? ` (and ${errors.length - 3} more)` : ""}`);
+    if (!isSignedOut(e)) setSaveState("failed", "Not saved");
+    handleApiError(e, apiSinks, (x) => {
+      const errors = x instanceof ApiError && Array.isArray(x.body.errors) ? (x.body.errors as unknown[]).filter((y): y is string => typeof y === "string") : [];
+      return `Not saved: ${errors.length ? errors.slice(0, 3).join(" ") : said(x)}${errors.length > 3 ? ` (and ${errors.length - 3} more)` : ""}`;
+    });
   } finally {
     docState.endSave();
     refreshTools();
   }
-}
-
-/** A remembered session is renewed when the page opens and then every few hours while it stays open. */
-function keepFresh(client: Api, token: string): void {
-  session.cancelRenew();
-  if (!sessionRemembers(token)) return;
-  let current = token;
-  const renew = async () => {
-    if (needsRenewal(current)) {
-      try {
-        current = await client.refresh();
-        sessionStore.set(current);
-      } catch {
-        // Offline or the API is down: try again later; the old token still works until it expires.
-      }
-    }
-    session.scheduleRenew(renew, 6 * 3600_000);
-  };
-  void renew();
 }
 
 /** The session ended under the page (it expired, or the signing key changed). Unsaved changes stay in this browser. */
@@ -434,7 +418,7 @@ function signedOut(): void {
   if (docState.editing) setEditing(false);
   else refreshTools();
   setSaveState("none");
-  showBanner("You're signed out (the session expired). Sign in again; your unsaved changes are kept in this browser.");
+  showBanner(SIGNED_OUT_MESSAGE);
 }
 
 function signOut(): void {
@@ -463,13 +447,11 @@ async function enter(token: string, fresh: boolean): Promise<void> {
       if (out) signOut();
       return;
     }
-    // An expired session just means signed out; anything else is worth saying.
-    if (e instanceof ApiError && e.status === 401) sessionStore.clear();
-    else showBanner(`Couldn't check your sign-in: ${said(e)}`);
+    handleApiError(e, apiSinks, (x) => `Couldn't check your sign-in: ${said(x)}`);
     return;
   }
   session.signIn(client, me);
-  keepFresh(client, token);
+  keepFresh(session, client, token, sessionStore);
   if (mayEdit()) {
     await openLatest();
     if (params.get("edit") === "1" && session.api) setEditing(true);
@@ -484,7 +466,7 @@ $("signin").onclick = async () => {
 };
 $("signout").onclick = signOut;
 $("people").onclick = () => {
-  if (session.api && session.me) peopleDialog(session.api, session.me);
+  if (session.api && session.me) peopleDialog(session.api, session.me, signedOut);
 };
 wireMenu($<HTMLButtonElement>("account"), $("account-menu"));
 
