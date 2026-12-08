@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { currentDoc, drag, eventsOnScreen, open, savedDoc, settle } from "./helpers";
+import { currentDoc, drag, eventsOnScreen, frames, open, savedDoc, settle } from "./helpers";
 
 // Edit mode in the demo build: changes live in this browser's localStorage. Each test starts from a fresh browser.
 
@@ -11,6 +11,9 @@ async function startEditing(page: Page): Promise<string[]> {
   await expect(page.locator("#edit-tools")).toBeVisible();
   await expect(page.locator("#undo")).toBeDisabled();
   await expect(page.locator("#redo")).toBeDisabled();
+  // Edit mode resizes the stage and shows the loose lane; let the view repack before reading positions.
+  await frames(page);
+  await settle(page);
   return errors;
 }
 
@@ -133,7 +136,11 @@ test("double-clicking an empty lane adds an event there", async ({ page }) => {
     const view = window.__ft!.view;
     const r = view.canvas.getBoundingClientRect();
     for (let y = r.height - 40; y > 0; y -= 4)
-      for (let x = r.width / 2; x < r.width - 20; x += 8) if (view.hitTest(x, y).type === "lane") return { x: x + r.left, y: y + r.top };
+      for (let x = r.width / 2; x < r.width - 20; x += 8) {
+        const hit = view.hitTest(x, y);
+        // The corner buttons float over the canvas, so check nothing else is on top of the spot.
+        if (hit.type === "lane" && !hit.label && document.elementFromPoint(x + r.left, y + r.top) === view.canvas) return { x: x + r.left, y: y + r.top };
+      }
     return null;
   });
   expect(spot).not.toBeNull();

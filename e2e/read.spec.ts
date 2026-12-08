@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { eventsOnScreen, open } from "./helpers";
+import { eventsOnScreen, open, settle } from "./helpers";
 
 // Reading: what a visitor sees, with no backend and nothing saved in the browser.
 
@@ -61,8 +61,11 @@ test("zoom and fit buttons change the visible span", async ({ page }) => {
   const zoomed = await span();
   await page.locator("#zoom-out").click();
   await expect.poll(span).toBeGreaterThan(zoomed);
-  // Fit shows everything, which is at least as much as the opening view.
+  // Fit shows the whole timeline: once it has settled, the visible days cover the model's extent.
   await page.locator("#fit").click();
-  await expect.poll(span).toBeGreaterThanOrEqual(before);
+  await settle(page);
+  const fitted = await page.evaluate(() => ({ shown: window.__ft!.view.visibleDays(), all: window.__ft!.view.resolved.extent }));
+  expect(fitted.shown.start).toBeLessThanOrEqual(fitted.all.min);
+  expect(fitted.shown.end).toBeGreaterThanOrEqual(fitted.all.max);
   expect(errors).toEqual([]);
 });
