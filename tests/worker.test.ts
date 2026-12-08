@@ -65,6 +65,8 @@ const keyPem = (async () => {
 
 const tokenFor = (id: number, login: string, over: Partial<Session> = {}) => sign({ id, login, exp: Math.floor(Date.now() / 1000) + 3600, ...over }, env.SESSION_KEY);
 
+// The tests read whatever the API answered (body.message, body.schemaErrors, …) without a type for every route.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function call(method: string, path: string, opts: { as?: [number, string]; token?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<{ status: number; body: any; headers: Headers }> {
   env.APP_PRIVATE_KEY = await keyPem;
   const token = opts.token ?? (opts.as ? await tokenFor(...opts.as) : undefined);
