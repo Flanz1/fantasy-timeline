@@ -19,6 +19,8 @@ on:
       - "package-lock.json"
       - "tsconfig.json"
       - ".github/workflows/api.yml"
+      # The setup action every job uses.
+      - ".github/actions/setup/**"
   pull_request:
     paths: *paths
   workflow_dispatch:
@@ -41,12 +43,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
+      - uses: ./.github/actions/setup
 
       - name: Typecheck
         run: npm run typecheck
@@ -97,14 +94,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: ./.github/actions/setup
         if: steps.ready.outputs.ready == 'true'
-        with:
-          node-version: 22
-          cache: npm
-
-      - if: steps.ready.outputs.ready == 'true'
-        run: npm ci
 
       - name: Deploy
         if: steps.ready.outputs.ready == 'true' && github.ref == 'refs/heads/master'
@@ -124,3 +115,43 @@ jobs:
             APP_PRIVATE_KEY
             APP_CLIENT_SECRET
             SESSION_KEY
+
+  # A failed or timed-out test or deploy on master otherwise only shows as a red run, and nobody hears of it. Open an
+  # issue (or comment on the open one) so it is seen. Pull requests and runs on other branches never get here.
+  # No checkout and no npm, so no third-party code runs next to a token that can write issues.
+  report:
+    needs: [test, deploy]
+    # A job that hits its timeout-minutes ends "cancelled", not "failure", so count those too; !cancelled() still
+    # keeps quiet when the whole run was cancelled.
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && (failure() ||
+      needs.test.result == 'cancelled' || needs.deploy.result == 'cancelled') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or comment on the API deploy failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          TEST: ${{ needs.test.result }}
+          DEPLOY: ${{ needs.deploy.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="Timeline API deploy failed"
+          {
+            echo "The [Timeline API run]($RUN_URL) ($EVENT) for \`$SHA\` failed, so the API was not deployed."
+            echo
+            echo "| Job | Result |"
+            echo "| --- | --- |"
+            echo "| test | $TEST |"
+            echo "| deploy | $DEPLOY |"
+            echo
+            echo "Fix it and push, or re-run the failed jobs. Close this issue once a deploy has gone through."
+          } > body.md
+          NUM=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n1)
+          if [ -n "$NUM" ]; then gh issue comment "$NUM" --body-file body.md; echo "Commented on #$NUM"
+          else gh issue create --title "$TITLE" --body-file body.md; fi
