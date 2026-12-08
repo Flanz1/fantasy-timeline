@@ -1,5 +1,5 @@
-<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/02-embed-contract.md at commit d4423a3. The globe copy is the source: change it there and copy it here in a paired PR. -->
-> Mirrored from [world-globe-embed `docs/architecture/02-embed-contract.md`](https://github.com/Flanz1/world-globe-embed/blob/d4423a3/docs/architecture/02-embed-contract.md) at `d4423a3`. Do not edit here.
+<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/02-embed-contract.md at commit 5070a0d. The globe copy is the source: change it there and copy it here in a paired PR. -->
+> Mirrored from [world-globe-embed `docs/architecture/02-embed-contract.md`](https://github.com/Flanz1/world-globe-embed/blob/5070a0d/docs/architecture/02-embed-contract.md) at `5070a0d`. Do not edit here.
 
 # 2. Embed contract (the seam between the globe and the timeline)
 
@@ -73,7 +73,7 @@ The timeline builds the address in
 | `wge-theme-request` | timeline embed → parent | posted to `"*"` | `{type}` | [`fantasy-timeline/src/main.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/main.ts#L702) |
 | `wge-theme` | parent → timeline embed | `type` checked, fields parsed, any origin | same as the globe's | [`fantasy-timeline/src/ui/embed-theme.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/ui/embed-theme.ts) |
 | `wge-theme` | timeline embed → its info-box globe | answers the globe's `wge-theme-request`, and forwards each `wge-theme` it gets from the wiki; posted to the globe frame's own origin | same as the globe's | fantasy-timeline (being built in the timeline repository) |
-| `ft-select` | timeline embed → parent | posted to `"*"` | `{type, event: id \| null}` | [`fantasy-timeline/src/main.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/main.ts#L332) — no listener in either repo or the wiki script |
+| `ft-select` | timeline embed → parent | posted to `"*"` | `{type, event: id \| null}` | [`fantasy-timeline/src/main.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/main.ts#L332) — no listener in either repo or the wiki script; this is intended: it is a documented outbound hook |
 | wiki theme script | wiki → embeds | `EMBEDS` lists `https://editor.garmeley.com` and `https://timeline.garmeley.com`: sends to a frame only if its `src` starts with a listed origin, addressed to that origin; answers `wge-theme-request` only from a listed origin, to that origin | `wge-theme` | [`docs/obsidian-theme.md`](https://github.com/Flanz1/world-globe-embed/blob/main/docs/obsidian-theme.md) |
 
 **Globe-internal (same origin, never crosses the seam):** `wge-preview`, `wge-region`, `wge-pins` (admin page →
