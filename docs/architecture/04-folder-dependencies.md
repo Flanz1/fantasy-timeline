@@ -1,67 +1,80 @@
 # 4 · Folder dependencies
 
-**How to read this.** Each box is a folder; an arrow means "imports from". Layers are drawn top (wiring) to bottom
-(pure logic): an import may only point **down**. Grey arrows are allowed; red arrows are imports that run against the
-layering today and are listed as exceptions below. `tests/` may import anything and is left out. Drawn as of `master`
-at `c8904f3`; it is redrawn when the fixes land, and a PR that moves a boundary updates this diagram in the same change.
+**How to read this.** Each box is a folder, and an arrow means "imports from". The layers are drawn from wiring at the
+top to pure logic at the bottom, so every import points **down**. The rules are enforced:
+[`tests/layers.test.ts`](../../tests/layers.test.ts) reads every import in `src/` and `worker/src/` and fails the build
+when one crosses a boundary this diagram forbids. `tests/` and `e2e/` may import anything and are left out. This
+diagram is drawn as built after the architecture fixes. Today there are no exceptions. A PR that moves a boundary updates
+this diagram and the test's `ALLOWED` table in the same change.
 
 ```mermaid
 flowchart TB
   main["src/main.ts<br/>boot and wiring"]
-  ui["src/ui/<br/>dialog, menu, snackbar, filter, legend, people, icons, embed-theme"]
+  app["src/app/<br/>env, page, draft, theme, corner<br/>Session, DocumentState"]
+  ui["src/ui/<br/>dialog, menu, snackbar, filter, legend, people, icons"]
   api["src/api/<br/>client, session"]
   edit["src/edit/<br/>editor"]
-  view["src/view/<br/>timeline, infobox, links, ticks, scale, dom"]
+  view["src/view/<br/>timeline, layout, draw, hit, input, infobox, links, ticks, scale"]
+  lib["src/lib/<br/>dom, embed-theme"]
   core["src/core/<br/>types, calendar, model, filter, access"]
   worker["worker/src/<br/>handler, check, crypto, ratelimit"]
   gen["worker/src/generated/<br/>validators.js"]
   schema[("schema/*.schema.json")]
   content[("content/timelines/*.json")]
 
+  main --> app
   main --> ui
   main --> api
   main --> edit
   main --> view
   main --> core
   main --> content
+  app --> ui
+  app --> view
+  app --> lib
+  app --> core
   ui --> api
+  ui --> lib
   ui --> core
   edit --> view
+  edit --> lib
   edit --> core
+  view --> lib
   view --> core
   api --> core
   worker --> core
   worker --> gen
   gen -. "generated from" .-> schema
-
-  view -- "timeline.ts:10 colour helpers" --> ui
-  ui -- "dialog, filter, legend, people, snackbar → dom.ts h()" --> view
-
-  linkStyle 15,16 stroke:#d32f2f,stroke-width:2px
 ```
+
+Not every allowed edge is drawn. `app` may also import `edit` and `api`, and `main.ts` may import `lib`. The table is
+complete.
 
 ## Rules
 
 | Folder | May import |
 |---|---|
-| `src/core/` | nothing outside itself; no DOM (it also runs in the Worker) |
-| `src/view/` | `core` |
-| `src/edit/` | `core`, `view` |
+| `src/core/` | nothing outside itself, and no DOM: it also runs in the Worker |
+| `src/lib/` | nothing outside itself. It holds small neutral helpers: the `h()` element builder, and the theme and colour helpers copied from world-globe-embed |
+| `src/view/` | `core`, `lib` |
+| `src/edit/` | `core`, `lib`, `view` |
 | `src/api/` | `core` |
-| `src/ui/` | `core`, `api` |
+| `src/ui/` | `core`, `lib`, `api` |
+| `src/app/` | `core`, `lib`, `view`, `edit`, `api`, `ui` |
 | `src/main.ts` | everything in `src/`, and the bundled `content/` sample |
-| `worker/src/` | `src/core/`, its own `generated/` |
+| `worker/src/` | `src/core/` and its own `generated/` |
 
-## Exceptions today
+## What changed
 
-| Import | Where | Why it is wrong | Planned fix |
-|---|---|---|---|
-| `view` → `ui` | [src/view/timeline.ts:10](../../src/view/timeline.ts) imports `onColour`, `parseColour` from `ui/embed-theme` | the canvas depends on a UI file for pure colour maths | move the colour helpers to a neutral `src/lib/colour.ts` |
-| `ui` → `view` | [src/ui/dialog.ts:4](../../src/ui/dialog.ts), [filter.ts:6](../../src/ui/filter.ts), [legend.ts:6](../../src/ui/legend.ts), [people.ts:6](../../src/ui/people.ts), [snackbar.ts:3](../../src/ui/snackbar.ts) import `h` from `view/dom` | widgets depend on the canvas folder for a generic element helper | move `dom.ts` to `src/lib/dom.ts` |
-
-`src/edit/editor.ts:8` also imports `view/dom`; that is allowed (edit sits above view) but moves with `dom.ts`.
+| Before (`c8904f3`) | After |
+|---|---|
+| `src/view/timeline.ts:10` imported the colour helpers from `src/ui/embed-theme.ts` | `embed-theme.ts` moved whole to `src/lib/`, because it is a hand-kept copy and stays one file |
+| `src/ui/{dialog,filter,legend,people,snackbar}.ts` imported `h` from `src/view/dom.ts` | `dom.ts` moved to `src/lib/` |
+| no check | `tests/layers.test.ts`, which runs in CI through `npm run check` |
+| `src/main.ts` held everything above `ui` | `src/app/` holds the page's constants, helpers and state objects, and `main.ts` wires them |
 
 ## Files
 
-- [src/core/](../../src/core), [src/view/](../../src/view), [src/edit/](../../src/edit), [src/api/](../../src/api), [src/ui/](../../src/ui), [src/main.ts](../../src/main.ts)
+- [src/core/](../../src/core), [src/lib/](../../src/lib), [src/view/](../../src/view), [src/edit/](../../src/edit), [src/api/](../../src/api), [src/ui/](../../src/ui), [src/app/](../../src/app), [src/main.ts](../../src/main.ts)
 - [worker/src/](../../worker/src), [scripts/build-worker-validators.mjs](../../scripts/build-worker-validators.mjs)
+- [tests/layers.test.ts](../../tests/layers.test.ts)

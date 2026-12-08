@@ -2,7 +2,7 @@
 
 ## How to read this
 
-This diagram shows how one timeline page is put together: where the `TimelineDoc` comes from, how it is resolved into a model, how the canvas view and info box consume that model, and how edit mode sits on top. It is drawn as of master c8904f3 and will be redrawn after the fixes. Solid edges are the read path (always present); dashed edges are edit mode only, wired when `setEditing(true)` sets `view.delegate = editor`. Node labels name the file and the function or class. Note that `resolveDoc` is called by `TimelineView.setDoc`; `main.ts` also calls it, but only to validate a loaded doc (it throws on a bad one).
+This diagram shows how one timeline page is put together: where the `TimelineDoc` comes from, how it is resolved into a model, how the canvas view and info box consume that model, and how edit mode sits on top. It is drawn as of the architecture fixes, branch arch/closeout; a PR that moves a boundary updates this diagram in the same change. Solid edges are the read path (always present); dashed edges are edit mode only, wired when `setEditing(true)` sets `view.delegate = editor`. Node labels name the file and the function or class. `TimelineView` is a thin class in `timeline.ts`; the pack, draw, hit-test and input code lives in sibling files as functions bound to the view. `main.ts` wires the state objects in `src/app` (`Session`, `DocumentState`) to the view and editor. Note that `resolveDoc` is called by `TimelineView.setDoc`; `main.ts` also calls it, but only to validate a loaded doc (it throws on a bad one).
 
 ```mermaid
 flowchart LR
@@ -13,13 +13,24 @@ flowchart LR
     DRAFT["localStorage draft<br/>online, on top of base"]
   end
 
-  subgraph MAIN["main.ts (host)"]
-    PUBFN["published()"]
-    LOAD["loadDoc()"]
-    DOC["let doc<br/>TimelineDoc"]
-    SAVE["save()"]
-    PANEL["renderPanel()"]
-    SETEDIT["setEditing()"]
+  subgraph MAIN["main.ts (wiring)"]
+    LOAD["loadDoc"]
+    SAVE["save"]
+    PANEL["renderPanel"]
+    SETEDIT["setEditing"]
+  end
+
+  subgraph APP["src/app"]
+    DOCST["document.ts<br/>DocumentState: doc, editing,<br/>pageId, base, baseId,<br/>dirty, saving, missingShown"]
+    SESS["session.ts<br/>Session: api, me, who,<br/>renew timer"]
+    PAGE["page.ts<br/>pageTimelineId, published"]
+    DRAFTF["draft.ts<br/>readDraft, clearDraft"]
+    THEME["theme.ts<br/>setupTheme"]
+  end
+
+  subgraph LIB["src/lib"]
+    DOM["dom.ts<br/>h"]
+    ETHEME["embed-theme.ts<br/>parseTheme, themeVars"]
   end
 
   subgraph CORE["src/core (no DOM)"]
@@ -32,18 +43,18 @@ flowchart LR
 
   subgraph VIEW["src/view"]
     TV["timeline.ts<br/>TimelineView.setDoc"]
-    SCALE["scale.ts<br/>makeScale"]
-    TICKS["ticks.ts<br/>makeTicks"]
-    PACK["timeline.ts<br/>pack, placed lanes"]
-    DRAW["timeline.ts<br/>draw, drawEvents, drawEras"]
-    HIT["timeline.ts<br/>hitTest, bindInput"]
+    VTYPES["types.ts<br/>Hit, Gesture, Delegate"]
+    PACK["layout.ts<br/>pack, placed lanes"]
+    DRAW["draw.ts<br/>draw, drawEvents, drawEras"]
+    HIT["hit.ts<br/>hitTest"]
+    INPUT["input.ts<br/>bindInput"]
+    SCALE["scale.ts + ticks.ts<br/>makeScale, makeTicks"]
     INFO["infobox.ts<br/>renderInfo"]
     LINKS["links.ts<br/>wikiUrl, globeUrl"]
   end
 
   subgraph UI["src/ui"]
-    FUI["filter.ts<br/>wireFilter"]
-    LEG["legend.ts<br/>wireLegend"]
+    FUI["filter.ts + legend.ts<br/>wireFilter, wireLegend"]
   end
 
   subgraph EDIT["edit mode (on top)"]
@@ -51,14 +62,16 @@ flowchart LR
     HIST["editor.ts<br/>undoStack, redoStack"]
   end
 
-  PUB --> PUBFN
-  PUBFN --> LOAD
+  PUB --> PAGE
+  PAGE --> LOAD
   SAMPLE --> LOAD
   DEMO --> LOAD
-  DRAFT -.-> LOAD
-  LOAD --> DOC
-  TYPES --- DOC
-  DOC -->|"view.setDoc"| TV
+  DRAFT -.-> DRAFTF
+  DRAFTF -.-> LOAD
+  LOAD --> DOCST
+  TYPES --- DOCST
+  DOCST -->|"view.setDoc"| TV
+  SESS --> SAVE
   TV -->|"resolveDoc"| RESOLVE
   RESOLVE --> CAL
   CAL --> RESOLVE
@@ -66,60 +79,76 @@ flowchart LR
   RES --> PACK
   TV --> SCALE
   SCALE --> DRAW
-  RES --> TICKS
-  TICKS --> DRAW
   PACK --> DRAW
+  INPUT --> HIT
   HIT -->|"Hit"| TV
-  HIT -->|"onSelect"| PANEL
+  INPUT -->|"onSelect"| PANEL
   PANEL -->|"view.resolved, selection"| INFO
   INFO --> LINKS
+  INFO --> DOM
+  ETHEME --> THEME
+  ETHEME --> DRAW
 
-  DOC --> FCORE
+
+  DOCST --> FCORE
   FCORE --> FUI
-  FCORE --> LEG
   FUI -->|"view.setFilter"| TV
-  LEG -->|"view.setFilter"| TV
   TV -->|"onFilterChange"| FUI
-  TV -->|"onFilterChange"| LEG
 
   SETEDIT -.->|"view.delegate"| ED
-  HIT -.->|"down, key, dblclick"| ED
-  ED -.->|"Gesture"| HIT
+  INPUT -.->|"down, key, dblclick"| ED
+  VTYPES -.- ED
+  ED -.->|"Gesture"| INPUT
   ED -.-> HIST
-  ED -.->|"getDoc"| DOC
-  ED -.->|"setDoc doc, transient"| DOC
-  DOC -.->|"re-resolve, redraw"| TV
-  DOC -.->|"if not transient"| SAVE
+  ED -.->|"getDoc"| DOCST
+  ED -.->|"setDoc doc, transient"| DOCST
+  DOCST -.->|"re-resolve, redraw"| TV
+  DOCST -.->|"if not transient"| SAVE
   SAVE -.-> DRAFT
   SAVE -.-> DEMO
-  DOC -.-> PANEL
+  DOCST -.-> PANEL
 ```
 
 ## State owners
 
 | State | Owner | file:line |
 | --- | --- | --- |
-| `doc` (current `TimelineDoc`, source of truth for the page) | main.ts module `let` | [src/main.ts:122](../../src/main.ts) |
-| `editing` | main.ts module `let` | [src/main.ts:123](../../src/main.ts) |
-| `api`, `me`, `who` (sign-in) | main.ts module `let`s | [src/main.ts:126](../../src/main.ts) |
-| `pageId`, `base`, `baseId` (saved version the draft builds on) | main.ts module `let`s | [src/main.ts:131](../../src/main.ts) |
-| `dirty`, `saving`, `missingShown` | main.ts module `let`s | [src/main.ts:135](../../src/main.ts) |
-| `resolved` (`Resolved` model, rebuilt on every `setDoc`) | `TimelineView` | [src/view/timeline.ts:100](../../src/view/timeline.ts) |
-| viewport (`u0`, `u1`) and `scale` | `TimelineView` | [src/view/timeline.ts:101](../../src/view/timeline.ts) |
-| `selection` | `TimelineView` | [src/view/timeline.ts:118](../../src/view/timeline.ts) |
-| `filter` | `TimelineView` | [src/view/timeline.ts:126](../../src/view/timeline.ts) |
-| `delegate` (set to the editor while editing) | `TimelineView` | [src/view/timeline.ts:119](../../src/view/timeline.ts) |
-| pack cache (`lanes`, `placed`, `packKey`) | `TimelineView` | [src/view/timeline.ts:105](../../src/view/timeline.ts) |
+| `doc` (current `TimelineDoc`, source of truth for the page) | `DocumentState` | [src/app/document.ts:8](../../src/app/document.ts) |
+| `editing` | `DocumentState` | [src/app/document.ts:9](../../src/app/document.ts) |
+| `pageId`, `base`, `baseId` (saved version the draft builds on) | `DocumentState` | [src/app/document.ts:10](../../src/app/document.ts) |
+| `dirty`, `saving`, `missingShown` | `DocumentState` | [src/app/document.ts:13](../../src/app/document.ts) |
+| `api`, `me`, `who` (sign-in) and the renew timer | `Session` | [src/app/session.ts:17](../../src/app/session.ts) |
+| `resolved` (`Resolved` model, rebuilt on every `setDoc`) | `TimelineView` | [src/view/timeline.ts:33](../../src/view/timeline.ts) |
+| viewport (`u0`, `u1`) and `scale` | `TimelineView` | [src/view/timeline.ts:37](../../src/view/timeline.ts) |
+| `selection` | `TimelineView` | [src/view/timeline.ts:60](../../src/view/timeline.ts) |
+| `filter` | `TimelineView` | [src/view/timeline.ts:68](../../src/view/timeline.ts) |
+| `delegate` (set to the editor while editing) | `TimelineView` | [src/view/timeline.ts:61](../../src/view/timeline.ts) |
+| pack cache (`lanes`, `placed`, `packKey`) | `TimelineView` | [src/view/timeline.ts:40](../../src/view/timeline.ts) |
 | undo and redo history | `Editor` | [src/edit/editor.ts:59](../../src/edit/editor.ts) |
 
 ## Files
 
-- [src/main.ts](../../src/main.ts): host; loads the doc, owns page state, wires view, editor, filter, legend, panel
+- [src/main.ts](../../src/main.ts): wiring; loads the doc, creates `Session` and `DocumentState`, connects view, editor, filter, legend, panel
+- [src/app/document.ts](../../src/app/document.ts): `DocumentState` (doc, editing, ids, dirty and saving flags)
+- [src/app/session.ts](../../src/app/session.ts): `Session` (api, me, who, renew timer)
+- [src/app/page.ts](../../src/app/page.ts): `pageTimelineId`, `published`, `SaveState`
+- [src/app/draft.ts](../../src/app/draft.ts): draft and demo storage keys, `readDraft`, `clearDraft`
+- [src/app/env.ts](../../src/app/env.ts): page environment (`params`, `embedded`, `online`, `API_URL`)
+- [src/app/theme.ts](../../src/app/theme.ts): `setupTheme`
+- [src/app/corner.ts](../../src/app/corner.ts): `wireCorner`
+- [src/lib/dom.ts](../../src/lib/dom.ts): `h` element helper
+- [src/lib/embed-theme.ts](../../src/lib/embed-theme.ts): embed theme and colour parsing
 - [src/core/types.ts](../../src/core/types.ts): `TimelineDoc` data types
 - [src/core/model.ts](../../src/core/model.ts): `resolveDoc`, `Resolved`, `REvent`, `REra`, `Issue`
 - [src/core/calendar.ts](../../src/core/calendar.ts): `buildCalendars`, `parseDate`, formatting
 - [src/core/filter.ts](../../src/core/filter.ts): `Filter`, `matcher`, `prune`, `legendEntries`
-- [src/view/timeline.ts](../../src/view/timeline.ts): `TimelineView`, `Hit`, `Gesture`, `Delegate`; viewport, pack, draw, hit-test and input all live here
+- [src/view/timeline.ts](../../src/view/timeline.ts): `TimelineView` class; viewport, selection, filter
+- [src/view/types.ts](../../src/view/types.ts): `Hit`, `Gesture`, `Delegate`, `Lane`, `Placed`, `Theme`
+- [src/view/metrics.ts](../../src/view/metrics.ts): layout constants and fonts
+- [src/view/layout.ts](../../src/view/layout.ts): `pack`, text measuring
+- [src/view/draw.ts](../../src/view/draw.ts): `draw`, `drawEvents`, `drawEras`, `drawAxis`
+- [src/view/hit.ts](../../src/view/hit.ts): `hitTest`, `trackAt`
+- [src/view/input.ts](../../src/view/input.ts): `bindInput`, `step`, `hover`
 - [src/view/scale.ts](../../src/view/scale.ts): `makeScale` (linear or log)
 - [src/view/ticks.ts](../../src/view/ticks.ts): `makeTicks` for the axis
 - [src/view/infobox.ts](../../src/view/infobox.ts): `renderInfo`
