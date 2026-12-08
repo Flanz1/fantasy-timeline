@@ -13,7 +13,7 @@ Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook win
 
 ## Verification & quality
 - Architecture: `docs/architecture/` has the diagrams for this area (see its `README.md`). A PR that moves a boundary here updates its diagram in the same change.
-- Folder layering (diagram 4) is enforced by `tests/layers.test.ts`; `src/lib/` holds neutral helpers, `src/app/` the page's state objects (`Session`, `DocumentState`) and wiring helpers. The browser check (`npm run test:e2e`, `e2e/`) is a heavy check: CI runs it; locally only under the idle gate.
+- Folder layering (diagram 4) is enforced by `tests/layers.test.ts`; `src/shared/` holds neutral helpers, `src/page/` the page's state objects (`Session`, `DocumentState`) and wiring helpers. The browser check (`npm run test:e2e`, `e2e/`) is a heavy check: CI runs it; locally only under the idle gate.
 - `src/core/` has no DOM, so it runs in tests and could run in a Worker. Keep it that way.
 - Keep canvas drawing and edit gestures fast and free of per-frame layout work or repaint loops; label placement must not depend on where the view is panned to.
 - Text from a timeline file or the wiki reaches the page as text only, never as HTML.

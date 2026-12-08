@@ -12,13 +12,13 @@ const sources = {
 /** Which layers each layer may import from (besides itself). Read top to bottom: an import may only point down. */
 const ALLOWED: Record<string, string[]> = {
   "src/core": [],
-  "src/lib": [],
-  "src/view": ["src/core", "src/lib"],
-  "src/edit": ["src/core", "src/lib", "src/view"],
+  "src/shared": [],
+  "src/view": ["src/core", "src/shared"],
+  "src/edit": ["src/core", "src/shared", "src/view"],
   "src/api": ["src/core"],
-  "src/ui": ["src/core", "src/lib", "src/api"],
-  "src/app": ["src/core", "src/lib", "src/view", "src/edit", "src/api", "src/ui"],
-  "src/main.ts": ["src/core", "src/lib", "src/view", "src/edit", "src/api", "src/ui", "src/app", "content"],
+  "src/ui": ["src/core", "src/shared", "src/api"],
+  "src/page": ["src/core", "src/shared", "src/view", "src/edit", "src/api", "src/ui"],
+  "src/main.ts": ["src/core", "src/shared", "src/view", "src/edit", "src/api", "src/ui", "src/page", "content"],
   "worker/src": ["src/core", "worker/src/generated"],
 };
 
