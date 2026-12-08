@@ -2,6 +2,7 @@
 // setupTheme() runs where the theme code used to sit in main.ts; its wire functions run where the handlers used to.
 
 import { parseThemeMessage, themeParams, themeVars } from "../shared/embed-theme";
+import { frameOrigin, themeMessage } from "../shared/theme-forward";
 import { setIcon } from "../ui/icons";
 import type { TimelineView } from "../view/timeline";
 import { $, embedded, root, THEME_STORE } from "./env";
@@ -54,11 +55,40 @@ export function setupTheme() {
       }
       refreshThemeButton();
       view.readTheme();
+      tellGlobes();
     };
+  }
+
+  /** The timeline's theme as the page shows it now, in the shape the globe embed reads. */
+  function currentThemeMessage() {
+    const pinned = embedded ? root.dataset.wgeTheme : shownTheme();
+    const v = (name: string) => root.style.getPropertyValue(name).trim() || undefined;
+    return themeMessage(pinned, { bg: v("--wge-bg"), on: v("--wge-on"), accent: v("--wge-accent") });
+  }
+
+  /** The globe frames in the info box, each with the one origin it may be told things at. */
+  function globeFrames(): { win: Window; origin: string }[] {
+    const out: { win: Window; origin: string }[] = [];
+    for (const f of document.querySelectorAll<HTMLIFrameElement>(".info-globe iframe")) {
+      const origin = frameOrigin(f.src);
+      if (f.contentWindow && origin) out.push({ win: f.contentWindow, origin });
+    }
+    return out;
+  }
+
+  function tellGlobes(): void {
+    const m = currentThemeMessage();
+    for (const f of globeFrames()) f.win.postMessage(m, f.origin);
   }
 
   /** Embedded host-page colours, and the system scheme. */
   function wireHostTheme(view: TimelineView): void {
+    // The globe in the info box asks for the theme as a page that frames it would be asked.
+    window.addEventListener("message", (e) => {
+      if (!e.data || typeof e.data !== "object" || (e.data as { type?: unknown }).type !== "wge-theme-request") return;
+      const frame = globeFrames().find((f) => f.win === e.source && f.origin === e.origin);
+      if (frame) frame.win.postMessage(currentThemeMessage(), frame.origin);
+    });
     // Embedded, follow the host page's colours the way the globe embed does. The URL's own values win over the page's.
     if (embedded) {
       window.addEventListener("message", (e) => {
@@ -72,12 +102,14 @@ export function setupTheme() {
         for (const name of ["--wge-bg", "--wge-on", "--wge-accent", "--wge-on-accent"]) if (!(name in vars)) root.style.removeProperty(name);
         setVars(vars);
         view.readTheme();
+        tellGlobes();
       });
       window.parent.postMessage({ type: "wge-theme-request" }, "*");
     }
     systemDark.addEventListener("change", () => {
       if (!embedded) refreshThemeButton();
       view.readTheme();
+      tellGlobes();
     });
   }
 
