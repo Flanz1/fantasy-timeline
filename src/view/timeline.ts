@@ -7,7 +7,7 @@ import { filterKeys, isFiltering, matcher, NONE, NO_FILTER, prune, toggleOnly, t
 import { resolveDoc, type REra, type REvent, type Resolved } from "../core/model";
 import type { TimelineDoc } from "../core/types";
 import { makeScale, type Scale, type ScaleKind } from "./scale";
-import { makeTicks } from "./ticks";
+import type { makeTicks } from "./ticks";
 import { colorOf, fitText, measure, pack, rowY } from "./layout";
 import { draw, drawAxis, drawEras, drawEvents, drawLaneLabels, eraRect, readTheme, textOn } from "./draw";
 import { hitTest, trackAt } from "./hit";
@@ -333,8 +333,8 @@ export class TimelineView {
   /**
    * Assigns every event a lane and a row. The result depends on the zoom but
    * not on where the view is panned to, so labels never jump while dragging.
+   * @internal
    */
-  /** @internal */
   pack(): void {
     pack.call(this);
   }
