@@ -8,6 +8,15 @@ export const json = (status: number, body: unknown, headers: Record<string, stri
 
 export const text = (status: number, body: string) => new Response(body, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 
+/**
+ * Logs an error the API didn't expect (Workers Logs). Only the error's name, message and stack: never the request, its
+ * headers or body, or any token.
+ */
+export function logError(where: string, e: unknown): void {
+  if (e instanceof Error) console.error(`timeline API: ${where}`, e.name, e.message, e.stack);
+  else console.error(`timeline API: ${where}`, `(a thrown ${typeof e}, not an Error)`);
+}
+
 const allowedUrls = (env: Env) =>
   env.SITE_URLS.split(",")
     .map((s) => s.trim())
