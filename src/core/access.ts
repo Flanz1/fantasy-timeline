@@ -28,7 +28,7 @@ export interface Actor {
 
 export const ACCESS_PATH = "content/access.json";
 export const TIMELINES_DIR = "content/timelines";
-const MAX_USERS = 200;
+export const MAX_USERS = 200;
 
 /** The same pattern as `slug` in schema/timeline.schema.json. */
 export const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
