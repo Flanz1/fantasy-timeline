@@ -1,5 +1,6 @@
 // The folder layering of docs/architecture/04-folder-dependencies.md, enforced: every import in src/ and worker/src/
 // must point to a folder its own folder may use. A PR that changes these rules changes that diagram too.
+// (The diagram is added with the architecture docs, PR #17.) An unlisted folder fails the second test below.
 
 import { describe, expect, it } from "vitest";
 
@@ -72,7 +73,7 @@ describe("folder layering (docs/architecture/04-folder-dependencies.md)", () => 
         if (!target) continue;
         const layer = layerOf(target);
         if (!layer || layer === own) continue;
-        if (!ALLOWED[own].includes(layer)) wrong.push(`${f.path} imports ${spec} (${own} → ${layer})`);
+        if (!ALLOWED[own]?.includes(layer)) wrong.push(`${f.path} imports ${spec} (${own} → ${layer})`);
       }
     }
     expect(wrong).toEqual([]);
