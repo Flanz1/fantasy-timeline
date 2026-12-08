@@ -16,6 +16,9 @@ export interface OnScreen {
  * context, so nothing from an earlier test is in localStorage.
  */
 export async function open(page: Page, path = "./"): Promise<string[]> {
+  // Only the page under test is real: the wiki excerpt (Obsidian Publish) and the globe iframe get an empty answer,
+  // so an outage elsewhere can't fail the check. Fulfilled, not aborted, so no network error reaches the console.
+  await page.route((url) => url.hostname !== "127.0.0.1", (route) => route.fulfill({ status: 204, body: "" }));
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
   page.on("console", (m) => {
@@ -26,6 +29,11 @@ export async function open(page: Page, path = "./"): Promise<string[]> {
   await expect(page.locator("#title")).not.toHaveText("");
   await settle(page);
   return errors;
+}
+
+/** Waits for two animation frames: long enough for a resize or repack of the canvas to have been drawn. */
+export function frames(page: Page): Promise<void> {
+  return page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 }
 
 /** Waits until pan/zoom animations have finished, so positions on the canvas stay put. */
