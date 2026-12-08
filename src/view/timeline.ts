@@ -587,7 +587,9 @@ export class TimelineView {
     const { ctx, w, h, theme: t } = this;
     const off = this.u0 * this.ppu;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
+    // Paint the background rather than clearing it, so the browser's "Copy image" gives an opaque picture.
+    ctx.fillStyle = t.bg;
+    ctx.fillRect(0, 0, w, h);
     const axisY = h - AXIS_H;
     const ticks = makeTicks(this.resolved.axisCal, (d) => this.dayToX(d), (x) => this.xToDay(x), w);
 
