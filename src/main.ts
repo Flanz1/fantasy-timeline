@@ -70,7 +70,6 @@ let saving = false;
 let missingShown = false;
 const mayEdit = () => !online || (!!me && (me.owner || me.permissions.includes("edit")));
 
-
 // ---- theme (src/app/theme.ts) ------------------------------------------------
 
 const { refreshThemeButton, wireThemeButton, wireHostTheme } = setupTheme();
@@ -530,4 +529,3 @@ wireHostTheme(view);
 
 // For poking at the demo from the browser console.
 Object.assign(window, { __ft: { view, editor, getDoc: () => doc } });
-
