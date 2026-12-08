@@ -1,6 +1,6 @@
 // What the page does with an error from the timeline API. One rule for an ended session, one place errors are shown.
 
-import { ApiError } from "../api/client";
+import { ApiError } from "./client";
 
 export const SIGNED_OUT_MESSAGE = "You're signed out (the session expired). Sign in again; your unsaved changes are kept in this browser.";
 
