@@ -12,6 +12,7 @@ Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook win
 - Own backwards-compatibility guarantees between saved timeline files, `src/core/`, `src/view/` and `src/edit/`.
 
 ## Compatibility & verification
+- Architecture: `docs/architecture/` has the diagrams for this area (see its `README.md`). A PR that moves a boundary here updates its diagram in the same change.
 - Prefer additive, backwards-compatible schema changes so existing timeline files and older copies saved in a browser still load.
 - Whenever modifying `schema/timeline.schema.json`, change `src/core/types.ts` in the same commit, regenerate the timeline API's validators (`npm run worker:validators`) and verify with `npm run validate` and targeted tests (full CI runs via the PR's GitHub Actions).
 - A rule JSON Schema cannot express (unique ids, references, one root calendar, end not before start) belongs in `src/core/model.ts` with a test.
