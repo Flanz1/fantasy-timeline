@@ -329,7 +329,7 @@ const apiSinks: ApiErrorSinks = { signedOut: () => signedOut(), show: showBanner
 /** The newest saved version of this timeline, with this browser's unsaved changes on top when there are any. */
 async function openLatest(): Promise<void> {
   if (!session.api) return;
-  let remote: Awaited<ReturnType<Api["timeline"]>> = null;
+  let remote: Awaited<ReturnType<Api["timeline"]>>;
   try {
     remote = await session.api.timeline(docState.pageId);
     // The address names a timeline that doesn't exist anywhere: the page shows another one (the sample), so work on that.
