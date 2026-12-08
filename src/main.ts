@@ -1,102 +1,35 @@
 // Entry point. Shows one timeline: the copy the site was published with (timelines/<id>.json), or the bundled sample
 // when there is none, and wires up the top bar, the corner buttons and edit mode.
+// This file still holds the state (doc, editing, the sign-in and save variables) and everything that reads or writes it;
+// the state-free pieces live in src/app/: env (page-wide constants), page, draft, theme and corner.
 // Without a timeline API (VITE_API unset: local dev, the demo) edits live in this browser's localStorage and leave
 // through Export. With one (worker/), people sign in with GitHub and Save commits the timeline to the repository.
 
 import sample from "../content/timelines/inara.timeline.json";
 import { Api, ApiError, NotListed, type Me } from "./api/client";
 import { needsRenewal, sessionRemembers, sessionStore, startSignIn, takeFragment } from "./api/session";
-import { SLUG } from "./core/access";
 import { parseDate, spanOf } from "./core/calendar";
 import { filterFromLists } from "./core/filter";
 import { resolveDoc } from "./core/model";
 import type { TimelineDoc } from "./core/types";
 import { Editor } from "./edit/editor";
+import { wireCorner } from "./app/corner";
+import { clearDraft, demoKey, draftKey, readDraft, type Draft } from "./app/draft";
+import { $, API_URL, embedded, online, params, root } from "./app/env";
+import { pageTimelineId, published, type SaveState } from "./app/page";
+import { setupTheme } from "./app/theme";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
-import { parseThemeMessage, themeParams, themeVars } from "./ui/embed-theme";
 import { wireFilter } from "./ui/filter";
 import { wireLegend } from "./ui/legend";
-import { fillIcons, icon, setIcon } from "./ui/icons";
+import { fillIcons, icon } from "./ui/icons";
 import { wireMenu } from "./ui/menu";
 import { peopleDialog } from "./ui/people";
 import { hideSnackbar, showSnackbar } from "./ui/snackbar";
 import { renderInfo } from "./view/infobox";
 import { TimelineView, type Selection } from "./view/timeline";
 
-const THEME_STORE = "fantasy-timeline:theme";
-const INFO_STORE = "fantasy-timeline:infobox";
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const root = document.documentElement;
-const params = new URLSearchParams(location.search);
-const embedded = window.parent !== window || params.get("embed") === "1";
-
-/** The timeline API (worker/). Set with VITE_API at build time; empty means there is none and the page is the demo. */
-const API_URL = ((import.meta.env.VITE_API as string | undefined) ?? "").trim().replace(/\/+$/, "");
-/** With an API, timelines are saved to the repository and editing needs a sign-in. Never inside a frame: the page acts for the person signed in. */
-const online = !!API_URL && !embedded;
 // First, before anything else reads the address: the session token in #session=… is taken out of it.
 const signInResult = online ? takeFragment() : {};
-
-/** sample: untouched. saved / failed: where the last change went. unsaved, saving: online only. none: nothing to say (a reader). */
-type SaveState = "sample" | "saved" | "failed" | "unsaved" | "saving" | "none";
-
-/** The timeline this page is for: ?t=<id>, or the <id> of /v/<id>/. Null: whichever comes first. */
-function pageTimelineId(): string | null {
-  const t = params.get("t");
-  if (t && SLUG.test(t)) return t;
-  const m = /\/v\/([a-z0-9][a-z0-9-]{0,63})\/(?:index\.html)?$/.exec(location.pathname);
-  return m ? m[1] : null;
-}
-
-/** The copy the site was built with (scripts/generate-pages.mjs), or null: no such timeline, or a build without any. */
-async function published(id: string | null): Promise<TimelineDoc | null> {
-  try {
-    let which = id;
-    if (!which) {
-      const list = (await (await fetch(new URL("timelines/index.json", document.baseURI), { cache: "no-cache" })).json()) as { id?: unknown }[];
-      const first = Array.isArray(list) ? list[0]?.id : null;
-      which = typeof first === "string" && SLUG.test(first) ? first : null;
-    }
-    if (!which) return null;
-    const r = await fetch(new URL(`timelines/${which}.json`, document.baseURI), { cache: "no-cache" });
-    if (!r.ok) return null;
-    const found = (await r.json()) as TimelineDoc;
-    resolveDoc(found);
-    return found;
-  } catch {
-    return null;
-  }
-}
-
-// Unsaved work, kept in this browser. The demo keeps the whole timeline; online it is a draft on top of the saved
-// version `base`, so a save can tell when someone else saved in between.
-interface Draft {
-  base: string | null;
-  doc: TimelineDoc;
-}
-const demoKey = (id: string | null) => (id ? `fantasy-timeline:demo:${id}` : "fantasy-timeline:demo");
-const draftKey = (id: string) => `fantasy-timeline:draft:${id}`;
-
-function readDraft(id: string): Draft | null {
-  try {
-    const raw = localStorage.getItem(draftKey(id));
-    if (!raw) return null;
-    const d = JSON.parse(raw) as Draft;
-    resolveDoc(d.doc);
-    return { base: typeof d.base === "string" ? d.base : null, doc: d.doc };
-  } catch {
-    // A draft that no longer loads is ignored.
-    return null;
-  }
-}
-
-function clearDraft(id: string): void {
-  try {
-    localStorage.removeItem(draftKey(id));
-  } catch {
-    // Nothing was stored, so there is nothing to remove.
-  }
-}
 
 const wanted = pageTimelineId();
 const live = await published(wanted);
@@ -137,37 +70,10 @@ let saving = false;
 let missingShown = false;
 const mayEdit = () => !online || (!!me && (me.owner || me.permissions.includes("edit")));
 
-// ---- theme -------------------------------------------------------------------
-// The page itself: light or dark follows the system, the sun/moon button overrides it, ?theme= pins it for one visit.
-// Embedded: the globe embed's rules (see ui/embed-theme.ts). index.html has already set the first value of either.
 
-const systemDark = matchMedia("(prefers-color-scheme: dark)");
-const urlTheme = themeParams(location.search);
-const urlPinned = urlTheme.theme === "light" || urlTheme.theme === "dark";
-root.classList.toggle("embed", embedded);
+// ---- theme (src/app/theme.ts) ------------------------------------------------
 
-function setVars(vars: Record<string, string>): void {
-  for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
-}
-
-if (embedded) {
-  delete root.dataset.theme;
-  root.dataset.wgeTheme = urlTheme.theme ?? "auto";
-  setVars(themeVars(urlTheme.colours));
-} else if (urlTheme.theme === "light" || urlTheme.theme === "dark") {
-  root.dataset.theme = urlTheme.theme;
-}
-
-const shownTheme = (): "light" | "dark" => (root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : systemDark.matches ? "dark" : "light");
-
-function refreshThemeButton(): void {
-  const next = shownTheme() === "dark" ? "light" : "dark";
-  const label = `Switch to ${next} theme`;
-  const button = $("theme");
-  setIcon(button, next === "dark" ? "moon" : "sun");
-  button.setAttribute("aria-label", label);
-  button.title = label;
-}
+const { refreshThemeButton, wireThemeButton, wireHostTheme } = setupTheme();
 
 // ---- the page ----------------------------------------------------------------
 
@@ -345,58 +251,7 @@ else {
 
 // ---- corner buttons ----------------------------------------------------------
 
-$("zoom-in").onclick = () => view.zoomBy(0.6);
-$("zoom-out").onclick = () => view.zoomBy(1 / 0.6);
-$("fit").onclick = () => view.fit();
-$("log").onclick = () => {
-  view.setScale(view.scaleKind === "log" ? "linear" : "log");
-  refreshTools();
-};
-
-const fullscreen = $("fullscreen");
-fullscreen.hidden = !document.fullscreenEnabled;
-fullscreen.onclick = () => {
-  // Refused (an iframe without the permission, say): the page simply stays as it is.
-  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-  else void root.requestFullscreen().catch(() => {});
-};
-document.addEventListener("fullscreenchange", () => {
-  const on = !!document.fullscreenElement;
-  const label = on ? "Leave full screen" : "Full screen";
-  setIcon(fullscreen, on ? "fullscreen-exit" : "fullscreen");
-  fullscreen.setAttribute("aria-label", label);
-  fullscreen.title = label;
-});
-
-// ---- info box ----------------------------------------------------------------
-// One height, whatever it shows; the arrow makes it taller and back. The choice is kept in this browser (not embedded).
-
-function setExpanded(on: boolean): void {
-  const button = $("expand");
-  const label = on ? "Collapse the info box" : "Expand the info box";
-  dock.classList.toggle("expanded", on);
-  setIcon(button, on ? "chevron-down" : "chevron-up");
-  button.setAttribute("aria-expanded", String(on));
-  button.setAttribute("aria-label", label);
-  button.title = label;
-}
-
-$("expand").onclick = () => {
-  const on = !dock.classList.contains("expanded");
-  setExpanded(on);
-  if (embedded) return;
-  try {
-    if (on) localStorage.setItem(INFO_STORE, "expanded");
-    else localStorage.removeItem(INFO_STORE);
-  } catch {
-    // Without storage the choice lasts for this visit.
-  }
-};
-try {
-  if (!embedded && localStorage.getItem(INFO_STORE) === "expanded") setExpanded(true);
-} catch {
-  // Without storage the info box starts at its usual height.
-}
+wireCorner({ view, dock, refreshTools });
 
 // ---- top bar -----------------------------------------------------------------
 
@@ -407,21 +262,7 @@ $("add").onclick = () => editor.addEventInView();
 $("banner-close").onclick = () => ($("banner").hidden = true);
 wireMenu($<HTMLButtonElement>("more"), $("more-menu"));
 
-$("theme").onclick = () => {
-  const next = shownTheme() === "dark" ? "light" : "dark";
-  // Choosing what the system already shows means "follow the system" again.
-  const follow = next === (systemDark.matches ? "dark" : "light");
-  if (follow) delete root.dataset.theme;
-  else root.dataset.theme = next;
-  try {
-    if (follow) localStorage.removeItem(THEME_STORE);
-    else localStorage.setItem(THEME_STORE, next);
-  } catch {
-    // Without storage the choice lasts for this visit.
-  }
-  refreshThemeButton();
-  view.readTheme();
-};
+wireThemeButton(view);
 
 $("export").onclick = () => {
   const blob = new Blob([JSON.stringify(doc, null, 2) + "\n"], { type: "application/json" });
@@ -685,26 +526,8 @@ window.addEventListener("keydown", (e) => {
   if (editor.key(e)) e.preventDefault();
 });
 
-// Embedded, follow the host page's colours the way the globe embed does. The URL's own values win over the page's.
-if (embedded) {
-  window.addEventListener("message", (e) => {
-    if (e.source !== window.parent) return;
-    const m = parseThemeMessage(e.data);
-    if (!m) return;
-    // Only ?theme=light or dark pins the mode; "auto" follows the page.
-    if (m.theme && !urlPinned) root.dataset.wgeTheme = m.theme;
-    // Each message is the page's whole theme: a colour it no longer sends goes back to the default.
-    const vars = themeVars({ ...m.colours, ...urlTheme.colours });
-    for (const name of ["--wge-bg", "--wge-on", "--wge-accent", "--wge-on-accent"]) if (!(name in vars)) root.style.removeProperty(name);
-    setVars(vars);
-    view.readTheme();
-  });
-  window.parent.postMessage({ type: "wge-theme-request" }, "*");
-}
-systemDark.addEventListener("change", () => {
-  if (!embedded) refreshThemeButton();
-  view.readTheme();
-});
+wireHostTheme(view);
 
 // For poking at the demo from the browser console.
 Object.assign(window, { __ft: { view, editor, getDoc: () => doc } });
+
