@@ -1,6 +1,6 @@
 /** Sign-in with GitHub (the App's user authorization) and session renewal. */
 import { nonce, sign, verify } from "./crypto";
-import { AGENT, API, WEB } from "./github";
+import { AGENT, API, WEB, ghHeaders } from "./github";
 import { json, logError, readJson, returnAllowed, text } from "./http";
 import { session } from "./session";
 import type { Env, Session, Upstream } from "./types";
@@ -83,7 +83,8 @@ export async function authLogin(req: Request, env: Env): Promise<Response> {
 // Copy of authCallback in world-globe-embed worker/src/auth.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/auth.ts), kept by hand; last compared at 0e1ae53 (world-globe-embed#297).
 // Intended differences: the User-Agent, the copy text (and one comment word) and the text() helper; `back` goes through
 // backTo(); an expired state signed here goes back to the page with #signin-error= (signedState) instead of the text
-// page; and a network failure talking to GitHub is logged and goes back with #signin-error= instead of a 500.
+// page; a network failure talking to GitHub is logged and goes back with #signin-error= instead of a 500; and /user
+// is asked with ghHeaders() (which adds X-GitHub-Api-Version).
 export async function authCallback(req: Request, env: Env, up: Upstream): Promise<Response> {
   const url = new URL(req.url);
   const raw = url.searchParams.get("state") ?? "";
@@ -105,7 +106,7 @@ export async function authCallback(req: Request, env: Env, up: Upstream): Promis
     });
     const t = await readJson<{ access_token?: string }>(tok);
     if (!tok.ok || !t.access_token) return back(failed("GitHub didn't confirm the sign-in. Try again."));
-    const me = await up(`${API}/user`, { headers: { Authorization: `Bearer ${t.access_token}`, Accept: "application/vnd.github+json", "User-Agent": AGENT } });
+    const me = await up(`${API}/user`, { headers: ghHeaders(t.access_token) });
     u = await readJson<{ id?: number; login?: string }>(me);
     if (!me.ok || !Number.isSafeInteger(u.id) || typeof u.login !== "string") return back(failed("Couldn't read your GitHub account. Try again."));
   } catch (e) {

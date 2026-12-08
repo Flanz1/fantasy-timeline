@@ -158,6 +158,29 @@ describe("sign-in", () => {
     expect(gh.calls).toEqual([]);
   });
 
+  it("sends the API version and its name with every GitHub API request, the sign-in's too", async () => {
+    const seen: [string, Headers][] = [];
+    const fetch = gh.fetch;
+    gh.codes.set("good", ANN);
+    const login = await call("GET", `/auth/login?return=${encodeURIComponent(SITE)}&nonce=${nonce}`);
+    const state = new URL(login.headers.get("Location")!).searchParams.get("state")!;
+    const up = (url: string, init?: RequestInit) => {
+      seen.push([url, new Headers(init?.headers)]);
+      return fetch(url, init);
+    };
+    const back = await handle(new Request(`${API}/auth/callback?state=${encodeURIComponent(state)}&code=good`), env, up);
+    const token = /#session=([^&]+)/.exec(back.headers.get("Location")!)![1];
+    await handle(new Request(`${API}/timelines/inara`, { method: "PUT", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ doc: doc(), base: null }) }), env, up);
+    const api = seen.filter(([url]) => url.startsWith("https://api.github.com/"));
+    expect(api.map(([url]) => new URL(url).pathname)).toEqual(expect.arrayContaining(["/user", `/repos/${REPO}/installation`, "/app/installations/7/access_tokens", `/repos/${REPO}/contents/content/timelines/inara.timeline.json`]));
+    for (const [url, h] of api) {
+      expect(h.get("X-GitHub-Api-Version"), url).toBe("2022-11-28");
+      expect(h.get("User-Agent"), url).toBe("fantasy-timeline-api");
+      expect(h.get("Accept"), url).toBe("application/vnd.github+json");
+      expect(h.get("Authorization"), url).toMatch(/^Bearer \S+$/);
+    }
+  });
+
   it("sends the person back when GitHub can't be reached, and logs only the error", async () => {
     const fetch = gh.fetch;
     let failAt = "/login/oauth/access_token";
@@ -394,6 +417,7 @@ describe("deleting a timeline", () => {
   it("needs its own permission and the current version", async () => {
     const sha = gh.put(path, JSON.stringify(doc()));
     expect((await call("DELETE", "/timelines/inara", { as: ann, body: { base: sha } })).status).toBe(403);
+    for (const body of [{}, { base: null }, { base: "abc" }]) expect((await call("DELETE", "/timelines/inara", { as: owner, body })).body, JSON.stringify(body)).toEqual({ message: "Bad base." });
     expect((await call("DELETE", "/timelines/inara", { as: owner, body: { base: "0".repeat(40) } })).status).toBe(409);
     expect((await call("DELETE", "/timelines/nowhere", { as: owner, body: { base: sha } })).status).toBe(404);
     expect(gh.files.has(path)).toBe(true);
@@ -458,6 +482,11 @@ describe("the people list", () => {
     expect((await put([{ id: 4242, permissions: [] }])).status).toBe(422);
     expect((await put([{ id: 90, permissions: [] }])).status).toBe(422);
     expect((await put("everyone" as unknown as unknown[])).status).toBe(400);
+    for (const bad of ["abc", "F".repeat(40), "f".repeat(41), 42]) {
+      const r = await call("PUT", "/access", { as: owner, body: { users: current(), base: bad } });
+      expect(r.status, String(bad)).toBe(400);
+      expect(r.body.message).toBe("Bad base.");
+    }
     expect(gh.commits).toHaveLength(0);
   });
 
@@ -477,6 +506,21 @@ describe("rate limits", () => {
     expect(over.status).toBe(429);
     expect(over.headers.get("Retry-After")).toBe("60");
     expect((await call("GET", "/", { headers: { "CF-Connecting-IP": "203.0.113.9" } })).status).toBe(200);
+  });
+
+  it("allow 900 requests a minute on the rest of the API, counted apart from sign-in", async () => {
+    const ip = { "CF-Connecting-IP": "203.0.113.11" };
+    for (let i = 0; i < 900; i++) {
+      const r = await call("GET", "/", { headers: ip });
+      if (r.status !== 200) expect.fail(`request ${i + 1} got ${r.status}`);
+    }
+    const over = await call("GET", "/", { headers: ip });
+    expect(over.status).toBe(429);
+    expect(over.headers.get("Retry-After")).toBe("60");
+    expect(over.body).toEqual({ message: "Too many requests. Wait a minute and try again." });
+    // Sign-in has its own count, and another address its own.
+    expect((await call("GET", `/auth/login?return=${encodeURIComponent(SITE)}&nonce=${"n".repeat(24)}`, { headers: ip })).status).toBe(302);
+    expect((await call("GET", "/", { headers: { "CF-Connecting-IP": "203.0.113.12" } })).status).toBe(200);
   });
 
   it("send a sign-in over the limit back to the site when its address is known", async () => {

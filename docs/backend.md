@@ -79,9 +79,11 @@ the API signed it). Only when the address is unknown or not the site's is the an
 | `PUT /timelines/<id>` | `edit` | Body `{ doc, base, message? }`; `base` is the `sha` last read, `null` for a new timeline. `201`/`200` with `{ id, sha, commit }`, `409` when the file moved on, `422` with `errors: […]` when the timeline is refused. |
 | `DELETE /timelines/<id>` | `delete` | Body `{ base }`. The file stays in the repository's history. |
 | `GET /access` | `users` | `{ users, sha, owner }`. |
-| `PUT /access` | `users` | Body `{ users: [{ id, permissions }], base }`. The API fills in the username GitHub has for a new id and who added them. |
+| `PUT /access` | `users` | Body `{ users: [{ id, permissions }], base }`; `base` is the `sha` last read (`null` when there is no list yet). The API fills in the username GitHub has for a new id and who added them. |
 | `GET /users/<login>` | `users` | A GitHub account by username: `{ id, login }`. People only. |
 | `GET /waiting`, `DELETE /waiting/<id>` | `users` | People who asked for access; dismiss one. |
+
+A `base` that isn't a 40-hex-digit SHA (or `null` where one is allowed) is refused with `400` "Bad base.".
 
 Bindings and settings (`worker/wrangler.toml`): `REPO`, `BRANCH`, `OWNER_ID`, `SITE_URLS` (vars); `APP_ID`,
 `APP_CLIENT_ID`, `APP_PRIVATE_KEY`, `APP_CLIENT_SECRET` (the GitHub App); `SESSION_KEY` (32+ characters; changing it

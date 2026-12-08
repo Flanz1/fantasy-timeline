@@ -122,6 +122,18 @@ export async function readObject(req: Request, maxBytes = MAX_SMALL_BODY): Promi
   return v as Record<string, unknown>;
 }
 
+/**
+ * A request's `base`: the blob SHA (40 hex digits) the change builds on. With `orNull`, null (or left out) means "no
+ * file yet". Anything else is refused with 400 "Bad base.".
+ */
+export function baseOf(v: unknown, opts: { orNull: true }): string | null;
+export function baseOf(v: unknown): string;
+export function baseOf(v: unknown, opts: { orNull?: boolean } = {}): string | null {
+  if (opts.orNull && (v === null || v === undefined)) return null;
+  if (typeof v !== "string" || !/^[0-9a-f]{40}$/.test(v)) throw new HttpError(400, "Bad base.");
+  return v;
+}
+
 export function decodeParam(s: string): string {
   try {
     return decodeURIComponent(s);
