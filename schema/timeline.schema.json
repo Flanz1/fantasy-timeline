@@ -272,7 +272,7 @@
         "id": { "$ref": "#/$defs/slug" },
         "name": { "type": "string", "minLength": 1 },
         "color": { "$ref": "#/$defs/color" },
-        "icon": { "type": "string", "description": "Icon name from the renderer's set." }
+        "icon": { "type": "string", "description": "Reserved: not used yet. Icon name from the renderer's set." }
       }
     },
     "event": {
@@ -290,7 +290,7 @@
         "ongoing": { "type": "boolean", "default": false, "description": "A bar from `start` to `now`. Not allowed with `end`." },
         "track": { "$ref": "#/$defs/slug" },
         "category": { "$ref": "#/$defs/slug" },
-        "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "Reserved: not used yet. Free-form labels." },
         "importance": {
           "type": "integer",
           "minimum": 1,
@@ -313,7 +313,7 @@
             }
           }
         },
-        "image": { "type": "string", "description": "URL, or a wiki media path such as 'Media/Jera.jpg'." },
+        "image": { "type": "string", "description": "Reserved: not used yet. URL, or a wiki media path such as 'Media/Jera.jpg'." },
         "color": { "$ref": "#/$defs/color", "description": "Overrides the category and track colour." },
         "wiki": { "$ref": "#/$defs/wikiRef" },
         "globe": { "$ref": "#/$defs/globeRef" }
@@ -374,7 +374,7 @@
             }
           }
         },
-        "followCursor": { "type": "boolean", "default": true, "description": "Keep the globe's year in step with the timeline's selected date." },
+        "followCursor": { "type": "boolean", "default": true, "description": "Reserved: not used yet. Keep the globe's year in step with the timeline's selected date." },
         "params": {
           "type": "object",
           "description": "Extra URL parameters sent on every globe embed, e.g. { \"controls\": \"0\", \"timeline\": \"0\" }.",
@@ -422,13 +422,13 @@
           "additionalProperties": false,
           "properties": {
             "show": { "type": "boolean", "default": true },
-            "position": { "enum": ["bottom", "side"], "default": "bottom" },
+            "position": { "enum": ["bottom", "side"], "default": "bottom", "description": "Reserved: not used yet. Where the info box sits." },
             "calendars": { "type": "array", "items": { "$ref": "#/$defs/slug" }, "description": "The selected date is shown in each of these calendars." },
             "wiki": { "type": "boolean", "default": true, "description": "Show the linked note's opening text." },
             "globe": { "type": "boolean", "default": true, "description": "Show the globe embed for events that have a `globe`." }
           }
         },
-        "minImportance": { "type": "integer", "minimum": 1, "maximum": 5, "default": 1 }
+        "minImportance": { "type": "integer", "minimum": 1, "maximum": 5, "default": 1, "description": "Reserved: not used yet. Events below this importance are hidden." }
       }
     }
   }
