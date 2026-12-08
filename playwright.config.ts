@@ -12,14 +12,15 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
-  use: { baseURL: `http://localhost:${PORT}/`, trace: "retain-on-failure" },
+  use: { baseURL: `http://127.0.0.1:${PORT}/`, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } }],
   webServer: {
     // A fresh build each run, so the check always sees the current code; VITE_API is cleared so it is the demo.
-    command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+    command: `npm run build && npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
     env: { VITE_API: "" },
-    url: `http://localhost:${PORT}/`,
-    reuseExistingServer: !process.env.CI,
+    url: `http://127.0.0.1:${PORT}/`,
+    // Never reuse a server already on the port: it could be serving an old build. --strictPort fails loudly instead.
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });
