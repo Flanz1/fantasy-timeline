@@ -12,6 +12,7 @@ export class DocumentState {
   #baseId: string;
   #dirty = false;
   #saving = false;
+  #started: TimelineDoc | null = null;
   #missingShown = false;
 
   /** `pageId`: the timeline this page shows; the draft is kept under it. */
@@ -66,6 +67,15 @@ export class DocumentState {
   /** The document shown has no changes to save: it is a saved version. */
   markSaved(): void {
     this.#dirty = false;
+  }
+
+  /** The saved version the changes build on, as a document, when this page has it (null: it only knows the version's sha). */
+  get started(): TimelineDoc | null {
+    return this.#started;
+  }
+  /** `doc` is the saved version `base` names. */
+  noteStarted(doc: TimelineDoc | null): void {
+    this.#started = doc;
   }
 
   /** A change was made online: it becomes a draft until Save sends it. */
