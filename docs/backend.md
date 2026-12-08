@@ -23,7 +23,8 @@ browser ── GET timelines/<id>.json ─────────────�
 ## Signing in and permissions
 
 **Sign in…** in the top bar goes to GitHub and comes back with a session: a token the API signs with `SESSION_KEY`.
-It lasts 12 hours in that tab, or 30 days rolling with **Keep me signed in**. The person's GitHub token is never
+It lasts 12 hours in that tab, or 30 days rolling with **Keep me signed in**. The API renews either kind from now
+while it is still valid (`POST /session/refresh`); the page asks for it only for remembered sessions so far. The person's GitHub token is never
 kept; the API only learns their account id and username. Sign-in is off inside an iframe.
 
 | Permission | Lets someone |
@@ -72,7 +73,7 @@ the API signed it). Only when the address is unknown or not the site's is the an
 | `GET /auth/login?return=&nonce=` | anyone | Starts GitHub sign-in. `return` must be under `SITE_URLS` (else plain-text `400`); `remember=1` asks for the 30-day session. |
 | `GET /auth/callback` | anyone | Finishes sign-in and redirects to `return` with `#session=…&nonce=…` (or `#signin-error=…&nonce=…`). A `state` the API didn't sign: plain-text `400`. |
 | `GET /session` | signed in | `{ id, login, owner, permissions, repo, branch }`. Not on the list: `403` with `notListed`, and they join the waiting list. |
-| `POST /session/refresh` | signed in | Renews a "Keep me signed in" session: `{ session, exp }`. Others come back unchanged. |
+| `POST /session/refresh` | signed in | Renews a still-valid session from now: `{ session, exp }`. 30 days with "Keep me signed in", 12 hours without (it stays tab-only). |
 | `GET /timelines` | listed | `[{ id, sha }]` on the branch. |
 | `GET /timelines/<id>` | listed | `{ id, sha, doc }` as it is on the branch now. |
 | `PUT /timelines/<id>` | `edit` | Body `{ doc, base, message? }`; `base` is the `sha` last read, `null` for a new timeline. `201`/`200` with `{ id, sha, commit }`, `409` when the file moved on, `422` with `errors: […]` when the timeline is refused. |
