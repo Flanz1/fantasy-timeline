@@ -2,7 +2,7 @@
 import { nonce, sign, verify } from "./crypto";
 import { AGENT, API, WEB, ghHeaders } from "./github";
 import { json, logError, readJson, returnAllowed, text } from "./http";
-import { session } from "./session";
+import { requireSession } from "./session";
 import type { Env, Session, Upstream } from "./types";
 
 const SESSION_HOURS = 12;
@@ -120,7 +120,8 @@ export async function authCallback(req: Request, env: Env, up: Upstream): Promis
 
 // Copy of refreshSession in world-globe-embed worker/src/auth.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/auth.ts), kept by hand; last compared at 0e1ae53 (world-globe-embed#297).
 // Intended differences: a session without the tick is renewed too (for SESSION_HOURS, still without `m`) instead of
-// being returned unchanged, so a tab that stays in use stays signed in.
+// being returned unchanged, so a tab that stays in use stays signed in; and it reads the session with requireSession()
+// (named session() there).
 /**
  * Renews a session from now: a "Keep me signed in" one for another 30 days, a tab-only one for another 12 hours (and
  * it stays tab-only). It is stateless (nothing stored) and only works while the old session is still valid, so a
@@ -128,7 +129,7 @@ export async function authCallback(req: Request, env: Env, up: Upstream): Promis
  * from the list loses access at once.
  */
 export async function refreshSession(req: Request, env: Env): Promise<Response> {
-  const s = await session(req, env);
+  const s = await requireSession(req, env);
   const remember = !!s.m;
   const exp = Math.floor(Date.now() / 1000) + sessionSeconds(remember);
   return json(200, { session: await sign({ id: s.id, login: s.login, ...(remember ? { m: 1 as const } : {}), exp }, env.SESSION_KEY), exp });
