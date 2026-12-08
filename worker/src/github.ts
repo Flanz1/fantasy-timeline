@@ -81,7 +81,7 @@ export async function readFile(env: Env, up: Upstream, path: string): Promise<{ 
 }
 
 /** The address GitHub links to a person's account; commits made through the API carry it as their author. */
-export const noreplyEmail = (a: { id: number; login: string }) => `${a.id}+${a.login}@users.noreply.github.com`;
+const noreplyEmail = (a: { id: number; login: string }) => `${a.id}+${a.login}@users.noreply.github.com`;
 
 /**
  * Writes (or with `content: null` deletes) one file as a commit on the branch, credited to `actor`. `sha` is the blob
