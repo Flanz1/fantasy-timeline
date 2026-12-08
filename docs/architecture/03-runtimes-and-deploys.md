@@ -52,7 +52,7 @@ flowchart LR
 
 | Workflow | Runs on | Does | Deploys to |
 |---|---|---|---|
-| [`ci.yml`](../../.github/workflows/ci.yml) | every pull request, manual | `npm ci`, `validate`, `check` (typecheck + vitest), `build` | nothing |
+| [`ci.yml`](../../.github/workflows/ci.yml) | every pull request, manual | job `check`: `npm ci`, `validate`, `check` (typecheck + vitest), `build`; job `e2e`: the Playwright browser check of the built demo page | nothing |
 | [`deploy.yml`](../../.github/workflows/deploy.yml) | push to `master` (merged PRs and every save from the page), manual | the same checks, then `build` with `VITE_API` = repo variable `API_URL` | GitHub Pages (skips with a notice until Pages is on) |
 | [`api.yml`](../../.github/workflows/api.yml) | push to `master` touching `worker/**`, `src/core/**`, `schema/*.schema.json` | worker tests, `wrangler deploy` with the App and session secrets | Cloudflare Worker (skips with a notice until the secrets are set) |
 

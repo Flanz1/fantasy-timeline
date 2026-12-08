@@ -167,6 +167,20 @@ Each fix is its own PR, in this order. The order decides which PRs stack (see th
 5. **Import direction** (V3): `src/lib/dom.ts` and `src/lib/colour.ts`, plus a layer-rules test (stage 4).
 6. **Copy headers** (S1).
 
+The PRs, with the order they merge in (each one is retargeted to `master` once its base has merged):
+
+| Fix | PR | Base |
+|---|---|---|
+| Review and diagrams | #17 | `master` |
+| 1. Browser check | #18 | `master` |
+| 2. Split `view/timeline.ts` | #19 | #18 |
+| 3. Split `main.ts` | #20 | #19 (merged in; the split doesn't depend on it, but fix 5 needs both splits) |
+| 4a. `Session` state | #23 | #20 |
+| 4b. `DocumentState` state | #24 | #23 |
+| 5. Import direction and layer test | #22 | #20 |
+| 6. Copy headers | #21 | `master` |
+| Close-out (diagrams 4 and 10 as built, the before and after table, the AGENTS.md and playbook lines) | this branch, `arch/closeout` | #24, with #22, #17 and #21 merged in |
+
 ## Questions for Marko
 
 These are open decisions. In each case the safest reversible option was taken, and the review notes it.
@@ -196,12 +210,13 @@ These are open decisions. In each case the safest reversible option was taken, a
 
 ## Before and after
 
-Filled in at close-out (stage 4).
+The "After" column was measured on `arch/closeout`, which merges every fix PR (#18-#24) with this review (#17).
 
 | Measure | Before (`c8904f3`) | After |
 |---|---|---|
-| Largest hand-written file | `src/view/timeline.ts`, 1,088 lines | _(stage 4)_ |
-| Hand-written files over 600 lines | 3 (`view/timeline.ts` 1,088, `main.ts` 710, `worker/src/handler.ts` 629) | _(stage 4)_ |
-| Imports against the layering (diagram 4) | 6 (`view/timeline.ts:10`, plus five `ui/*` → `view/dom`) | _(stage 4)_ |
-| Module-level `let`s in `main.ts` | 12 | _(stage 4)_ |
-| Test files importing `src/view` or `src/edit` | 0 (browser check: none) | _(stage 4)_ |
+| Largest hand-written file | `src/view/timeline.ts`, 1,088 lines | `worker/src/handler.ts`, 635 lines (629, plus the S1 copy markers). It stays whole; see W1. Next largest: `core/calendar.ts` 584 and `edit/editor.ts` 579, both Leave, then `main.ts` 513 and `view/timeline.ts` 431. |
+| Hand-written files over 600 lines | 3 (`view/timeline.ts` 1,088, `main.ts` 710, `worker/src/handler.ts` 629) | 1 (`worker/src/handler.ts`, kept whole on purpose: W1, question 1) |
+| Imports against the layering (diagram 4) | 6 (`view/timeline.ts:10`, plus five `ui/*` → `view/dom`) | 0, enforced by `tests/layers.test.ts` |
+| Module-level `let`s in `main.ts` | 12 | 0. They are now `Session` (`src/app/session.ts`) and `DocumentState` (`src/app/document.ts`), each with a unit test. |
+| Checks that exercise `src/view` and `src/edit` | none | The Playwright browser check (`e2e/`, 13 tests: reading and edit mode) in CI's `e2e` job. Unit tests of view and edit logic are still Later (V2, E8). |
+| Unit tests | 74 | 101 (plus 13 browser tests) |
