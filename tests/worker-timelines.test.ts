@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import timelineSchema from "../schema/timeline.schema.json";
 import { describeSchemaErrors } from "../src/core/schema-errors.js";
 import type { TimelineDoc } from "../src/core/types";
-import { MAX_SCHEMA_ERRORS, MAX_SCHEMA_LINE } from "../worker/src/check";
+import { MAX_EVENTS, MAX_SCHEMA_ERRORS, MAX_SCHEMA_LINE } from "../worker/src/check";
 import { ANN, NEW, OWNER, access, ann, ben, call, doc, gh, owner, useTimelineApi } from "./worker-harness";
 
 useTimelineApi();
@@ -135,15 +135,46 @@ describe("saving a timeline", () => {
     });
 
     it(`lists at most ${MAX_SCHEMA_ERRORS} and counts them all in the message`, async () => {
-      const bad: Record<string, unknown> = { ...doc() };
-      for (let i = 0; i < 250; i++) bad[`x${i}`] = i;
+      const d = doc();
+      const bad = { ...d, events: Array.from({ length: 250 }, (_, i) => ({ id: `e${i}`, name: "E", start: "920PA", x: i })) };
       const r = await save(bad);
       expect(r.status).toBe(422);
       expect(r.body.schemaErrors).toHaveLength(MAX_SCHEMA_ERRORS);
       expect(r.body.schemaErrors).toEqual(buildSays(bad).slice(0, MAX_SCHEMA_ERRORS));
-      expect(r.body.schemaErrors[0]).toBe(`${path}: (top level) has an unknown field "x0"`);
-      expect(r.body.message).toBe(`The timeline doesn't match its schema: (top level) has an unknown field "x0", and 249 more problems.`);
+      expect(r.body.schemaErrors[0]).toBe(`${path}: events.0 has an unknown field "x"`);
+      expect(r.body.message).toBe(`The timeline doesn't match its schema: events.0 has an unknown field "x", and 249 more problems.`);
       expect(r.body.errors).toEqual([r.body.message]);
+    });
+
+    it("refuses a list over its limit before the schema looks at it, with a short answer", async () => {
+      // MAX_EVENTS + 1 events that aren't objects: the schema would list every one.
+      const t = Date.now();
+      const r = await save({ ...doc(), events: Array(MAX_EVENTS + 1).fill(0) });
+      expect(r.status).toBe(422);
+      expect(r.body).toEqual({ message: `A timeline holds at most ${MAX_EVENTS} events.`, errors: [`A timeline holds at most ${MAX_EVENTS} events.`] });
+      expect(JSON.stringify(r.body).length).toBeLessThan(200);
+      expect(Date.now() - t).toBeLessThan(5_000);
+      // A list inside an event, and an object with too many fields.
+      const tags = await save({ ...doc(), events: [{ ...doc().events[0], tags: Array.from({ length: 101 }, (_, i) => `t${i}`) }] });
+      expect(tags.body.message).toBe("events.0.tags has more than 100 entries.");
+      expect(tags.body).not.toHaveProperty("schemaErrors");
+      const wide: Record<string, unknown> = { ...doc() };
+      for (let i = 0; i < 101; i++) wide[`x${i}`] = i;
+      expect((await save(wide)).body.message).toBe("The timeline has more than 100 fields.");
+      // A list under a field the schema doesn't know isn't counted: the schema refuses the field without looking inside.
+      const unknown = await save({ ...doc(), extra: Array(MAX_EVENTS + 1).fill(0) });
+      expect(unknown.body.schemaErrors).toEqual([`${path}: (top level) has an unknown field "extra"`]);
+      expect(gh.commits).toHaveLength(0);
+    });
+
+    it("still counts every error in a body under the limits", async () => {
+      const d = doc();
+      const bad = { ...d, events: Array(MAX_EVENTS).fill(0) };
+      const r = await save(bad);
+      const build = buildSays(bad);
+      expect(build.length).toBeGreaterThanOrEqual(MAX_EVENTS);
+      expect(r.body.schemaErrors).toEqual(build.slice(0, MAX_SCHEMA_ERRORS));
+      expect(r.body.message).toBe(`The timeline doesn't match its schema: ${build[0].slice(path.length + 2)}, and ${build.length - 1} more problems.`);
     });
 
     it(`cuts a line that quotes a long field name to ${MAX_SCHEMA_LINE} characters`, async () => {
@@ -195,7 +226,7 @@ describe("saving a timeline", () => {
     expect(slow.status).toBe(422);
     expect(slow.body.message).toMatch(/leap rules repeat/);
     const many = await call("PUT", "/timelines/inara", { as: ann, body: { doc: { ...d, calendars: [{ id: "common", name: "Common", kind: "fixed", months, leap: Array.from({ length: 21 }, () => ({ month: 1, days: 1, rule: "4" })) }] }, base: null } });
-    expect(many.body.message).toMatch(/leap rules/);
+    expect(many.body.message).toBe("calendars.0.leap has more than 20 entries.");
     expect(gh.commits).toHaveLength(0);
   });
 });
