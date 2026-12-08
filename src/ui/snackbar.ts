@@ -1,6 +1,6 @@
 // The snackbar: for success plus Undo only. Shown for 5 s, and it waits while the pointer or the focus is on it.
 
-import { h } from "../view/dom";
+import { h } from "../lib/dom";
 
 const SHOWN_MS = 5000;
 let current: { el: HTMLElement; timer: number } | null = null;
