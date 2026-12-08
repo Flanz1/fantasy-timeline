@@ -13,7 +13,7 @@ const allowedUrls = (env: Env) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
-// Copy of returnAllowed in world-globe-embed worker/src/http.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/http.ts), kept by hand.
+// Copy of returnAllowed in world-globe-embed worker/src/http.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/http.ts), kept by hand; last compared at 0e1ae53 (world-globe-embed#297).
 /** Whether the sign-in may send its session to `url`: only the site itself, never anywhere else. */
 export function returnAllowed(url: string, env: Env): boolean {
   for (let i = 0; i < url.length; i++) {
@@ -39,7 +39,7 @@ export function returnAllowed(url: string, env: Env): boolean {
   });
 }
 
-// Copy of corsHeaders in world-globe-embed worker/src/http.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/http.ts), kept by hand.
+// Copy of corsHeaders in world-globe-embed worker/src/http.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/http.ts), kept by hand; last compared at 0e1ae53 (world-globe-embed#297).
 export function corsHeaders(req: Request, env: Env): Record<string, string> {
   const origin = req.headers.get("Origin");
   if (!origin) return {};
