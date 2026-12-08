@@ -209,7 +209,7 @@ Marko chose a fix for every open finding (the "Open findings: pick a fix" doc). 
 | #43 | W7, W8, W4, W5 | #42 |
 | #44 | W6, W9 | #43 |
 | #48 | SC3, SC4, SC5, SC6, SC12 | #47 (with #44, #38 merged in) |
-| #49 | W10, M7, Seam-2, S4, S3, this table, diagrams after round 2 | #48 |
+| #49 | W10, M7, Seam-2, S4, S3, this table, diagrams after round 2, diagram 1/2 mirror refreshed (globe `5a20d62`, #337) | #48 |
 
 ## Questions for Marko
 
