@@ -13,6 +13,7 @@ Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook win
 - Never edit application code; report needed code changes to the user.
 
 ## CI & pipelines
+- Architecture: `docs/architecture/` has the diagrams for this area (see its `README.md`). A PR that moves a boundary here updates its diagram in the same change.
 - Flaky tests: re-run once; if still flaky, quarantine (skip + linked issue) and report. Never delete.
 - Never pass CI by disabling checks, skipping tests, lowering thresholds, or adding `continue-on-error` without user approval.
 - Test workflow changes on a PR branch before merging.
