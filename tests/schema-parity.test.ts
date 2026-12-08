@@ -1,91 +1,221 @@
-// src/core/types.ts, src/core/access.ts and SLUG in src/core/paths.ts mirror schema/*.schema.json by hand. These checks
-// fail when the two drift: a field added on one side only fails here (schema) or in `tsc --noEmit` (types.ts), an enum
-// value or a limit here.
-
-import { describe, expect, it } from "vitest";
+/**
+ * The JSON schemas (schema/*.schema.json) and the hand-written TypeScript that mirrors them (src/core/types.ts,
+ * src/core/access.ts, SLUG in src/core/paths.ts) must say the same thing. The types are read with the TypeScript
+ * checker (the same approach as the globe's tests/schema-parity.test.ts), so this compares each object's keys and
+ * required keys, each enum with its constant or literal union, and the limits that have a named constant. A schema change
+ * without the matching TS change (or the reverse) fails here.
+ *
+ * The checker is the one in the `typescript` package (7.x), whose JavaScript API is `typescript/unstable/sync`: it runs
+ * the native compiler as a child process, so this file needs no probe file. Types are named by a path from an exported
+ * name, e.g. "TimelineDoc.calendars[].yearCount" (`[]` is an array's element type; optional and null are stripped).
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { API, SymbolFlags, type Checker, type Project, type Type } from "typescript/unstable/sync";
 import timeline from "../schema/timeline.schema.json";
 import access from "../schema/access.schema.json";
-import { MAX_USERS, PERMISSIONS, type AccessFile, type AccessUser } from "../src/core/access";
+import { MAX_USERS, PERMISSIONS } from "../src/core/access";
 import { SLUG } from "../src/core/paths";
-import type * as T from "../src/core/types";
 
-/** Every key of `X`, each listed once: tsc refuses the list when types.ts gains or loses a field. */
-const keys = <X>(all: Record<keyof Required<X>, true>) => Object.keys(all).sort();
-/** Every member of a string union, listed the same way. */
-const members = <U extends string>(all: Record<U, true>) => Object.keys(all).sort();
-const props = (def: { properties: object }) => Object.keys(def.properties).sort();
+/** The repository root as a path the compiler accepts ("C:/…/repo" on Windows too); this file is in tests/. */
+const ROOT = decodeURIComponent(new URL("..", import.meta.url).pathname).replace(/^\/(?=[A-Za-z]:)/, "").replace(/\/$/, "");
 
-const d = timeline.$defs;
-type View = Required<T.ViewConfig>;
+type Json = { [k: string]: unknown };
+const schema = (name: string): Json => ({ timeline, access })[name as "timeline" | "access"] as Json;
 
-describe("types.ts has the fields of timeline.schema.json", () => {
-  it.each([
-    ["the document", props(timeline), keys<T.TimelineDoc>({ $schema: true, version: true, id: true, title: true, description: true, calendars: true, defaultCalendar: true, now: true, eras: true, tracks: true, categories: true, events: true, integrations: true, view: true })],
-    ["dateObject", props(d.dateObject), keys<T.DateObject>({ calendar: true, year: true, suffix: true, month: true, day: true, circa: true, label: true })],
-    ["calendar", props(d.calendar), keys<T.Calendar>({ id: true, name: true, description: true, kind: true, epoch: true, yearCount: true, monthTerm: true, months: true, leap: true, lunation: true, monthsPerYear: true, monthNames: true, nominalYearDays: true, anchors: true })],
-    ["calendar.yearCount", props(d.calendar.properties.yearCount), keys<NonNullable<T.Calendar["yearCount"]>>({ zeroYear: true, after: true, before: true })],
-    ["calendar.anchors", props(d.calendar.properties.anchors.items), keys<T.Anchor>({ year: true, suffix: true, at: true, source: true })],
-    ["yearSuffix", props(d.yearSuffix), keys<T.YearSuffix>({ suffix: true, name: true })],
-    ["month", props(d.month), keys<T.Month>({ id: true, name: true, days: true, repeat: true, intercalary: true })],
-    ["leapRule", props(d.leapRule), keys<T.LeapRule>({ month: true, days: true, rule: true })],
-    ["era", props(d.era), keys<T.Era>({ id: true, name: true, start: true, end: true, band: true, color: true, summary: true, wiki: true })],
-    ["track", props(d.track), keys<T.Track>({ id: true, name: true, color: true, wiki: true })],
-    ["category", props(d.category), keys<T.Category>({ id: true, name: true, color: true, icon: true })],
-    ["event", props(d.event), keys<T.TimelineEvent>({ id: true, name: true, start: true, end: true, ongoing: true, track: true, category: true, tags: true, importance: true, parent: true, summary: true, fields: true, image: true, color: true, wiki: true, globe: true })],
-    ["event.fields", props(d.event.properties.fields.items), keys<NonNullable<T.TimelineEvent["fields"]>[number]>({ label: true, value: true })],
-    ["globeRef", props(d.globeRef), keys<T.GlobeRef>({ region: true, regions: true, pins: true, routes: true, lat: true, lon: true, zoom: true, view: true, year: true })],
-    ["integrations", props(timeline.properties.integrations), keys<NonNullable<T.TimelineDoc["integrations"]>>({ wiki: true, globe: true })],
-    ["wikiIntegration", props(d.wikiIntegration), keys<T.WikiIntegration>({ type: true, baseUrl: true, contentHost: true, siteId: true })],
-    ["globeIntegration", props(d.globeIntegration), keys<T.GlobeIntegration>({ baseUrl: true, year: true, followCursor: true, params: true })],
-    ["globeIntegration.year", props(d.globeIntegration.properties.year), keys<NonNullable<T.GlobeIntegration["year"]>>({ calendar: true, before: true })],
-    ["view", props(d.view), keys<T.ViewConfig>({ range: true, scale: true, axis: true, eraStrip: true, infoBox: true, minImportance: true })],
-    ["view.range", props(d.view.properties.range), keys<View["range"]>({ start: true, end: true })],
-    ["view.axis", props(d.view.properties.axis), keys<View["axis"]>({ calendar: true })],
-    ["view.eraStrip", props(d.view.properties.eraStrip), keys<View["eraStrip"]>({ show: true, bands: true })],
-    ["view.infoBox", props(d.view.properties.infoBox), keys<View["infoBox"]>({ show: true, position: true, calendars: true, wiki: true, globe: true })],
-  ])("%s", (_, schema, types) => {
-    expect(types).toEqual(schema);
+/** The node at a JSON pointer ("timeline#/$defs/calendar"), following local $refs on the way and at the end. */
+function at(ref: string): Json {
+  const [name, pointer = ""] = ref.split("#");
+  const doc = schema(name);
+  const follow = (n: Json): Json => (typeof n.$ref === "string" ? follow(walk(n.$ref.slice(1))) : n);
+  const walk = (p: string): Json =>
+    p
+      .split("/")
+      .filter(Boolean)
+      .reduce<Json>((n, key) => {
+        const next = follow(n)[key] as Json | undefined;
+        if (!next) throw new Error(`${ref}: no "${key}"`);
+        return next;
+      }, doc);
+  return follow(walk(pointer));
+}
+
+const schemaKeys = (ref: string) => {
+  const n = at(ref);
+  return { keys: Object.keys(n.properties as Json).sort(), required: ((n.required as string[] | undefined) ?? []).slice().sort() };
+};
+
+/* ── The TypeScript side ── */
+
+let api: API;
+let checker: Checker;
+let project: Project | undefined;
+let modules: Map<string, ReadonlyMap<string, Type>>;
+
+/** The exported types of a module, by name. */
+function exportedTypes(file: string): ReadonlyMap<string, Type> {
+  if (!modules.has(file)) {
+    // One snapshot for the whole file: a second one would invalidate the types already read.
+    project ??= api.updateSnapshot({ openProjects: [`${ROOT}/tsconfig.json`] }).getProjects()[0];
+    checker = project.checker;
+    const source = project.program.getSourceFile(`${ROOT}/${file}`);
+    const mod = source && checker.getSymbolAtLocation(source);
+    if (!mod) throw new Error(`${file} is not part of tsconfig.json`);
+    modules.set(file, new Map(checker.getExportsOfModule(mod).map((s) => [s.name, checker.getDeclaredTypeOfSymbol(s)])));
+  }
+  return modules.get(file)!;
+}
+
+/** The type at `path` ("Name.prop.prop[]") from the exports of `file`, without null and undefined. */
+function tsType(file: string, typePath: string): Type {
+  const [name, ...rest] = typePath.split(".");
+  let t = exportedTypes(file).get(name);
+  if (!t) throw new Error(`${file} exports no type ${name}`);
+  for (const step of rest) {
+    const [prop, ...arrays] = step.split("[]");
+    const symbol = checker.getPropertyOfType(t, prop);
+    if (!symbol) throw new Error(`${typePath}: no property ${prop}`);
+    t = checker.getNonNullableType(checker.getTypeOfSymbol(symbol)!)!;
+    for (let i = 0; i < arrays.length; i++) {
+      if (!checker.isArrayType(t)) throw new Error(`${typePath}: ${prop} is not an array`);
+      t = checker.getNonNullableType(checker.getTypeArguments(t as never)[0])!;
+    }
+  }
+  return t;
+}
+
+/** Property names of an object type, and those that are not optional. */
+function tsKeys(file: string, typePath: string): { keys: string[]; required: string[] } {
+  const type = tsType(file, typePath); // first: it sets up `checker`
+  const props = checker.getPropertiesOfType(type);
+  return {
+    keys: props.map((p) => p.name).sort(),
+    required: props.filter((p) => !(p.flags & SymbolFlags.Optional)).map((p) => p.name).sort(),
+  };
+}
+
+/** The values of a literal type or union of literals. */
+function tsLiterals(file: string, typePath: string): (string | number)[] {
+  const t = tsType(file, typePath);
+  const parts = t.isUnionType() ? t.getTypes() : [t];
+  return parts.map((p) => {
+    if (!p.isLiteralType()) throw new Error(`${typePath}: ${checker.typeToString(p)} is not a literal`);
+    return p.value as string | number;
   });
+}
+
+beforeAll(() => {
+  project = undefined; // a fresh snapshot per run
+  api = new API({ cwd: ROOT });
+  modules = new Map();
 });
+afterAll(() => api?.close());
 
-describe("types.ts has the enums of timeline.schema.json", () => {
-  it.each([
-    ["calendar.kind", d.calendar.properties.kind.enum, members<T.CalendarKind>({ fixed: true, lunar: true, observed: true })],
-    ["globeRef.view", d.globeRef.properties.view.enum, members<NonNullable<T.GlobeRef["view"]>>({ globe: true, flat: true })],
-    ["globeIntegration.year.before", d.globeIntegration.properties.year.properties.before.enum, members<NonNullable<NonNullable<T.GlobeIntegration["year"]>["before"]>>({ negative: true, astronomical: true })],
-    ["view.scale", d.view.properties.scale.enum, members<View["scale"]>({ linear: true, log: true })],
-    ["view.infoBox.position", d.view.properties.infoBox.properties.position.enum, members<NonNullable<View["infoBox"]["position"]>>({ bottom: true, side: true })],
-    ["wikiIntegration.type", [d.wikiIntegration.properties.type.const], members<T.WikiIntegration["type"]>({ "obsidian-publish": true })],
-  ])("%s", (_, schema, types) => {
-    expect(types).toEqual([...schema].sort());
+/* ── What is compared ── */
+
+const TYPES = "src/core/types.ts";
+const ACCESS = "src/core/access.ts";
+const T = "timeline#/$defs/";
+
+/** Schema object (JSON pointer) → the file and type path of the TS type with the same keys and the same required keys. */
+const OBJECTS: [string, string, string][] = [
+  ["timeline", TYPES, "TimelineDoc"],
+  [`${T}dateObject`, TYPES, "DateObject"],
+  [`${T}calendar`, TYPES, "Calendar"],
+  [`${T}calendar/properties/yearCount`, TYPES, "Calendar.yearCount"],
+  [`${T}calendar/properties/yearCount/properties/after`, TYPES, "Calendar.yearCount.after"],
+  [`${T}calendar/properties/anchors/items`, TYPES, "Calendar.anchors[]"],
+  [`${T}yearSuffix`, TYPES, "YearSuffix"],
+  [`${T}month`, TYPES, "Month"],
+  [`${T}leapRule`, TYPES, "LeapRule"],
+  [`${T}era`, TYPES, "Era"],
+  [`${T}track`, TYPES, "Track"],
+  [`${T}category`, TYPES, "Category"],
+  [`${T}event`, TYPES, "TimelineEvent"],
+  [`${T}event/properties/fields/items`, TYPES, "TimelineEvent.fields[]"],
+  [`${T}globeRef`, TYPES, "GlobeRef"],
+  ["timeline#/properties/integrations", TYPES, "TimelineDoc.integrations"],
+  [`${T}wikiIntegration`, TYPES, "WikiIntegration"],
+  [`${T}globeIntegration`, TYPES, "GlobeIntegration"],
+  [`${T}globeIntegration/properties/year`, TYPES, "GlobeIntegration.year"],
+  [`${T}view`, TYPES, "ViewConfig"],
+  [`${T}view/properties/range`, TYPES, "ViewConfig.range"],
+  [`${T}view/properties/axis`, TYPES, "ViewConfig.axis"],
+  [`${T}view/properties/eraStrip`, TYPES, "ViewConfig.eraStrip"],
+  [`${T}view/properties/infoBox`, TYPES, "ViewConfig.infoBox"],
+  ["access", ACCESS, "AccessFile"],
+  ["access#/properties/users/items", ACCESS, "AccessUser"],
+];
+
+/**
+ * Differences that exist today and are left alone on purpose (this test does not change schema/ or the types), as
+ * "<pointer> <key>" → why. They are left out of both the key and the required comparison. Remove the entry when the
+ * two agree; the "every known difference still exists" test fails while one no longer differs. Empty today.
+ */
+const KNOWN_DIFF: Record<string, string> = {};
+
+/** Schema enum (or const) → the TS literal union at a type path, and the constant in the code that lists the same values. */
+const ENUMS: [string, string, string, (readonly (string | number)[])?][] = [
+  [`${T}calendar/properties/kind`, TYPES, "Calendar.kind"],
+  [`${T}globeRef/properties/view`, TYPES, "GlobeRef.view"],
+  [`${T}globeIntegration/properties/year/properties/before`, TYPES, "GlobeIntegration.year.before"],
+  [`${T}view/properties/scale`, TYPES, "ViewConfig.scale"],
+  [`${T}view/properties/infoBox/properties/position`, TYPES, "ViewConfig.infoBox.position"],
+  [`${T}wikiIntegration/properties/type`, TYPES, "WikiIntegration.type"],
+  ["timeline#/properties/version", TYPES, "TimelineDoc.version"],
+  ["access#/properties/users/items/properties/permissions/items", ACCESS, "AccessUser.permissions[]", PERMISSIONS],
+];
+
+/** Schema limit (pointer and keyword) → the constant the code checks against. */
+const LIMITS: [string, "maxItems" | "pattern", number | string][] = [
+  ["access#/properties/users", "maxItems", MAX_USERS],
+  [`${T}slug`, "pattern", SLUG.source],
+];
+
+describe("the schemas and the TypeScript types say the same thing", { timeout: 60_000 }, () => {
+  it("reads the types", () => {
+    // A sanity check on the checker: a known type resolves, through an array and through an optional property.
+    expect(tsKeys(TYPES, "TimelineEvent").required).toEqual(["id", "name", "start"]);
+    expect(tsKeys(TYPES, "TimelineDoc.calendars[]").keys).toContain("kind");
+    expect(tsKeys(TYPES, "TimelineDoc.view.infoBox").keys).toContain("globe");
+    expect(tsLiterals(TYPES, "Calendar.kind").sort()).toEqual(["fixed", "lunar", "observed"]);
+    expect(() => tsType(TYPES, "TimelineDoc.nope")).toThrow();
   });
 
-  it("version", () => {
-    // Both ways: widening the type (to 1 | 2, or number) fails tsc here, as does changing it.
-    const version: 1 = 1 as T.TimelineDoc["version"];
-    expect(timeline.properties.version.const).toBe(version);
-  });
-});
-
-describe("paths.ts matches the timeline schema", () => {
-  it("SLUG is the schema's slug pattern", () => {
-    expect(SLUG.source).toBe(d.slug.pattern);
-  });
-});
-
-describe("access.ts matches the schemas", () => {
-  const user = access.properties.users;
-
-  it("PERMISSIONS is the schema's permission enum", () => {
-    expect([...PERMISSIONS]).toEqual(user.items.properties.permissions.items.enum);
+  it("every object definition in the timeline schema is compared", () => {
+    const defs = (schema("timeline").$defs ?? {}) as Record<string, Json>;
+    const objects = Object.entries(defs).filter(([, d]) => d.type === "object" && d.properties).map(([name]) => `${T}${name}`);
+    expect(objects.filter((o) => !OBJECTS.some(([ref]) => ref === o))).toEqual([]);
   });
 
-  it("MAX_USERS is the schema's maxItems", () => {
-    expect(MAX_USERS).toBe(user.maxItems);
+  it.each(OBJECTS)("%s has the keys of %s", (ref, file, typePath) => {
+    const s = schemaKeys(ref);
+    const t = tsKeys(file, typePath);
+    const known = (keys: string[]) => keys.filter((k) => !KNOWN_DIFF[`${ref} ${k}`]);
+    expect(known(t.keys), `keys of ${typePath} vs ${ref}`).toEqual(known(s.keys));
+    expect(known(t.required), `required keys of ${typePath} vs ${ref}`).toEqual(known(s.required));
   });
 
-  it("AccessFile and AccessUser have the schema's fields", () => {
-    expect(keys<AccessFile>({ $schema: true, users: true })).toEqual(props(access));
-    expect(keys<AccessUser>({ id: true, login: true, permissions: true, added: true, addedBy: true })).toEqual(props(user.items));
+  it.each(ENUMS.map(([ref, file, typePath, constant]) => [ref, typePath, file, constant] as const))("%s matches %s", (ref, typePath, file, constant) => {
+    const n = at(ref);
+    const got = (n.enum ?? [n.const]) as (string | number)[];
+    expect([...tsLiterals(file, typePath)].sort(), `${typePath} vs ${ref}`).toEqual([...got].sort());
+    if (constant) expect([...constant], `constant vs ${ref}`).toEqual(got);
+  });
+
+  it.each(LIMITS)("%s %s is the constant", (ref, keyword, value) => {
+    expect(at(ref)[keyword]).toBe(value);
+  });
+
+  it("every known difference still exists (remove it from KNOWN_DIFF when the two agree)", () => {
+    const stale = Object.keys(KNOWN_DIFF).filter((k) => {
+      const [ref, key] = k.split(" ");
+      const row = OBJECTS.find(([r]) => r === ref);
+      if (!row) return true;
+      const s = schemaKeys(ref);
+      const t = tsKeys(row[1], row[2]);
+      // Stale only when the two agree on both: whether the key exists and whether it is required.
+      return s.keys.includes(key) === t.keys.includes(key) && s.required.includes(key) === t.required.includes(key);
+    });
+    expect(stale).toEqual([]);
   });
 });
