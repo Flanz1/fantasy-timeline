@@ -1,13 +1,20 @@
 // The timeline API (worker/src/handler.ts), run in Node against an in-memory GitHub: sign-in, sessions, who may do
 // what, and what a save must pass before it reaches the repository.
 
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import sample from "../content/timelines/inara.timeline.json";
+import timelineSchema from "../schema/timeline.schema.json";
 import type { AccessFile, Permission } from "../src/core/access";
+import { describeSchemaErrors } from "../src/core/schema-errors.js";
 import type { TimelineDoc } from "../src/core/types";
+import { MAX_ENTRIES, MAX_EVENTS, MAX_SCHEMA_ERRORS, MAX_SCHEMA_LINE, sizeProblem } from "../worker/src/check";
 import { sign } from "../worker/src/crypto";
 import { MAX_TIMELINE_BODY, handle, resetCaches, returnAllowed, type Env, type KV, type Session } from "../worker/src/handler";
+import { logError } from "../worker/src/http";
 import { resetRateLimits } from "../worker/src/ratelimit";
+import { HttpError } from "../worker/src/types";
 import { MockGitHub } from "./mock-github";
 
 const REPO = "someone/timelines";
@@ -40,7 +47,10 @@ let waiting: MemoryKV;
 let env: Env;
 let logged: MockInstance<typeof console.error>;
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 const doc = (over: Partial<TimelineDoc> = {}): TimelineDoc => ({ ...(structuredClone(sample) as unknown as TimelineDoc), ...over });
 const access = (users: [number, string, Permission[]][]): string => JSON.stringify({ users: users.map(([id, login, permissions]) => ({ id, login, permissions })) } satisfies AccessFile);
@@ -197,9 +207,13 @@ describe("sign-in", () => {
       expect(r.status, where).toBe(302);
       expect(r.headers.get("Location"), where).toBe(`${SITE}#signin-error=${encodeURIComponent("Couldn't reach GitHub to finish the sign-in. Try again.")}&nonce=${nonce}`);
     }
-    expect(logged).toHaveBeenCalledTimes(2);
+    expect(logged.mock.calls).toEqual([
+      ["timeline API: sign-in couldn't reach GitHub:", "TypeError"],
+      ["timeline API: sign-in couldn't reach GitHub:", "TypeError"],
+    ]);
     const args = logged.mock.calls.flat().map(String).join(" ");
-    expect(args).toContain("network connection lost");
+    // The error's name only: its message can name a URL.
+    expect(args).not.toContain("network connection lost");
     // Not the code, the client secret, the person's GitHub token (the mock's is "user-<id>") or the signing key.
     for (const secret of ["good", env.APP_CLIENT_SECRET, `user-${ANN}`, env.SESSION_KEY]) expect(args).not.toContain(secret);
   });
@@ -264,21 +278,44 @@ describe("sessions", () => {
     expect(waiting.data.size).toBe(0);
   });
 
-  it("logs an unexpected error by its name, message and stack only, and answers 500", async () => {
+  it("logs an unexpected error by its name only, and answers 500", async () => {
     env.APP_PRIVATE_KEY = await keyPem;
     const token = await tokenFor(ANN, "ann");
     const up = async () => {
-      throw new RangeError("upstream exploded");
+      throw new RangeError(`upstream exploded at https://api.github.com/?token=${token}`);
     };
     const r = await handle(new Request(`${API}/timelines`, { headers: { Authorization: `Bearer ${token}` } }), env, up);
     expect(r.status).toBe(500);
     expect(await r.json()).toEqual({ message: "The timeline API hit an unexpected error." });
-    expect(logged).toHaveBeenCalledTimes(1);
-    const [, name, message, stack] = logged.mock.calls[0];
-    expect([name, message]).toEqual(["RangeError", "upstream exploded"]);
-    expect(String(stack)).toContain("upstream exploded");
+    expect(logged.mock.calls).toEqual([["timeline API: unexpected error:", "RangeError"]]);
     const args = logged.mock.calls[0].map(String).join(" ");
-    for (const secret of [token, env.SESSION_KEY, `${API}/timelines`, "Bearer"]) expect(args).not.toContain(secret);
+    // Not the message or the stack (either can carry a URL or a token), the request, or a secret.
+    for (const secret of ["upstream exploded", "api.github.com", "    at ", token, env.SESSION_KEY, `${API}/timelines`, "Bearer"]) expect(args).not.toContain(secret);
+  });
+
+  it("logs something thrown that isn't an Error by its type, and the whole error only with TIMELINE_API_DEBUG", () => {
+    logError("somewhere", "a secret string");
+    logError("elsewhere", undefined);
+    expect(logged.mock.calls).toEqual([
+      ["timeline API: somewhere:", "string"],
+      ["timeline API: elsewhere:", "undefined"],
+    ]);
+    logged.mockClear();
+    vi.stubEnv("TIMELINE_API_DEBUG", "1");
+    const e = new TypeError("the whole story");
+    logError("debugging", e);
+    expect(logged.mock.calls).toEqual([["timeline API: debugging:", "TypeError"], [e]]);
+  });
+
+  it("answers an HttpError with its own message, even when its extra fields name one", async () => {
+    env.APP_PRIVATE_KEY = await keyPem;
+    const up = async () => {
+      throw new HttpError(409, "The real message.", { message: "Not this one.", conflict: true });
+    };
+    const r = await handle(new Request(`${API}/timelines`, { headers: { Authorization: `Bearer ${await tokenFor(ANN, "ann")}` } }), env, up);
+    expect(r.status).toBe(409);
+    expect(await r.json()).toEqual({ message: "The real message.", conflict: true });
+    expect(logged).not.toHaveBeenCalled();
   });
 
   it("won't run without a proper signing key", async () => {
@@ -369,6 +406,121 @@ describe("saving a timeline", () => {
     expect(gh.commits).toHaveLength(0);
   });
 
+  describe("a timeline that fails its schema", () => {
+    // npm run validate (scripts/validate.mjs) checks the same schema this way: Ajv with every error and the formats.
+    const ajv = new Ajv2020({ allErrors: true });
+    addFormats(ajv);
+    const validate = ajv.compile(timelineSchema);
+    const buildSays = (data: unknown) => (validate(data) ? [] : describeSchemaErrors(path, validate.errors));
+    const save = (bad: unknown) => call("PUT", "/timelines/inara", { as: ann, body: { doc: bad, base: null } });
+
+    it("gets every schema error, worded as npm run validate words them, and the page's errors", async () => {
+      const d = doc();
+      const bad = {
+        ...d,
+        surprise: true,
+        events: [{ ...d.events[0], color: "red" }, { ...d.events[1], nope: 1 }, { id: "x", name: "No start" }],
+        // calendars.1: a fixed calendar without months fails an if/then rule.
+        calendars: [{ ...d.calendars[0], kind: "weekly" }, { ...d.calendars[1], months: undefined }, ...d.calendars.slice(2)],
+      };
+      const r = await save(bad);
+      expect(r.status).toBe(422);
+      const build = buildSays(bad);
+      expect(build.length).toBeGreaterThan(4);
+      expect(r.body.schemaErrors).toEqual(build);
+      expect(r.body.schemaErrors).toEqual(
+        expect.arrayContaining([
+          `${path}: (top level) has an unknown field "surprise"`,
+          `${path}: events.0.color must be a colour like #c0392b or #c33`,
+          `${path}: events.1 has an unknown field "nope"`,
+          `${path}: events.2 must have required property 'start'`,
+          `${path}: calendars.1 must have required property 'months'`,
+          expect.stringMatching(new RegExp(`^${path}: calendars\\.0\\.kind must be equal to one of the allowed values: \\[`)),
+        ]),
+      );
+      // An if/then failure only repeats the error inside the branch.
+      expect(r.body.schemaErrors.join("\n")).not.toMatch(/must match "then" schema|must match "else" schema/);
+      expect(r.body.message).toBe(`The timeline doesn't match its schema: ${build[0].slice(path.length + 2)}, and ${build.length - 1} more problems.`);
+      // What the page shows (src/main.ts reads `errors`).
+      expect(r.body.errors).toEqual([r.body.message]);
+      expect(gh.commits).toHaveLength(0);
+    });
+
+    it("says \"1 more problem\" for two, and nothing more for one", async () => {
+      const one = await save({ ...doc(), surprise: true });
+      expect(one.body.message).toBe(`The timeline doesn't match its schema: (top level) has an unknown field "surprise".`);
+      expect(one.body.schemaErrors).toEqual([`${path}: (top level) has an unknown field "surprise"`]);
+      const two = await save({ ...doc(), surprise: true, other: 1 });
+      expect(two.body.message).toBe(`The timeline doesn't match its schema: (top level) has an unknown field "surprise", and 1 more problem.`);
+    });
+
+    it(`lists at most ${MAX_SCHEMA_ERRORS} and counts them all in the message`, async () => {
+      const d = doc();
+      const bad = { ...d, events: Array.from({ length: 250 }, (_, i) => ({ id: `e${i}`, name: "E", start: "920PA", x: i })) };
+      const r = await save(bad);
+      expect(r.status).toBe(422);
+      expect(r.body.schemaErrors).toHaveLength(MAX_SCHEMA_ERRORS);
+      expect(r.body.schemaErrors).toEqual(buildSays(bad).slice(0, MAX_SCHEMA_ERRORS));
+      expect(r.body.schemaErrors[0]).toBe(`${path}: events.0 has an unknown field "x"`);
+      expect(r.body.message).toBe(`The timeline doesn't match its schema: events.0 has an unknown field "x", and 249 more problems.`);
+      expect(r.body.errors).toEqual([r.body.message]);
+    });
+
+    it("refuses a list over its limit before the schema looks at it, with a short answer", async () => {
+      // MAX_EVENTS + 1 events that aren't objects: the schema would list every one.
+      const t = Date.now();
+      const r = await save({ ...doc(), events: Array(MAX_EVENTS + 1).fill(0) });
+      expect(r.status).toBe(422);
+      expect(r.body).toEqual({ message: `A timeline holds at most ${MAX_EVENTS} events.`, errors: [`A timeline holds at most ${MAX_EVENTS} events.`] });
+      expect(JSON.stringify(r.body).length).toBeLessThan(200);
+      expect(Date.now() - t).toBeLessThan(5_000);
+      // A list inside an event, and an object with too many fields.
+      const tags = await save({ ...doc(), events: [{ ...doc().events[0], tags: Array.from({ length: 101 }, (_, i) => `t${i}`) }] });
+      expect(tags.body.message).toBe("events.0.tags has more than 100 entries.");
+      expect(tags.body).not.toHaveProperty("schemaErrors");
+      const wide: Record<string, unknown> = { ...doc() };
+      for (let i = 0; i < 101; i++) wide[`x${i}`] = i;
+      expect((await save(wide)).body.message).toBe("The timeline has more than 100 fields.");
+      // Lists within their own limits that multiply: 1,100 events of 100 empty info-box rows (340 KB) are 220,000 errors.
+      const rows = Array.from({ length: 100 }, () => ({}));
+      const nested = await save({ ...doc(), events: Array.from({ length: 1_100 }, () => ({ fields: rows })) });
+      expect(nested.body.message).toBe(`A timeline holds at most ${MAX_ENTRIES} list entries and fields in all.`);
+      expect(sizeProblem(sample)).toBeNull();
+      // A list under a field the schema doesn't know isn't counted: the schema refuses the field without looking inside.
+      const unknown = await save({ ...doc(), extra: Array(MAX_EVENTS + 1).fill(0) });
+      expect(unknown.body.schemaErrors).toEqual([`${path}: (top level) has an unknown field "extra"`]);
+      expect(gh.commits).toHaveLength(0);
+    });
+
+    it("still counts every error in a body under the limits", async () => {
+      const d = doc();
+      const bad = { ...d, events: Array(MAX_EVENTS).fill(0) };
+      const r = await save(bad);
+      const build = buildSays(bad);
+      expect(build.length).toBeGreaterThanOrEqual(MAX_EVENTS);
+      expect(r.body.schemaErrors).toEqual(build.slice(0, MAX_SCHEMA_ERRORS));
+      expect(r.body.message).toBe(`The timeline doesn't match its schema: ${build[0].slice(path.length + 2)}, and ${build.length - 1} more problems.`);
+    });
+
+    it(`cuts a line that quotes a long field name to ${MAX_SCHEMA_LINE} characters`, async () => {
+      const long = "k".repeat(1000);
+      const r = await save({ ...doc(), [long]: 1 });
+      expect(r.body.schemaErrors).toHaveLength(1);
+      expect(r.body.schemaErrors[0]).toHaveLength(MAX_SCHEMA_LINE);
+      expect(r.body.schemaErrors[0].startsWith(`${path}: (top level) has an unknown field "kkk`)).toBe(true);
+      expect(r.body.schemaErrors[0].endsWith("…")).toBe(true);
+      expect(r.body.message.length).toBeLessThan(MAX_SCHEMA_LINE + 60);
+      expect(r.body.message.endsWith("….")).toBe(true);
+    });
+
+    it("leaves schemaErrors out when the schema matched", async () => {
+      const r = await save({ ...doc(), defaultCalendar: "nope" });
+      expect(r.status).toBe(422);
+      expect(r.body).not.toHaveProperty("schemaErrors");
+      expect(r.body.errors.length).toBeGreaterThan(0);
+    });
+  });
+
   it("refuses what breaks the rules the schema cannot express", async () => {
     const d = doc();
     const cases: [string, TimelineDoc, RegExp][] = [
@@ -399,7 +551,7 @@ describe("saving a timeline", () => {
     expect(slow.status).toBe(422);
     expect(slow.body.message).toMatch(/leap rules repeat/);
     const many = await call("PUT", "/timelines/inara", { as: ann, body: { doc: { ...d, calendars: [{ id: "common", name: "Common", kind: "fixed", months, leap: Array.from({ length: 21 }, () => ({ month: 1, days: 1, rule: "4" })) }] }, base: null } });
-    expect(many.body.message).toMatch(/leap rules/);
+    expect(many.body.message).toBe("calendars.0.leap has more than 20 entries.");
     expect(gh.commits).toHaveLength(0);
   });
 
@@ -472,6 +624,18 @@ describe("the people list", () => {
     expect((await put(current().filter((u) => u.id !== ANN))).status).toBe(200);
     expect((await put([...current(), { id: ANN, permissions: ["edit", "delete"] }], owner)).status).toBe(200);
     expect((await put(current().filter((u) => u.id !== ANN))).status).toBe(403);
+  });
+
+  it("refuses a list that would not match its schema, with every schema error", async () => {
+    // An entry already in the file carries a field the schema doesn't know; the API keeps it as it was.
+    gh.put("content/access.json", JSON.stringify({ users: [{ id: ANN, login: "ann", permissions: ["edit"], nickname: "Annie" }, { id: BEN, login: "ben", permissions: [] }] }));
+    const r = await call("PUT", "/access", { as: owner, body: { users: [{ id: ANN, permissions: ["edit"] }, { id: BEN, permissions: ["edit"] }], base: sha() } });
+    expect(r.status).toBe(422);
+    expect(r.body).toEqual({
+      message: `The people list doesn't match its schema: users.0 has an unknown field "nickname".`,
+      schemaErrors: [`content/access.json: users.0 has an unknown field "nickname"`],
+    });
+    expect(gh.commits).toHaveLength(0);
   });
 
   it("refuses a stale list, a doubled person, a made-up permission or an account that does not exist", async () => {
