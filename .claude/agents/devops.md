@@ -20,6 +20,7 @@ Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook win
 - Pin third-party actions to a commit SHA or major version tag (never `@main`/`@master`). Use least-privilege `permissions:` (never `write-all`). Only add safe dependency caching.
 
 ## Dependencies & secrets
+- `typescript` is pinned to the globe's exact version (`6.0.3`, world-globe-embed `package-lock.json`): `typescript-eslint` (`npm run lint`) supports TypeScript below 6.1 only, and TypeScript 7 has no JavaScript API for it. Don't take a Dependabot bump past it; move both repos together once `typescript-eslint` supports the new version.
 - Batch minor/patch updates in one PR; one PR per major bump. Full CI (`validate` + `check` + `build`) must pass on the PR, and note breaking changes/deprecations.
 - Never print, log, commit, or echo secrets. Use secret stores; never create/change secrets without my approval. If exposed, stop and report immediately.
 
