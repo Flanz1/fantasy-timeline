@@ -1,5 +1,6 @@
 // The corner buttons (zoom, fit, log, full screen) and the info box expand arrow.
 
+import { tryStorage } from "../core/storage";
 import { setIcon } from "../ui/icons";
 import type { TimelineView } from "../view/timeline";
 import { $, embedded, INFO_STORE, root } from "./env";
@@ -45,16 +46,9 @@ export function wireCorner({ view, dock, refreshTools }: { view: TimelineView; d
     const on = !dock.classList.contains("expanded");
     setExpanded(on);
     if (embedded) return;
-    try {
-      if (on) localStorage.setItem(INFO_STORE, "expanded");
-      else localStorage.removeItem(INFO_STORE);
-    } catch {
-      // Without storage the choice lasts for this visit.
-    }
+    // Without storage the choice lasts for this visit.
+    tryStorage(() => (on ? localStorage.setItem(INFO_STORE, "expanded") : localStorage.removeItem(INFO_STORE)), undefined);
   };
-  try {
-    if (!embedded && localStorage.getItem(INFO_STORE) === "expanded") setExpanded(true);
-  } catch {
-    // Without storage the info box starts at its usual height.
-  }
+  // Without storage the info box starts at its usual height.
+  if (!embedded && tryStorage(() => localStorage.getItem(INFO_STORE), null) === "expanded") setExpanded(true);
 }
