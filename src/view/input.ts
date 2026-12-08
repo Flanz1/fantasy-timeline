@@ -21,9 +21,11 @@ export function bindInput(this: TimelineView): void {
     pointers.set(e.pointerId, p);
     c.setPointerCapture(e.pointerId);
     this.tip.hidden = true;
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      pinch = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pointers.size >= 2) {
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinch = Math.hypot(a.x - b.x, a.y - b.y);
+      }
       gesture?.cancel();
       gesture = null;
       down = null;
