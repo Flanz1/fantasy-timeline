@@ -1,11 +1,15 @@
 // Turns a timeline document into something drawable: every date resolved to
 // absolute days, every reference checked. Never throws for bad content; what
-// cannot be placed is reported in `issues` and left off the timeline.
+// cannot be placed is reported in `issues` and left off the timeline. A document
+// with no usable calendar resolves to an empty timeline (`usable` is false)
+// with an issue that says why.
 
 import { buildCalendars, DateError, parseDate, spanOf, type CalendarRt, type CalendarSet, type ParsedDate } from "./calendar";
 import type { Era, TimelineDoc, TimelineEvent } from "./types";
 
 export interface Issue {
+  /** An error is content that cannot be placed or saved; a warning is odd but harmless, and never blocks a save. */
+  severity: "error" | "warning";
   kind: "event" | "era" | "calendar" | "timeline";
   id?: string;
   message: string;
@@ -44,6 +48,8 @@ export interface Resolved {
   eras: REra[];
   bands: string[];
   issues: Issue[];
+  /** False when the document has no usable calendar, so nothing could be resolved. */
+  usable: boolean;
   /** Earliest and latest day anything occupies. */
   extent: { min: number; max: number };
   axisCal: CalendarRt;
@@ -64,17 +70,22 @@ function duplicates(ids: string[]): string[] {
 
 export function resolveDoc(doc: TimelineDoc): Resolved {
   const issues: Issue[] = [];
-  const set = buildCalendars(doc.calendars, doc.defaultCalendar);
-  for (const p of set.problems) issues.push({ kind: "calendar", message: p });
+  let set: CalendarSet;
+  try {
+    set = buildCalendars(doc.calendars, doc.defaultCalendar);
+  } catch (e) {
+    return emptyResolved(doc, message(e));
+  }
+  for (const p of set.problems) issues.push({ severity: "error", kind: "calendar", message: p });
 
   const trackIds = new Set((doc.tracks ?? []).map((t) => t.id));
   const categoryIds = new Set((doc.categories ?? []).map((c) => c.id));
   const eventIds = new Set(doc.events.map((e) => e.id));
 
-  for (const id of duplicates((doc.tracks ?? []).map((t) => t.id))) issues.push({ kind: "timeline", message: `Two tracks share the id "${id}".` });
-  for (const id of duplicates((doc.categories ?? []).map((c) => c.id))) issues.push({ kind: "timeline", message: `Two categories share the id "${id}".` });
-  for (const id of duplicates(doc.events.map((e) => e.id))) issues.push({ kind: "event", id, message: `Two events share the id "${id}".` });
-  for (const id of duplicates((doc.eras ?? []).map((e) => e.id))) issues.push({ kind: "era", id, message: `Two eras share the id "${id}".` });
+  for (const id of duplicates((doc.tracks ?? []).map((t) => t.id))) issues.push({ severity: "error", kind: "timeline", message: `Two tracks share the id "${id}".` });
+  for (const id of duplicates((doc.categories ?? []).map((c) => c.id))) issues.push({ severity: "error", kind: "timeline", message: `Two categories share the id "${id}".` });
+  for (const id of duplicates(doc.events.map((e) => e.id))) issues.push({ severity: "error", kind: "event", id, message: `Two events share the id "${id}".` });
+  for (const id of duplicates((doc.eras ?? []).map((e) => e.id))) issues.push({ severity: "error", kind: "era", id, message: `Two eras share the id "${id}".` });
 
   // Everything dated, first without `now` so that `now` can default to the latest date.
   interface Dated<T> {
@@ -95,7 +106,7 @@ export function resolveDoc(doc: TimelineDoc): Resolved {
       if (e.end < s.start) throw new DateError("It ends before it starts.");
       return { item, startP, endP, start: s.start, end: e.end, approx: s.approx || e.approx };
     } catch (e) {
-      issues.push({ kind, id: item.id, message: message(e) });
+      issues.push({ severity: "error", kind, id: item.id, message: message(e) });
       return null;
     }
   };
@@ -119,17 +130,17 @@ export function resolveDoc(doc: TimelineDoc): Resolved {
       now = spanOf(parseDate(doc.now, set)).end;
       hasNow = true;
     } catch (e) {
-      issues.push({ kind: "timeline", message: `The present day ("now"): ${message(e)}` });
+      issues.push({ severity: "error", kind: "timeline", message: `The present day ("now"): ${message(e)}` });
     }
   }
 
   const events: REvent[] = [];
   for (const d of datedEvents) {
     const ev = d.item;
-    if (ev.track && !trackIds.has(ev.track)) issues.push({ kind: "event", id: ev.id, message: `Its track "${ev.track}" does not exist.` });
-    if (ev.category && !categoryIds.has(ev.category)) issues.push({ kind: "event", id: ev.id, message: `Its category "${ev.category}" does not exist.` });
-    if (ev.parent && (!eventIds.has(ev.parent) || ev.parent === ev.id)) issues.push({ kind: "event", id: ev.id, message: `Its parent "${ev.parent}" does not exist.` });
-    if (ev.ongoing && ev.end !== undefined) issues.push({ kind: "event", id: ev.id, message: "It has both an end and “ongoing”." });
+    if (ev.track && !trackIds.has(ev.track)) issues.push({ severity: "error", kind: "event", id: ev.id, message: `Its track "${ev.track}" does not exist.` });
+    if (ev.category && !categoryIds.has(ev.category)) issues.push({ severity: "error", kind: "event", id: ev.id, message: `Its category "${ev.category}" does not exist.` });
+    if (ev.parent && (!eventIds.has(ev.parent) || ev.parent === ev.id)) issues.push({ severity: "error", kind: "event", id: ev.id, message: `Its parent "${ev.parent}" does not exist.` });
+    if (ev.ongoing && ev.end !== undefined) issues.push({ severity: "error", kind: "event", id: ev.id, message: "It has both an end and “ongoing”." });
     const periodEnd = spanOf(d.startP).end;
     if (d.end !== undefined) {
       events.push({ ev, start: d.start, end: d.end, point: false, approx: d.approx, startP: d.startP, endP: d.endP });
@@ -165,10 +176,79 @@ export function resolveDoc(doc: TimelineDoc): Resolved {
   if (axisId) {
     const c = set.cals.get(axisId);
     if (c) axisCal = c;
-    else issues.push({ kind: "timeline", message: `The axis calendar "${axisId}" does not exist.` });
+    else issues.push({ severity: "error", kind: "timeline", message: `The axis calendar "${axisId}" does not exist.` });
   }
 
-  return { doc, set, now, hasNow, events, eras, bands, issues, extent: { min, max }, axisCal };
+  checkReferences(doc, set, bands, issues);
+  checkEraOverlaps(eras, issues);
+  checkParentLoops(doc, issues);
+
+  return { doc, set, now, hasNow, events, eras, bands, issues, usable: true, extent: { min, max }, axisCal };
+}
+
+const warn = (issues: Issue[], issue: Omit<Issue, "severity">): void => void issues.push({ severity: "warning", ...issue });
+
+/** The calendar and band names the view settings refer to (the schema promises they exist). */
+function checkReferences(doc: TimelineDoc, set: CalendarSet, bands: string[], issues: Issue[]): void {
+  for (const id of doc.view?.infoBox?.calendars ?? []) {
+    if (!set.cals.has(id)) warn(issues, { kind: "timeline", message: `The info box lists the calendar "${id}", which does not exist.` });
+  }
+  for (const b of doc.view?.eraStrip?.bands ?? []) {
+    if (!bands.includes(b)) warn(issues, { kind: "timeline", message: `The era strip lists the band "${b}", which has no eras.` });
+  }
+  const gc = doc.integrations?.globe?.year?.calendar;
+  if (gc && !set.cals.has(gc)) warn(issues, { kind: "timeline", message: `The globe's year calendar "${gc}" does not exist.` });
+}
+
+/** Two eras of one band that cover a common day. */
+function checkEraOverlaps(eras: REra[], issues: Issue[]): void {
+  const byBand = new Map<string, REra[]>();
+  for (const e of eras) byBand.set(e.band, [...(byBand.get(e.band) ?? []), e]);
+  for (const [band, list] of byBand) {
+    list.sort((a, b) => a.start - b.start);
+    let last: REra | undefined;
+    for (const e of list) {
+      if (last && e.start <= last.end) warn(issues, { kind: "era", id: e.era.id, message: `It overlaps the era "${last.era.id}" in the band "${band}".` });
+      if (!last || e.end > last.end) last = e;
+    }
+  }
+}
+
+/** Events whose `parent` chain leads back to themselves. */
+function checkParentLoops(doc: TimelineDoc, issues: Issue[]): void {
+  const parent = new Map(doc.events.map((e) => [e.id, e.parent] as const));
+  const reported = new Set<string>();
+  for (const ev of doc.events) {
+    if (!ev.parent || ev.parent === ev.id || reported.has(ev.id)) continue;
+    const chain: string[] = [ev.id];
+    for (let p: string | undefined = ev.parent; p !== undefined && parent.has(p); p = parent.get(p)) {
+      if (p === ev.id) {
+        for (const id of chain) if (!reported.has(id)) warn(issues, { kind: "event", id, message: "Its parent chain loops back to itself." });
+        for (const id of chain) reported.add(id);
+        break;
+      }
+      if (chain.includes(p)) break; // A loop that does not include this event; it is reported from one that does.
+      chain.push(p);
+    }
+  }
+}
+
+/** What a document with no usable calendar resolves to: nothing to draw, and the reason. */
+function emptyResolved(doc: TimelineDoc, why: string): Resolved {
+  const set = buildCalendars([{ id: "none", name: "None", kind: "fixed", months: [{ days: 30, repeat: 12 }] }], "none");
+  return {
+    doc,
+    set,
+    now: 0,
+    hasNow: false,
+    events: [],
+    eras: [],
+    bands: [],
+    issues: [{ severity: "error", kind: "calendar", message: why }],
+    usable: false,
+    extent: { min: -400, max: 0 },
+    axisCal: set.defaultCal,
+  };
 }
 
 /** A slug that is unique among `taken`: "battle-of-greyfields", "battle-of-greyfields-2". */

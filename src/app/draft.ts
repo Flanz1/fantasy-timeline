@@ -17,7 +17,7 @@ export function readDraft(id: string): Draft | null {
     const raw = localStorage.getItem(draftKey(id));
     if (!raw) return null;
     const d = JSON.parse(raw) as Draft;
-    resolveDoc(d.doc);
+    if (!resolveDoc(d.doc).usable) return null;
     return { base: typeof d.base === "string" ? d.base : null, doc: d.doc };
   } catch {
     // A draft that no longer loads is ignored.
