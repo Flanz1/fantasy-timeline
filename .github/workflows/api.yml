@@ -32,7 +32,35 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # No secrets here: runs on every trigger (pull requests, forks, a repository that isn't set up yet).
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # The Worker's tests, picked by file name (worker, validators, session, crypto, ...) so that a new worker test
+      # is included without editing this list. Includes the check that worker/src/generated/validators.js matches
+      # the schemas.
+      - name: Worker tests
+        run: npx vitest run worker validators session crypto
+
+  # Only master deploys; pull requests and runs on other branches stop after the tests. Only this job reads secrets.
   deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -78,16 +106,6 @@ jobs:
       - if: steps.ready.outputs.ready == 'true'
         run: npm ci
 
-      - name: Typecheck
-        if: steps.ready.outputs.ready == 'true'
-        run: npm run typecheck
-
-      # Includes the check that worker/src/generated/validators.js matches the schemas.
-      - name: Worker tests
-        if: steps.ready.outputs.ready == 'true'
-        run: npx vitest run tests/worker.test.ts tests/validators.test.ts tests/session.test.ts
-
-      # Only master deploys: a run on another branch (to test this workflow) stops after the tests.
       - name: Deploy
         if: steps.ready.outputs.ready == 'true' && github.ref == 'refs/heads/master'
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
