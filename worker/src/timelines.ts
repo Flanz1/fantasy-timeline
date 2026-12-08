@@ -2,7 +2,7 @@
 import { SLUG, TIMELINES_DIR, timelineIdOf, timelinePath } from "../../src/core/access";
 import { timelineProblems } from "./check";
 import { CONFLICT, gh, readFile, writeFile } from "./github";
-import { MAX_TIMELINE_BODY, branchOf, decodeParam, json, readJson, readObject, repoPath } from "./http";
+import { MAX_TIMELINE_BODY, baseOf, branchOf, decodeParam, json, readJson, readObject, repoPath } from "./http";
 import { listedActor } from "./session";
 import { HttpError, type Env, type Upstream } from "./types";
 
@@ -54,8 +54,7 @@ export async function readTimeline(req: Request, env: Env, up: Upstream, id: str
 export async function saveTimeline(req: Request, env: Env, up: Upstream, id: string): Promise<Response> {
   const actor = await listedActor(req, env, up, { need: "edit" });
   const body = await readObject(req, MAX_TIMELINE_BODY);
-  const base = body.base ?? null;
-  if (base !== null && (typeof base !== "string" || !/^[0-9a-f]{40}$/.test(base))) throw new HttpError(400, "Bad base.");
+  const base = baseOf(body.base, { orNull: true });
   const problems = timelineProblems(body.doc, id);
   if (problems.length) throw new HttpError(422, problems.length === 1 ? problems[0] : `${problems[0]} (and ${problems.length - 1} more)`, { errors: problems });
   const path = timelinePath(id);
@@ -73,11 +72,11 @@ export async function saveTimeline(req: Request, env: Env, up: Upstream, id: str
 export async function deleteTimeline(req: Request, env: Env, up: Upstream, id: string): Promise<Response> {
   const actor = await listedActor(req, env, up, { need: "delete" });
   const body = await readObject(req);
-  if (typeof body.base !== "string" || !/^[0-9a-f]{40}$/.test(body.base)) throw new HttpError(400, "Bad base.");
+  const base = baseOf(body.base);
   const path = timelinePath(id);
   const current = await readFile(env, up, path);
   if (!current) throw new HttpError(404, `There's no timeline called "${id}".`);
-  if (current.sha !== body.base) throw new HttpError(409, CONFLICT, { conflict: true, current: current.sha });
+  if (current.sha !== base) throw new HttpError(409, CONFLICT, { conflict: true, current: current.sha });
   const done = await writeFile(env, up, actor, path, null, current.sha, `Delete timeline ${id}`);
   return json(200, { id, commit: done.commit });
 }
