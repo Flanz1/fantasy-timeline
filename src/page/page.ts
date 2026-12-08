@@ -1,6 +1,6 @@
 // What the page shows: the save-state type, which timeline the address names, and the copy the site was built with.
 
-import { SLUG } from "../core/access";
+import { SLUG } from "../core/paths";
 import type { TimelineDoc } from "../core/types";
 import { params } from "./env";
 
