@@ -98,9 +98,10 @@ compile schemas at run time). Run it after changing a schema; `tests/validators.
 ## One-time setup (repository owner)
 
 The workflows only run from `master`, so merge the backend first; steps 1 to 3 can be done before that. Until
-Pages is switched on `deploy.yml` skips itself with a notice, and `api.yml` does the same while
-`CLOUDFLARE_API_TOKEN`, `APP_PRIVATE_KEY` or `APP_ID` is missing (the other values are not checked: without them the
-deploy or the sign-in fails instead). Without `API_URL` the site is built as the read-only demo.
+Pages is switched on `deploy.yml` skips itself with a notice, and `api.yml` does the same while any of its four
+secrets or three variables (the two tables in step 2) is missing. Without `API_URL` the site is built as the read-only
+demo. Once both are live, set the two switches in step 2 so a skipped deploy on `master` fails the run instead of
+passing with a notice.
 
 ### 1. GitHub App
 
@@ -133,6 +134,8 @@ Either reuse the globe editor's App or make a new one (**GitHub → Settings →
 | `APP_ID` | the App ID |
 | `APP_CLIENT_ID` | the Client ID |
 | `API_URL` | `https://timeline-api.garmeley.com` |
+| `API_DEPLOY_REQUIRED` | `true` once the API is live: `api.yml` then fails on `master` when a secret or variable is missing, instead of skipping with a notice. Optional |
+| `PAGES_DEPLOY_REQUIRED` | `true` once Pages is switched on: `deploy.yml` then fails on `master` when Pages is off. Optional |
 
 The KV namespace for the waiting list (`fantasy-timeline-waiting`) already exists and is set in
 `worker/wrangler.toml`. The API's DNS record and certificate are created by its first deploy.
