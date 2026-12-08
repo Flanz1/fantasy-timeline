@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildCalendars, formatDay, formatRange, formatYear, parseDate, spanOf, toDateString, type CalendarSet } from "../src/core/calendar";
+import { buildCalendars, parseDate, spanOf, type CalendarSet } from "../src/core/calendar";
+import { formatDay, formatRange, formatYear, toDateString } from "../src/core/format";
 import { resolveDoc } from "../src/core/model";
 import type { Calendar, TimelineDoc } from "../src/core/types";
 import inara from "../content/timelines/inara.timeline.json";

@@ -1,7 +1,7 @@
 // Drawing: theme, events, lane labels, eras and the axis on the canvas. These functions run as methods of `TimelineView` (see timeline.ts, which delegates to them).
 
 import type { TimelineView } from "./timeline";
-import { formatDay } from "../core/calendar";
+import { formatDay } from "../core/format";
 import { isFiltering } from "../core/filter";
 import type { REra } from "../core/model";
 import { makeTicks } from "./ticks";
