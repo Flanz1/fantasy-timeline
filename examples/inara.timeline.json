@@ -4193,10 +4193,6 @@
     "infoBox": {
       "show": true,
       "position": "bottom",
-      "calendars": [
-        "common",
-        "zuhuri"
-      ],
       "wiki": true,
       "globe": true
     }
