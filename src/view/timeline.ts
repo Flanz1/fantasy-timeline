@@ -10,7 +10,7 @@ import type { TimelineDoc } from "../core/types";
 import { makeScale, type Scale, type ScaleKind } from "./scale";
 import type { makeTicks } from "./ticks";
 import { colorOf, fitText, measure, pack, rowY } from "./layout";
-import { draw, drawAxis, drawEras, drawEvents, drawLaneLabels, eraRect, readTheme, textOn } from "./draw";
+import { draw, drawAxis, drawEras, drawEvents, drawLaneLabels, eraRect, refreshTheme, textOn } from "./draw";
 import { hitTest, trackAt } from "./hit";
 import { bindInput, hover, step } from "./input";
 import { ERA_ROW, AXIS_H, FONT, MIN_SPAN_DAYS } from "./metrics";
@@ -64,7 +64,6 @@ export class TimelineView {
   /** Always draw a lane for events without a track, so there is somewhere to drop them. */
   showLooseLane = false;
   onSelect: (s: Selection) => void = () => {};
-  onViewChange: () => void = () => {};
   /** Hidden tracks and categories. Change it with `setFilter`. */
   filter: Filter = NO_FILTER;
   /** Called when the filter changes, or the document it applies to. */
@@ -80,7 +79,7 @@ export class TimelineView {
     this.tip.className = "tip";
     this.tip.hidden = true;
     root.append(this.canvas, this.tip);
-    this.readTheme();
+    this.refreshTheme();
     new ResizeObserver(() => this.resize()).observe(root);
     this.bindInput();
   }
@@ -115,14 +114,14 @@ export class TimelineView {
     this.onFilterChange();
   }
 
-  /** Shows one track alone; again on the track that already stands alone, shows them all. */
+  /** Shows one track alone; again on the track that already stands alone, shows them all. @internal */
   focusTrack(track: string | null): void {
     this.setFilter({ tracks: toggleOnly(this.filter.tracks, this.trackKeys, track ?? NONE), categories: this.filter.categories });
   }
 
   /** The events the filter leaves. The selected one always shows, so an event being edited never drops out of sight. @internal */
   shownEvents(): REvent[] {
-    const selId = this.selection?.type === "event" ? this.selection.id : "";
+    const selId = this.selId("event") ?? "";
     const key = `${this.docVersion}|${this.filterVersion}|${selId}`;
     if (key !== this.shownKey) {
       this.shownKey = key;
@@ -196,7 +195,6 @@ export class TimelineView {
       this.u0 = a;
       this.u1 = b;
       this.invalidate();
-      this.onViewChange();
       return;
     }
     const from = [this.u0, this.u1];
@@ -208,7 +206,6 @@ export class TimelineView {
       this.u1 = from[1] + (b - from[1]) * e;
       this.invalidate();
       if (k < 1) this.anim = requestAnimationFrame(step);
-      else this.onViewChange();
     };
     this.anim = requestAnimationFrame(step);
   }
@@ -229,6 +226,7 @@ export class TimelineView {
     this.setWindow(u - (u - this.u0) * factor, u + (this.u1 - u) * factor, false);
   }
 
+  /** @internal */
   panBy(px: number): void {
     const du = (px / this.w) * (this.u1 - this.u0);
     this.setWindow(this.u0 + du, this.u1 + du, false);
@@ -253,6 +251,11 @@ export class TimelineView {
     }
   }
 
+  /** The id of the selected event or era when it is of this type, else null. @internal */
+  selId(type: "event" | "era"): string | null {
+    return this.selection?.type === type ? this.selection.id : null;
+  }
+
   select(sel: Selection, notify = true): void {
     const same = sel?.type === this.selection?.type && sel?.id === this.selection?.id;
     this.selection = sel;
@@ -267,6 +270,7 @@ export class TimelineView {
     return this.w / (this.u1 - this.u0);
   }
 
+  /** @internal */
   dayToX(day: number): number {
     return (this.scale.toU(day) - this.u0) * this.ppu;
   }
@@ -342,8 +346,9 @@ export class TimelineView {
 
   // ---- drawing --------------------------------------------------------------
 
-  readTheme(): void {
-    readTheme.call(this);
+  /** Takes the page's current theme colours and redraws. @internal */
+  refreshTheme(): void {
+    refreshTheme.call(this);
   }
 
   private resize(): void {
