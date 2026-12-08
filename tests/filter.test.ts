@@ -97,6 +97,14 @@ describe("filter", () => {
       { group: "categories", key: "war", name: "War", color: "#333333" },
       { group: "tracks", key: "south", name: "South", color: "#222222" },
     ]);
+    // A category without a colour falls through to the track; ids that do not exist count as none.
+    const fallThrough: TimelineDoc = {
+      ...coloured,
+      categories: [{ id: "plain", name: "Plain" }],
+      events: [ev("a", "north", "plain"), ev("b", "gone", "gone")],
+    };
+    expect(legendEntries(fallThrough)).toEqual([{ group: "tracks", key: "north", name: "North", color: "#111111" }]);
+    expect(legendEntries({ ...coloured, events: [ev("x", "gone", "gone")] })).toEqual([]);
     expect(legendEntries(doc)).toEqual([]);
   });
 });
