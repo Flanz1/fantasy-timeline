@@ -7,7 +7,7 @@ A web timeline for invented worlds: custom calendars, eras, events, and links ou
 This repository holds the data format, the page, and the backend that lets people sign in with GitHub and save timelines to it. The site is static files on GitHub Pages (target: timeline.garmeley.com) plus a small Cloudflare Worker; run locally, the page is a demo with no server.
 
 - [`schema/timeline.schema.json`](schema/timeline.schema.json) is the data format (JSON Schema 2020-12). Every field is described there.
-- [`examples/inara.timeline.json`](examples/inara.timeline.json) is a sample built from wiki.garmeley.com. The demo opens on it.
+- [`content/timelines/inara.timeline.json`](content/timelines/inara.timeline.json) is the Inara timeline, built from wiki.garmeley.com and kept in step with it. The site shows it, and the local demo opens on it.
 - `src/core` is the calendar engine, `src/view` the timeline and info box, `src/edit` the edit mode, `src/ui` the dialogs, menu and snackbar, `src/css` the styles, `src/api` the page's side of the backend.
 - `worker/` is the timeline API (sign-in, permissions, saving), `content/` the saved timelines and the access list. [`docs/backend.md`](docs/backend.md) explains how they fit together, the API, and the one-time setup.
 - [`docs/design-guide.md`](docs/design-guide.md) is how it should look and behave: Material You, shared with editor.garmeley.com. [`AGENTS.md`](AGENTS.md) is how work on this repository is done.

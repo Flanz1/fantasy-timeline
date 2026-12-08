@@ -1,4 +1,4 @@
-// Checks every timeline in examples/ and content/timelines/ against schema/timeline.schema.json, and
+// Checks every timeline in content/timelines/ against schema/timeline.schema.json, and
 // content/access.json against schema/access.schema.json.
 // Run with: npm run validate
 
@@ -36,15 +36,13 @@ function check(rel, validate, also) {
 
 const timelinesIn = (dir) => (existsSync(at(dir)) ? readdirSync(at(dir)).filter((f) => f.endsWith(".timeline.json")) : []);
 
-const examples = timelinesIn("examples");
-for (const file of examples) check(`examples/${file}`, timeline);
-if (!examples.length) {
-  console.error("No examples/*.timeline.json to check.");
+// A saved timeline is found by its file name, so the two must agree (the timeline API saves them that way).
+const saved = timelinesIn("content/timelines");
+if (!saved.length) {
+  console.error("No content/timelines/*.timeline.json to check.");
   failed++;
 }
-
-// A saved timeline is found by its file name, so the two must agree (the timeline API saves them that way).
-for (const file of timelinesIn("content/timelines")) {
+for (const file of saved) {
   const id = file.slice(0, -".timeline.json".length);
   check(`content/timelines/${file}`, timeline, (doc) => (doc.id === id ? null : `/id must be "${id}", the name of the file`));
 }
