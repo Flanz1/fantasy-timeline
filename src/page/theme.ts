@@ -3,7 +3,7 @@
 
 import { tryStorage } from "../core/storage";
 import { parseThemeMessage, themeParams, themeVars } from "../shared/embed-theme";
-import { frameOrigin, themeMessage } from "../shared/theme-forward";
+import { frameOrigin, hostColours, themeMessage } from "../shared/theme-forward";
 import { setIcon } from "../ui/icons";
 import type { TimelineView } from "../view/timeline";
 import { $, embedded, root, THEME_STORE } from "./env";
@@ -95,13 +95,17 @@ export function setupTheme() {
         // Only ?theme=light or dark pins the mode; "auto" follows the page.
         if (m.theme && !urlPinned) root.dataset.wgeTheme = m.theme;
         // Each message is the page's whole theme: a colour it no longer sends goes back to the default.
-        const vars = themeVars({ ...m.colours, ...urlTheme.colours });
+        const vars = themeVars(hostColours(m.colours, urlTheme.colours, urlPinned));
         for (const name of ["--wge-bg", "--wge-on", "--wge-accent", "--wge-on-accent"]) if (!(name in vars)) root.style.removeProperty(name);
         setVars(vars);
         view.refreshTheme();
         tellGlobes();
       });
-      window.parent.postMessage({ type: "wge-theme-request" }, "*");
+      try {
+        window.parent.postMessage({ type: "wge-theme-request" }, "*");
+      } catch {
+        /* no parent to ask */
+      }
     }
     systemDark.addEventListener("change", () => {
       if (!embedded) refreshThemeButton();
