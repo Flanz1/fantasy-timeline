@@ -16,7 +16,7 @@ Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook win
 - Validate every incoming timeline against `schema/timeline.schema.json` and the rules in `src/core/model.ts`; never trust unvalidated client input.
 - Enforce auth, role permissions, session token verification, and rate limits server-side. Never log or expose tokens, cookies, or Cloudflare secrets.
 - The API writes only `content/timelines/<id>.timeline.json` and `content/access.json`, only on the configured branch, and only as a commit credited to the signed-in person. Sign-in returns only to addresses under `SITE_URLS`.
-- Cloudflare KV has a small daily write limit on the free plan: never write or list KV per request or on a timer.
+- Cloudflare KV has small daily limits on the free plan (1,000 writes and 1,000 list operations a day): never write KV per request or on a timer, and keep KV lists off hot or per-page-load paths. Listing the `WAITING` namespace when the People dialog opens (`GET /waiting`) is fine.
 - Run only targeted checks for files you touched (e.g. `npx vitest run tests/<relevant>.test.ts`, subject to the `AGENTS.md` idle gate); full CI runs via the PR's GitHub Actions.
 
 ## Final report format

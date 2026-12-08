@@ -226,6 +226,8 @@ try {
 }
 view.onSelect = (sel: Selection) => {
   renderPanel();
+  // An intended outbound hook for any page that frames this one: it hears which event is selected. Posted to "*" on purpose,
+  // because the parent is unknown; the message carries only the selected event's id (or null for none or an era), nothing private.
   if (embedded) window.parent.postMessage({ type: "ft-select", event: sel?.type === "event" ? sel.id : null }, "*");
 };
 const startEvent = params.get("event");
@@ -512,5 +514,7 @@ window.addEventListener("keydown", (e) => {
 
 wireHostTheme(view);
 
-// For poking at the demo from the browser console.
+// A deliberate test hook, shipped in production on purpose: the browser check (e2e/) drives the page through it (reads the
+// document, selects, edits), and it is handy from the console. It exposes only what the page itself holds in memory, never
+// a session token, and nothing in the app reads it.
 Object.assign(window, { __ft: { view, editor, getDoc: () => docState.doc } });

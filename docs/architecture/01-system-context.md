@@ -1,5 +1,5 @@
-<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/01-system-context.md at commit d4423a3. The globe copy is the source: change it there and copy it here in a paired PR. -->
-> Mirrored from [world-globe-embed `docs/architecture/01-system-context.md`](https://github.com/Flanz1/world-globe-embed/blob/d4423a3/docs/architecture/01-system-context.md) at `d4423a3`. Do not edit here.
+<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/01-system-context.md at commit e99550a. The globe copy is the source: change it there and copy it here in a paired PR. -->
+> Mirrored from [world-globe-embed `docs/architecture/01-system-context.md`](https://github.com/Flanz1/world-globe-embed/blob/e99550a/docs/architecture/01-system-context.md) at `e99550a`. Do not edit here.
 
 # 1. System context
 
@@ -70,8 +70,8 @@ flowchart LR
 ## Arrows worth knowing
 
 - **Timeline → globe** is a plain URL. The timeline's info box builds it in
-  [`src/view/links.ts` `globeUrl`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/view/links.ts#L69) and
-  frames it sandboxed in [`src/view/infobox.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/view/infobox.ts#L156).
+  [`src/view/links.ts` `globeUrl`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/view/links.ts#L72) and
+  frames it sandboxed in [`src/view/infobox.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/view/infobox.ts#L161).
   The globe never calls the timeline. Details: [diagram 2](02-embed-contract.md).
 - **Theme** flows from the wiki into both embeds by `postMessage`: the wiki script lists both origins and addresses
   each frame at its own (diagram 2, "Wiki theme"). It is live once the snippet is pasted into the wiki's `publish.js`.

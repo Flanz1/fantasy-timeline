@@ -8,7 +8,7 @@ This repository holds the data format, the page, and the backend that lets peopl
 
 - [`schema/timeline.schema.json`](schema/timeline.schema.json) is the data format (JSON Schema 2020-12). Every field is described there. Six are marked "Reserved": `category.icon`, `event.tags`, `event.image`, `integrations.globe.followCursor`, `view.infoBox.position` and `view.minImportance` are valid but nothing uses them yet.
 - [`content/timelines/inara.timeline.json`](content/timelines/inara.timeline.json) is the Inara timeline, built from wiki.garmeley.com and kept in step with it. The site shows it, and the local demo opens on it.
-- `src/core` is the calendar engine, `src/view` the timeline and info box, `src/edit` the edit mode, `src/ui` the widgets around it (dialogs, menu, snackbar, filter, legend, the People dialog, icons, the embed theme), `src/css` the styles, `src/api` the page's side of the backend.
+- `src/core` is the calendar engine, `src/view` the timeline and info box, `src/edit` the edit mode, `src/ui` the widgets around it (dialogs, menu, snackbar, filter, legend, the People dialog, icons), `src/page` the page's state and wiring (session, document, draft, theme, renewal, the conflict preview), `src/shared` small neutral helpers (the element builder and the embed theme), `src/css` the styles, `src/api` the page's side of the backend.
 - `worker/` is the timeline API (sign-in, permissions, saving), `content/` the saved timelines and the access list. [`docs/backend.md`](docs/backend.md) explains how they fit together, the API, and the one-time setup.
 - [`docs/architecture/`](docs/architecture/README.md) has the diagrams: runtimes, folder dependencies, data flow, sign-in, save and the page's internals, plus the architecture review.
 - [`docs/design-guide.md`](docs/design-guide.md) is how it should look and behave: Material You, shared with editor.garmeley.com. [`AGENTS.md`](AGENTS.md) is how work on this repository is done.
@@ -19,11 +19,13 @@ This repository holds the data format, the page, and the backend that lets peopl
 npm install
 npm run dev      # then open the address it prints
 npm run validate # every timeline in content/ and the access list against the schemas
-npm run check    # types and tests
+npm run check    # types and tests (the rules a schema can't state, such as id = file name, are in tests/model-rules.test.ts)
 npm run test:e2e # the browser check: builds, then reading and edit mode in headless Chromium
                  # (once: npx playwright install chromium)
 npm run build    # static files in dist/, servable from any folder
 ```
+
+The browser check (`e2e/`) drives the page through `window.__ft` (the view, the editor and `getDoc()`), a test hook that ships in production on purpose.
 
 **Looking around.** Drag to pan, scroll to zoom, click an event or era to read about it. The buttons at the bottom right zoom, fit everything and go full screen; **Log scale**, on unless the timeline or `?scale=linear` says otherwise, compresses the deep past so 2.8 million years and the last decade fit on one screen. **Filter…** (the funnel beside them) hides whole tracks and categories: untick what you don't want, or press **Only** to see one alone, which is also what clicking the name of a lane does. Add `?tracks=ilrakhan&categories=war,realm` to the address to open the page that way. `[` and `]` step through events in order. The sun/moon button switches between light and dark; without it the page follows the system.
 
@@ -102,7 +104,7 @@ The wiki is an Obsidian Publish site, and that shapes three things:
 
 The embed's `year` is a signed integer, so `integrations.globe.year` says how a date becomes one: `negative` sends 229BA as `-229`.
 
-The embed reads `year` only from its URL. Keeping the globe in step with the timeline therefore means replacing the iframe's address; a smoother sync needs a "set year" message added to the editor.
+The embed reads `year` only from its URL, so the info box sets it when it builds the iframe's address; a year beyond ±1,000,000 (which the globe ignores) is left out of the address. A "set year" message is not supported: neither the globe nor the timeline builds one. The timeline does tell the globe in the info box about its theme (light or dark and its colours) with a `wge-theme` message, sent only to the frame's own origin and again whenever the theme changes.
 
 ## Embedding the timeline
 
@@ -120,6 +122,6 @@ The page can be dropped into a wiki note the same way the globe is, as an iframe
 | `embed` | `1` shows the embedded layout outside an iframe |
 | `edit` | `1` opens in edit mode (on the deployed site: once signed in) |
 
-The embedded page takes its colours the way the globe embed does, from the same four tokens (`--wge-bg`, `--wge-on`, `--wge-accent`, `--wge-on-accent`), so a wiki theme that styles the globe styles the timeline too. It posts `{ type: "wge-theme-request" }` to its parent on load and accepts a `{ type: "wge-theme", theme, panel, text, accent }` reply; colours in the URL win over the page's. It also posts `{ type: "ft-select", event }` when the selection changes.
+The embedded page takes its colours the way the globe embed does, from the same four tokens (`--wge-bg`, `--wge-on`, `--wge-accent`, `--wge-on-accent`), so a wiki theme that styles the globe styles the timeline too. It posts `{ type: "wge-theme-request" }` to its parent on load and accepts a `{ type: "wge-theme", theme, panel, text, accent }` reply; colours in the URL win over the page's. It also posts `{ type: "ft-select", event }` to its parent when the selection changes: an intended hook for any page that frames the timeline. It goes to `"*"` (the parent is unknown) and carries only the selected event's id, or `null` when nothing or an era is selected.
 
 Still to come: `tracks`, `categories` and `calendar` parameters.
