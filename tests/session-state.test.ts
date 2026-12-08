@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Api, Me } from "../src/api/client";
-import { Session, type Timers } from "../src/app/session";
+import { Session, type Timers } from "../src/page/session";
 
 function fakeTimers() {
   let next = 1;
