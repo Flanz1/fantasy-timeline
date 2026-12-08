@@ -56,7 +56,7 @@ who saved sees it at once (signed in, the page reads the newest version from the
 Base address `https://timeline-api.garmeley.com`. Authentication: `Authorization: Bearer <session token>` on every
 route except `/`, `/auth/*` and `OPTIONS`. Errors are JSON `{ "message": "…" }` with the HTTP status, except
 the `/auth/*` refusals, which are full-page visits and answer in plain text. CORS allows the
-origins in `SITE_URLS`. Rate limit per caller IP: 20 requests a minute on `/auth/*`, 300 a minute on the rest (`429`
+origins in `SITE_URLS`. Rate limit per caller IP: 20 requests a minute on `/auth/*`, 900 a minute on the rest (`429`
 with `Retry-After: 60`).
 
 | Method and path | Who | What |
