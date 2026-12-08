@@ -399,7 +399,7 @@
         },
         "scale": {
           "enum": ["linear", "log"],
-          "default": "linear",
+          "default": "log",
           "description": "log compresses the deep past: distance on screen follows the logarithm of time before `now`."
         },
         "axis": {
