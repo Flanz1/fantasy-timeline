@@ -55,6 +55,18 @@ describe("the people list", () => {
     expect((await put(current().filter((u) => u.id !== ANN))).status).toBe(403);
   });
 
+  it("refuses a list that would not match its schema, with every schema error", async () => {
+    // An entry already in the file carries a field the schema doesn't know; the API keeps it as it was.
+    gh.put("content/access.json", JSON.stringify({ users: [{ id: ANN, login: "ann", permissions: ["edit"], nickname: "Annie" }, { id: BEN, login: "ben", permissions: [] }] }));
+    const r = await call("PUT", "/access", { as: owner, body: { users: [{ id: ANN, permissions: ["edit"] }, { id: BEN, permissions: ["edit"] }], base: sha() } });
+    expect(r.status).toBe(422);
+    expect(r.body).toEqual({
+      message: `The people list doesn't match its schema: users.0 has an unknown field "nickname".`,
+      schemaErrors: [`content/access.json: users.0 has an unknown field "nickname"`],
+    });
+    expect(gh.commits).toHaveLength(0);
+  });
+
   it("refuses a stale list, a doubled person, a made-up permission or an account that does not exist", async () => {
     const put = (users: unknown[], base: string | null = sha()) => call("PUT", "/access", { as: owner, body: { users, base } });
     expect((await put(current(), "f".repeat(40))).status).toBe(409);

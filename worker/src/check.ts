@@ -5,11 +5,11 @@
 import { leapCycle, leapTokens } from "../../src/core/calendar";
 import { resolveDoc } from "../../src/core/model";
 import { timelinePath } from "../../src/core/paths";
-import { schemaProblems } from "../../src/core/schema-errors.js";
+import { schemaProblems, type SchemaErrorLike } from "../../src/core/schema-errors.js";
 import type { TimelineDoc } from "../../src/core/types";
 import { validateTimeline, type ValidateFn } from "./generated/validators.js";
 
-const MAX_EVENTS = 20_000;
+export const MAX_EVENTS = 20_000;
 const MAX_ERAS = 2_000;
 const MAX_CALENDARS = 50;
 /** Months in one year of a calendar, counting every `repeat`. */
@@ -24,6 +24,69 @@ const MAX_LEAP_RULES = 20;
 const MAX_LEAP_YEARS = 10_000;
 /** How many of the model's problems are sent back; a broken file can have thousands. */
 const MAX_PROBLEMS = 20;
+
+/*
+ * Sizes checked before the schema (sizeProblem). The schema validator lists every error, and a 2 MB body can fail in
+ * a million places (each error is an object of about 150 bytes: far over a Worker's 128 MB), so any list the schema
+ * looks into is held to a size the save would refuse anyway, or that no real timeline comes near.
+ */
+const MAX_TRACKS = 1_000;
+const MAX_CATEGORIES = 1_000;
+/** An event's tags and info-box rows. */
+const MAX_TAGS = 100;
+const MAX_FIELDS = 100;
+/** The schema's own maxItems for an event's globe regions (it would still look at every item). */
+const MAX_REGIONS = 12;
+/** Fields in any one object: the schema's objects have at most 16, and the globe's extra URL parameters few. */
+const MAX_KEYS = 100;
+/** The schema looks no deeper than about 6 levels (calendars.0.anchors.0.date.year), so nothing deeper is counted. */
+const MAX_DEPTH = 8;
+
+/** The most entries a list may hold, by the field it is in (wherever that field is: "calendars" is also the info box's list). */
+const MAX_ITEMS: Readonly<Record<string, number>> = {
+  events: MAX_EVENTS,
+  eras: MAX_ERAS,
+  calendars: MAX_CALENDARS,
+  tracks: MAX_TRACKS,
+  categories: MAX_CATEGORIES,
+  months: MAX_MONTHS,
+  monthNames: MAX_MONTHS,
+  anchors: MAX_ANCHORS,
+  leap: MAX_LEAP_RULES,
+  tags: MAX_TAGS,
+  fields: MAX_FIELDS,
+  regions: MAX_REGIONS,
+  // The era strip's bands, named by the eras.
+  bands: MAX_ERAS,
+};
+
+/**
+ * Why `data` is too big to check against the schema, or null. Only what the schema would look into is counted: a list
+ * under a field it doesn't know is refused by the schema without looking inside it.
+ */
+export function sizeProblem(data: unknown): string | null {
+  const walk = (v: unknown, at: string, key: string, depth: number): string | null => {
+    if (depth > MAX_DEPTH || !v || typeof v !== "object") return null;
+    if (Array.isArray(v)) {
+      const max = Object.hasOwn(MAX_ITEMS, key) ? MAX_ITEMS[key] : undefined;
+      if (max === undefined) return null;
+      if (v.length > max) return depth === 1 ? `A timeline holds at most ${max} ${key}.` : `${clip(at)} has more than ${max} entries.`;
+      for (let i = 0; i < v.length; i++) {
+        const p = walk(v[i], `${at}.${i}`, "", depth + 1);
+        if (p) return p;
+      }
+      return null;
+    }
+    const keys = Object.keys(v);
+    if (keys.length > MAX_KEYS) return `${at ? clip(at) : "The timeline"} has more than ${MAX_KEYS} fields.`;
+    for (const k of keys) {
+      const p = walk((v as Record<string, unknown>)[k], at ? `${at}.${k}` : k, k, depth + 1);
+      if (p) return p;
+    }
+    return null;
+  };
+  return walk(data, "", "", 0);
+}
 
 /* Schema errors, the way world-globe-embed worker/src/http.ts (schemaError) answers them. */
 
@@ -49,10 +112,19 @@ export interface SchemaFailure {
  */
 export function schemaError(v: ValidateFn, data: unknown, file: string, what = file): SchemaFailure | null {
   if (v(data)) return null;
-  // Count every error, but word only the ones the response lists: a hostile body can fail in tens of thousands of places.
-  const raw = (v.errors ?? []).filter((e) => e.keyword !== "if");
-  const shown = schemaProblems(raw.slice(0, MAX_SCHEMA_ERRORS));
-  const more = raw.length - 1;
+  // Count every error, but keep and word only the ones the response lists: a hostile body can fail in tens of thousands
+  // of places. One pass, no copy of the list.
+  const kept: SchemaErrorLike[] = [];
+  let count = 0;
+  for (const e of v.errors ?? []) {
+    if (e.keyword === "if") continue;
+    count++;
+    if (kept.length < MAX_SCHEMA_ERRORS) kept.push(e);
+  }
+  // The validator keeps its last errors until it runs again; let them go now.
+  v.errors = null;
+  const shown = schemaProblems(kept);
+  const more = count - 1;
   const first = shown[0] ? `: ${clip(`${shown[0].at} ${shown[0].msg}`)}${more > 0 ? `, and ${more} more problem${more === 1 ? "" : "s"}` : ""}` : "";
   return { message: `${clip(what)} doesn't match its schema${first}.`, errors: shown.map((p) => clip(`${file}: ${p.at} ${p.msg}`)) };
 }
@@ -71,17 +143,13 @@ function webAddress(value: string): boolean {
 const leapYears = (rules: readonly { rule: string }[]): number =>
   leapCycle(rules.flatMap((r) => leapTokens(r.rule).map((t) => t.n)), MAX_LEAP_YEARS);
 
+/** The limits that need the whole timeline (the lists' lengths were checked by sizeProblem, before the schema). */
 function limitProblems(doc: TimelineDoc): string[] {
   const out: string[] = [];
-  if (doc.events.length > MAX_EVENTS) out.push(`A timeline holds at most ${MAX_EVENTS} events.`);
-  if ((doc.eras?.length ?? 0) > MAX_ERAS) out.push(`A timeline holds at most ${MAX_ERAS} eras.`);
-  if (doc.calendars.length > MAX_CALENDARS) out.push(`A timeline holds at most ${MAX_CALENDARS} calendars.`);
   for (const c of doc.calendars) {
     const months = (c.months ?? []).reduce((n, m) => n + (m.repeat ?? 1), 0);
     if (months > MAX_MONTHS || (c.monthsPerYear ?? 0) > MAX_MONTHS) out.push(`Calendar "${c.id}" has more than ${MAX_MONTHS} months in a year.`);
-    if ((c.anchors?.length ?? 0) > MAX_ANCHORS) out.push(`Calendar "${c.id}" has more than ${MAX_ANCHORS} anchors.`);
-    if ((c.leap?.length ?? 0) > MAX_LEAP_RULES) out.push(`Calendar "${c.id}" has more than ${MAX_LEAP_RULES} leap rules.`);
-    else if (leapYears(c.leap ?? []) > MAX_LEAP_YEARS) out.push(`Calendar "${c.id}": its leap rules repeat only after more than ${MAX_LEAP_YEARS} years.`);
+    if (leapYears(c.leap ?? []) > MAX_LEAP_YEARS) out.push(`Calendar "${c.id}": its leap rules repeat only after more than ${MAX_LEAP_YEARS} years.`);
   }
   const { wiki, globe } = doc.integrations ?? {};
   if (wiki && !webAddress(wiki.baseUrl)) out.push("The wiki's address must start with https:// or http://.");
@@ -99,6 +167,8 @@ export interface TimelineCheck {
 
 export function checkTimeline(data: unknown, id: string): TimelineCheck {
   const only = (problems: string[]): TimelineCheck => ({ problems, schemaErrors: [] });
+  const tooBig = sizeProblem(data);
+  if (tooBig) return only([tooBig]);
   const bad = schemaError(validateTimeline, data, timelinePath(id), "The timeline");
   if (bad) return { problems: [bad.message], schemaErrors: bad.errors };
   const doc = data as TimelineDoc;
