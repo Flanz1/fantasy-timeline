@@ -1,7 +1,7 @@
 // The Worker's compiled validators must come from the schemas as they are now, and agree with them on the sample.
 
 import { describe, expect, it } from "vitest";
-import sample from "../examples/inara.timeline.json";
+import sample from "../content/timelines/inara.timeline.json";
 import access from "../content/access.json";
 // @ts-expect-error A plain Node script with no types.
 import { generateValidators } from "../scripts/build-worker-validators.mjs";
