@@ -9,10 +9,12 @@ const ucs2length = (s) => {
   }
   return n;
 };
-// Adds a referenced schema's errors to the list in place (Ajv's own code copies the whole list each time).
+// Adds a referenced schema's errors to the list in place (Ajv's own code copies the whole list each time). The list is
+// always a new array, never the referenced validator's own, which would otherwise hold on to every error.
 const appendErrors = (into, more) => {
-  for (const e of more) into.push(e);
-  return into;
+  const list = into ?? [];
+  for (const e of more) list.push(e);
+  return list;
 };
 const deepEqual = (a, b) => {
   if (a === b) return true;
@@ -335,7 +337,7 @@ passing0 = 0;
 }
 const _errs4 = errors;
 if(!(validate23(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate23.errors : appendErrors(vErrors, validate23.errors);
+vErrors = appendErrors(vErrors, validate23.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs4 === errors;
@@ -739,7 +741,7 @@ errors++;
 }
 if(data.epoch !== undefined){
 if(!(validate22(data.epoch, {instancePath:instancePath+"/epoch",parentData:data,parentDataProperty:"epoch",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate22.errors : appendErrors(vErrors, validate22.errors);
+vErrors = appendErrors(vErrors, validate22.errors);
 errors = vErrors.length;
 }
 }
@@ -1522,7 +1524,7 @@ errors++;
 }
 if(data35.at !== undefined){
 if(!(validate22(data35.at, {instancePath:instancePath+"/anchors/" + i3+"/at",parentData:data35,parentDataProperty:"at",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate22.errors : appendErrors(vErrors, validate22.errors);
+vErrors = appendErrors(vErrors, validate22.errors);
 errors = vErrors.length;
 }
 }
@@ -1688,13 +1690,13 @@ errors++;
 }
 if(data.start !== undefined){
 if(!(validate22(data.start, {instancePath:instancePath+"/start",parentData:data,parentDataProperty:"start",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate22.errors : appendErrors(vErrors, validate22.errors);
+vErrors = appendErrors(vErrors, validate22.errors);
 errors = vErrors.length;
 }
 }
 if(data.end !== undefined){
 if(!(validate22(data.end, {instancePath:instancePath+"/end",parentData:data,parentDataProperty:"end",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate22.errors : appendErrors(vErrors, validate22.errors);
+vErrors = appendErrors(vErrors, validate22.errors);
 errors = vErrors.length;
 }
 }
@@ -2516,13 +2518,13 @@ errors++;
 }
 if(data.start !== undefined){
 if(!(validate22(data.start, {instancePath:instancePath+"/start",parentData:data,parentDataProperty:"start",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate22.errors : appendErrors(vErrors, validate22.errors);
+vErrors = appendErrors(vErrors, validate22.errors);
 errors = vErrors.length;
 }
 }
 if(data.end !== undefined){
 if(!(validate22(data.end, {instancePath:instancePath+"/end",parentData:data,parentDataProperty:"end",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate22.errors : appendErrors(vErrors, validate22.errors);
+vErrors = appendErrors(vErrors, validate22.errors);
 errors = vErrors.length;
 }
 }
@@ -2863,7 +2865,7 @@ errors++;
 }
 if(data.globe !== undefined){
 if(!(validate40(data.globe, {instancePath:instancePath+"/globe",parentData:data,parentDataProperty:"globe",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate40.errors : appendErrors(vErrors, validate40.errors);
+vErrors = appendErrors(vErrors, validate40.errors);
 errors = vErrors.length;
 }
 }
@@ -3112,13 +3114,13 @@ errors++;
 }
 if(data0.start !== undefined){
 if(!(validate22(data0.start, {instancePath:instancePath+"/range/start",parentData:data0,parentDataProperty:"start",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate22.errors : appendErrors(vErrors, validate22.errors);
+vErrors = appendErrors(vErrors, validate22.errors);
 errors = vErrors.length;
 }
 }
 if(data0.end !== undefined){
 if(!(validate22(data0.end, {instancePath:instancePath+"/range/end",parentData:data0,parentDataProperty:"end",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate22.errors : appendErrors(vErrors, validate22.errors);
+vErrors = appendErrors(vErrors, validate22.errors);
 errors = vErrors.length;
 }
 }
@@ -3634,7 +3636,7 @@ errors++;
 const len0 = data5.length;
 for(let i0=0; i0<len0; i0++){
 if(!(validate21(data5[i0], {instancePath:instancePath+"/calendars/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate21.errors : appendErrors(vErrors, validate21.errors);
+vErrors = appendErrors(vErrors, validate21.errors);
 errors = vErrors.length;
 }
 }
@@ -3677,7 +3679,7 @@ errors++;
 }
 if(data.now !== undefined){
 if(!(validate22(data.now, {instancePath:instancePath+"/now",parentData:data,parentDataProperty:"now",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate22.errors : appendErrors(vErrors, validate22.errors);
+vErrors = appendErrors(vErrors, validate22.errors);
 errors = vErrors.length;
 }
 }
@@ -3687,7 +3689,7 @@ if(Array.isArray(data9)){
 const len1 = data9.length;
 for(let i1=0; i1<len1; i1++){
 if(!(validate29(data9[i1], {instancePath:instancePath+"/eras/" + i1,parentData:data9,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate29.errors : appendErrors(vErrors, validate29.errors);
+vErrors = appendErrors(vErrors, validate29.errors);
 errors = vErrors.length;
 }
 }
@@ -3709,7 +3711,7 @@ if(Array.isArray(data11)){
 const len2 = data11.length;
 for(let i2=0; i2<len2; i2++){
 if(!(validate33(data11[i2], {instancePath:instancePath+"/tracks/" + i2,parentData:data11,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate33.errors : appendErrors(vErrors, validate33.errors);
+vErrors = appendErrors(vErrors, validate33.errors);
 errors = vErrors.length;
 }
 }
@@ -3731,7 +3733,7 @@ if(Array.isArray(data13)){
 const len3 = data13.length;
 for(let i3=0; i3<len3; i3++){
 if(!(validate35(data13[i3], {instancePath:instancePath+"/categories/" + i3,parentData:data13,parentDataProperty:i3,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate35.errors : appendErrors(vErrors, validate35.errors);
+vErrors = appendErrors(vErrors, validate35.errors);
 errors = vErrors.length;
 }
 }
@@ -3753,7 +3755,7 @@ if(Array.isArray(data15)){
 const len4 = data15.length;
 for(let i4=0; i4<len4; i4++){
 if(!(validate37(data15[i4], {instancePath:instancePath+"/events/" + i4,parentData:data15,parentDataProperty:i4,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate37.errors : appendErrors(vErrors, validate37.errors);
+vErrors = appendErrors(vErrors, validate37.errors);
 errors = vErrors.length;
 }
 }
@@ -3911,7 +3913,7 @@ errors++;
 }
 if(data17.globe !== undefined){
 if(!(validate43(data17.globe, {instancePath:instancePath+"/integrations/globe",parentData:data17,parentDataProperty:"globe",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate43.errors : appendErrors(vErrors, validate43.errors);
+vErrors = appendErrors(vErrors, validate43.errors);
 errors = vErrors.length;
 }
 }
@@ -3929,7 +3931,7 @@ errors++;
 }
 if(data.view !== undefined){
 if(!(validate45(data.view, {instancePath:instancePath+"/view",parentData:data,parentDataProperty:"view",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate45.errors : appendErrors(vErrors, validate45.errors);
+vErrors = appendErrors(vErrors, validate45.errors);
 errors = vErrors.length;
 }
 }

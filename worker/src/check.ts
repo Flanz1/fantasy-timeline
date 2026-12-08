@@ -41,6 +41,13 @@ const MAX_REGIONS = 12;
 const MAX_KEYS = 100;
 /** The schema looks no deeper than about 6 levels (calendars.0.anchors.0.date.year), so nothing deeper is counted. */
 const MAX_DEPTH = 8;
+/**
+ * List entries and fields in the whole timeline, counted together. The lists above are limited one at a time, but they
+ * multiply (20,000 events of 100 fields each), and an entry can fail the schema in about two places (an empty info-box
+ * row lacks both label and value). The real timeline is about 35 bytes an entry, so a full 2 MB one holds some 60,000;
+ * 100,000 holds a refused save's errors to some 30 MB.
+ */
+export const MAX_ENTRIES = 100_000;
 
 /** The most entries a list may hold, by the field it is in (wherever that field is: "calendars" is also the info box's list). */
 const MAX_ITEMS: Readonly<Record<string, number>> = {
@@ -65,12 +72,15 @@ const MAX_ITEMS: Readonly<Record<string, number>> = {
  * under a field it doesn't know is refused by the schema without looking inside it.
  */
 export function sizeProblem(data: unknown): string | null {
+  let entries = 0;
+  const tooMany = `A timeline holds at most ${MAX_ENTRIES} list entries and fields in all.`;
   const walk = (v: unknown, at: string, key: string, depth: number): string | null => {
     if (depth > MAX_DEPTH || !v || typeof v !== "object") return null;
     if (Array.isArray(v)) {
       const max = Object.hasOwn(MAX_ITEMS, key) ? MAX_ITEMS[key] : undefined;
       if (max === undefined) return null;
       if (v.length > max) return depth === 1 ? `A timeline holds at most ${max} ${key}.` : `${clip(at)} has more than ${max} entries.`;
+      if ((entries += v.length) > MAX_ENTRIES) return tooMany;
       for (let i = 0; i < v.length; i++) {
         const p = walk(v[i], `${at}.${i}`, "", depth + 1);
         if (p) return p;
@@ -79,6 +89,7 @@ export function sizeProblem(data: unknown): string | null {
     }
     const keys = Object.keys(v);
     if (keys.length > MAX_KEYS) return `${at ? clip(at) : "The timeline"} has more than ${MAX_KEYS} fields.`;
+    if ((entries += keys.length) > MAX_ENTRIES) return tooMany;
     for (const k of keys) {
       const p = walk((v as Record<string, unknown>)[k], at ? `${at}.${k}` : k, k, depth + 1);
       if (p) return p;
