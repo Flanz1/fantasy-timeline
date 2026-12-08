@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // The browser check (e2e/): the built demo page (VITE_API unset, so no backend) in headless Chromium, reading and
-// edit mode. CI runs it in the e2e job of .github/workflows/ci.yml; locally `npm run test:e2e` builds and serves it.
+// edit mode. CI runs it in .github/workflows/e2e.yml (the Playwright container; ci.yml and deploy.yml call it); locally `npm run test:e2e` builds and serves it.
 const PORT = 4173;
 // Node global; the repo has no @types/node, and this is the only Node-side file that needs it.
 declare const process: { env: Record<string, string | undefined> };
