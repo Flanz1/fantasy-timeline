@@ -44,11 +44,12 @@ export function askText(opts: { title: string; label: string; action: string; va
   });
 }
 
-/** Asks before something that cannot be undone. The focus starts on Cancel. */
-export function confirmDialog(opts: { title: string; message: string; action: string; danger?: boolean }): Promise<boolean> {
+/** Asks before something that cannot be undone. The focus starts on Cancel. `details`: short lines under the message, under `detailsTitle`. */
+export function confirmDialog(opts: { title: string; message: string; action: string; danger?: boolean; detailsTitle?: string; details?: string[] }): Promise<boolean> {
   return new Promise((resolve) => {
     const { dlg, body, foot } = buildDialog(opts.title);
     body.append(h("p", null, opts.message));
+    if (opts.details?.length) body.append(h("p", null, h("b", null, opts.detailsTitle ?? "Details")), h("ul", null, ...opts.details.map((d) => h("li", null, d))));
     foot.append(
       h("button", { type: "button", class: "text", autofocus: true, onclick: () => dlg.close("") }, "Cancel"),
       h("button", { type: "submit", value: "ok", class: opts.danger ? "danger" : "" }, opts.action),

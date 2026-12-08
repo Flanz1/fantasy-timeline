@@ -21,6 +21,7 @@ import { DocumentState } from "./page/document";
 import { $, API_URL, embedded, online, params, root } from "./page/env";
 import { pageTimelineId, published, type SaveState } from "./page/page";
 import { Session } from "./page/session";
+import { conflictDetails } from "./page/conflict";
 import { replaceDoc, type SwapOptions } from "./page/swap";
 import { setupTheme } from "./page/theme";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
@@ -352,6 +353,8 @@ async function openLatest(): Promise<void> {
   const draft = readDraft(docState.pageId);
   // A draft keeps the version it was started on, so saving it over a newer one asks first.
   docState.openedVersion(draft ? draft.base : (remote?.sha ?? null), !!draft);
+  // Their changes at a conflict are told from the version the draft started on, which is only at hand when it is the newest.
+  docState.noteStarted(remote && (!draft || draft.base === remote.sha) ? remote.doc : null);
   const next = draft?.doc ?? remote?.doc;
   if (next) swapDoc(next, { unsaved: !!draft });
   else editor.reset();
@@ -378,6 +381,7 @@ async function publish(over = false): Promise<void> {
     if (over) from = (await session.api.timeline(sent.id))?.sha ?? null;
     const done = await session.api.saveTimeline(sent, from);
     docState.savedVersion(done.sha, sent.id);
+    docState.noteStarted(sent);
     clearDraft(docState.pageId);
     if (sent.id !== docState.pageId) {
       // An imported timeline with another id was saved as its own timeline: this page is now that one.
@@ -391,17 +395,27 @@ async function publish(over = false): Promise<void> {
     showSnackbar(done.unchanged ? "Already saved" : "Saved. The site shows it in a minute or two.");
   } catch (e) {
     if (e instanceof ApiError && e.status === 409) {
+      // Either the timeline moved on, or (after an import) another timeline already has this id.
+      const other = sent.id !== docState.baseId;
+      // Show what Replace would overwrite: their version, read by the sha the API named.
+      const api = session.api;
+      const details = await conflictDetails({
+        body: e.body,
+        load: async () => (await api.timeline(sent.id))?.doc ?? null,
+        started: other ? null : docState.started,
+        yours: sent,
+      });
       setSaveState("unsaved");
       docState.endSave();
       refreshTools();
-      // Either the timeline moved on, or (after an import) another timeline already has this id.
-      const other = sent.id !== docState.baseId;
       const yes = await confirmDialog({
         title: other ? `A timeline called “${sent.id}” already exists` : "Someone else saved this timeline",
         message: other
           ? "Saving replaces it with the one you have open. To keep it, cancel and give yours another id before importing it."
           : "It changed in the repository since you opened it. Saving now replaces their version with yours. To keep theirs instead, cancel and use More… → Discard my changes….",
         action: other ? "Replace it" : "Replace theirs",
+        detailsTitle: "What you would overwrite",
+        details,
         danger: true,
       });
       if (yes) await publish(true);
