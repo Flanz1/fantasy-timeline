@@ -113,7 +113,7 @@ The diagrams that go with this review are indexed in [README.md](README.md).
 
 ## The seam with world-globe-embed
 
-Drawn in [diagram 2](02-embed-contract.md) (owned by world-globe-embed, mirrored here from `6428c6a`); this section is the timeline side with line numbers. The globe thread checked the same facts independently against `c8904f3` (`ft-select` at `src/main.ts:332`, `wge-theme-request` at `:702`, `globeUrl` at `src/view/links.ts:69`, the sandboxed iframe at `src/view/infobox.ts:156`) and logged the wiki theme gap as a question on its side too.
+Drawn in [diagram 2](02-embed-contract.md) (owned by world-globe-embed, mirrored here from `85a7fe0`); this section is the timeline side with line numbers. The globe thread checked the same facts independently against `c8904f3` (`ft-select` at `src/main.ts:332`, `wge-theme-request` at `:702`, `globeUrl` at `src/view/links.ts:69`, the sandboxed iframe at `src/view/infobox.ts:156`) and logged the wiki theme gap as a question on its side too.
 
 **Who embeds whom.** The timeline puts the globe in its info box as an iframe (`src/view/infobox.ts:149-157`, sandbox
 `allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox`). The README (`README.md:120`) expects
