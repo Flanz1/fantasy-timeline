@@ -5,12 +5,11 @@
  * required keys, each enum with its constant or literal union, and the limits that have a named constant. A schema change
  * without the matching TS change (or the reverse) fails here.
  *
- * The checker is the one in the `typescript` package (7.x), whose JavaScript API is `typescript/unstable/sync`: it runs
- * the native compiler as a child process, so this file needs no probe file. Types are named by a path from an exported
- * name, e.g. "TimelineDoc.calendars[].yearCount" (`[]` is an array's element type; optional and null are stripped).
+ * Types are named by a path from an exported name, e.g. "TimelineDoc.calendars[].yearCount" (`[]` is an array's element
+ * type; optional and null are stripped).
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { API, SymbolFlags, type Checker, type Project, type Type } from "typescript/unstable/sync";
+import { describe, expect, it } from "vitest";
+import ts from "typescript";
 import timeline from "../schema/timeline.schema.json";
 import access from "../schema/access.schema.json";
 import { MAX_USERS, PERMISSIONS } from "../src/core/access";
@@ -44,29 +43,41 @@ const schemaKeys = (ref: string) => {
   return { keys: Object.keys(n.properties as Json).sort(), required: ((n.required as string[] | undefined) ?? []).slice().sort() };
 };
 
-/* ── The TypeScript side ── */
+/* ── The TypeScript side: one program over the files that hold the types (the globe's compiler options) ── */
 
-let api: API;
-let checker: Checker;
-let project: Project | undefined;
-let modules: Map<string, ReadonlyMap<string, Type>>;
+const TYPES = "src/core/types.ts";
+const ACCESS = "src/core/access.ts";
+
+const options: ts.CompilerOptions = {
+  target: ts.ScriptTarget.ES2022,
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  strict: true,
+  noEmit: true,
+  skipLibCheck: true,
+  types: [],
+  lib: ["lib.es2023.d.ts", "lib.dom.d.ts"],
+};
+const program = ts.createProgram(
+  [TYPES, ACCESS].map((f) => `${ROOT}/${f}`),
+  options,
+);
+const checker = program.getTypeChecker();
+const modules = new Map<string, ReadonlyMap<string, ts.Type>>();
 
 /** The exported types of a module, by name. */
-function exportedTypes(file: string): ReadonlyMap<string, Type> {
+function exportedTypes(file: string): ReadonlyMap<string, ts.Type> {
   if (!modules.has(file)) {
-    // One snapshot for the whole file: a second one would invalidate the types already read.
-    project ??= api.updateSnapshot({ openProjects: [`${ROOT}/tsconfig.json`] }).getProjects()[0];
-    checker = project.checker;
-    const source = project.program.getSourceFile(`${ROOT}/${file}`);
+    const source = program.getSourceFile(`${ROOT}/${file}`);
     const mod = source && checker.getSymbolAtLocation(source);
-    if (!mod) throw new Error(`${file} is not part of tsconfig.json`);
+    if (!mod) throw new Error(`${file} is not in the program`);
     modules.set(file, new Map(checker.getExportsOfModule(mod).map((s) => [s.name, checker.getDeclaredTypeOfSymbol(s)])));
   }
   return modules.get(file)!;
 }
 
 /** The type at `path` ("Name.prop.prop[]") from the exports of `file`, without null and undefined. */
-function tsType(file: string, typePath: string): Type {
+function tsType(file: string, typePath: string): ts.Type {
   const [name, ...rest] = typePath.split(".");
   let t = exportedTypes(file).get(name);
   if (!t) throw new Error(`${file} exports no type ${name}`);
@@ -74,10 +85,10 @@ function tsType(file: string, typePath: string): Type {
     const [prop, ...arrays] = step.split("[]");
     const symbol = checker.getPropertyOfType(t, prop);
     if (!symbol) throw new Error(`${typePath}: no property ${prop}`);
-    t = checker.getNonNullableType(checker.getTypeOfSymbol(symbol)!)!;
+    t = checker.getNonNullableType(checker.getTypeOfSymbol(symbol));
     for (let i = 0; i < arrays.length; i++) {
       if (!checker.isArrayType(t)) throw new Error(`${typePath}: ${prop} is not an array`);
-      t = checker.getNonNullableType(checker.getTypeArguments(t as never)[0])!;
+      t = checker.getNonNullableType(checker.getTypeArguments(t as ts.TypeReference)[0]);
     }
   }
   return t;
@@ -85,35 +96,24 @@ function tsType(file: string, typePath: string): Type {
 
 /** Property names of an object type, and those that are not optional. */
 function tsKeys(file: string, typePath: string): { keys: string[]; required: string[] } {
-  const type = tsType(file, typePath); // first: it sets up `checker`
-  const props = checker.getPropertiesOfType(type);
+  const props = checker.getPropertiesOfType(tsType(file, typePath));
   return {
     keys: props.map((p) => p.name).sort(),
-    required: props.filter((p) => !(p.flags & SymbolFlags.Optional)).map((p) => p.name).sort(),
+    required: props.filter((p) => !(p.flags & ts.SymbolFlags.Optional)).map((p) => p.name).sort(),
   };
 }
 
 /** The values of a literal type or union of literals. */
 function tsLiterals(file: string, typePath: string): (string | number)[] {
   const t = tsType(file, typePath);
-  const parts = t.isUnionType() ? t.getTypes() : [t];
+  const parts = t.isUnion() ? t.types : [t];
   return parts.map((p) => {
-    if (!p.isLiteralType()) throw new Error(`${typePath}: ${checker.typeToString(p)} is not a literal`);
+    if (!p.isLiteral()) throw new Error(`${typePath}: ${checker.typeToString(p)} is not a literal`);
     return p.value as string | number;
   });
 }
 
-beforeAll(() => {
-  project = undefined; // a fresh snapshot per run
-  api = new API({ cwd: ROOT });
-  modules = new Map();
-});
-afterAll(() => api?.close());
-
 /* ── What is compared ── */
-
-const TYPES = "src/core/types.ts";
-const ACCESS = "src/core/access.ts";
 const T = "timeline#/$defs/";
 
 /** Schema object (JSON pointer) → the file and type path of the TS type with the same keys and the same required keys. */

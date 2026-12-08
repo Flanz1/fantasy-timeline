@@ -9,6 +9,7 @@ import { HttpError, type Env, type Upstream } from "./types";
 const MAX_MESSAGE = 200;
 
 /** One line, no control characters, capped. */
+// eslint-disable-next-line no-control-regex
 const oneLine = (s: unknown) => (typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, MAX_MESSAGE) : "");
 
 /* ── Timelines ── */
