@@ -1,5 +1,5 @@
-<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/01-system-context.md at commit 5a20d62. The globe copy is the source: change it there and copy it here in a paired PR. -->
-> Mirrored from [world-globe-embed `docs/architecture/01-system-context.md`](https://github.com/Flanz1/world-globe-embed/blob/5a20d62/docs/architecture/01-system-context.md) at `5a20d62`. Do not edit here.
+<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/01-system-context.md at commit e99550a. The globe copy is the source: change it there and copy it here in a paired PR. -->
+> Mirrored from [world-globe-embed `docs/architecture/01-system-context.md`](https://github.com/Flanz1/world-globe-embed/blob/e99550a/docs/architecture/01-system-context.md) at `e99550a`. Do not edit here.
 
 # 1. System context
 
