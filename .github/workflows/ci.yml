@@ -11,8 +11,31 @@ permissions:
   contents: read
 
 jobs:
+  # Decides whether the browser check is needed. A job-level condition (not workflow-level paths-ignore) so that a
+  # docs-only pull request still gets every check reported, with e2e as "skipped", which a required check accepts.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      e2e: ${{ steps.diff.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # On a pull request HEAD is the merge commit and HEAD^1 the base, so the diff is what the PR changes. Anything but
+      # a clean docs-only result (manual run, empty or failed diff) runs the browser check.
+      - id: diff
+        run: |
+          e2e=true
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && files=$(git diff --name-only HEAD^1 HEAD) && [ -n "$files" ]; then
+            if [ -z "$(echo "$files" | grep -v -E '(^docs/|\.md$)')" ]; then e2e=false; fi
+          fi
+          echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
+
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,6 +58,8 @@ jobs:
 
   # The browser check: reading and edit mode on the built demo page (VITE_API unset), in headless Chromium.
   e2e:
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

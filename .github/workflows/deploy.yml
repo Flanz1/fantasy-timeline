@@ -2,7 +2,8 @@ name: Deploy
 
 # Builds the site and publishes it to GitHub Pages on every push to master: code merged through a pull request, and
 # every timeline saved from the page (the timeline API commits it to content/). Does nothing until Pages is switched
-# on for the repository (docs/backend.md).
+# on for the repository (docs/backend.md); once the variable PAGES_DEPLOY_REQUIRED is "true", a master run that cannot
+# deploy fails instead of passing with a notice.
 on:
   push:
     branches: [master]
@@ -32,11 +33,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          REQUIRED: ${{ vars.PAGES_DEPLOY_REQUIRED }}
         run: |
           if gh api "repos/$REPO/pages" --silent 2>/dev/null; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice title=Site not deployed::GitHub Pages isn't switched on for this repository: Settings → Pages → Source → GitHub Actions (docs/backend.md)."
+            msg="GitHub Pages isn't switched on for this repository: Settings → Pages → Source → GitHub Actions (docs/backend.md)."
+            # Once the site is live (repository variable PAGES_DEPLOY_REQUIRED = true) a skipped deploy on master fails.
+            if [ "$GITHUB_REF" = "refs/heads/master" ] && [ "$REQUIRED" = "true" ]; then
+              echo "::error title=Site not deployed::$msg"
+              exit 1
+            fi
+            echo "::notice title=Site not deployed::$msg"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
 
