@@ -55,8 +55,8 @@ export async function saveAccess(req: Request, env: Env, up: Upstream): Promise<
   // Nothing changed: no empty commit, no deploy.
   if (before && JSON.stringify(users) === JSON.stringify(before.users)) return json(200, { users, sha, owner: ownerId(env), unchanged: true });
   const file: AccessFile = { $schema: "../schema/access.schema.json", users };
-  const bad = schemaError(validateAccess, file, "The people list");
-  if (bad) throw new HttpError(422, bad);
+  const bad = schemaError(validateAccess, file, ACCESS_PATH, "The people list");
+  if (bad) throw new HttpError(422, bad.message, { schemaErrors: bad.errors });
   const next = `${JSON.stringify(file, null, 2)}\n`;
   const done = await writeFile(env, up, actor, ACCESS_PATH, next, sha, "Change who has access");
   clearAccessCache();
