@@ -11,6 +11,7 @@ Canonical instructions for `Flanz1/fantasy-timeline` in vanilla T3 Code (Claude 
   - Stylesheets (`src/css/`), Material You (M3) theme tokens, layout, presentational markup (`index.html`, non-logic markup/copy in `src/ui/`), icons/assets, UI copy, UX flows, accessibility → `.claude/agents/ui-ux.md` and `docs/design-guide.md`
   - `.github/workflows/`, `scripts/`, builds, deploys, dependencies/lockfiles → `.claude/agents/devops.md`
 - For cross-layer features, implement and verify in order: `schema` → `worker` → `frontend` / `ui-ux`.
+- **Architecture:** the diagrams in `docs/architecture/` (start at its `README.md`) show the runtimes, folder layering, data flow, sign-in, save and page internals. A PR that moves a boundary (a folder or its allowed imports, a route, a cross-site message, a state owner) updates the matching diagram in the same change; folder rules are enforced by `tests/layers.test.ts`.
 
 ## Git, PRs & Security
 - Work on your feature/fix branch in your worktree. Never commit or merge directly to `master` (this repository's default branch), switch branches, force-push, or delete others' branches.
