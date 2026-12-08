@@ -22,7 +22,7 @@ function durationOf(item: REvent | REra): string {
   return years === 1 ? "1 year" : `${years.toLocaleString("en")} years`;
 }
 
-/** The item's dates in the default calendar, then in each calendar the info box lists. */
+/** The item's dates in its own calendar, then in each calendar `view.infoBox.calendars` names (none unless listed). */
 export function dateLines(r: Resolved, item: REvent | REra): { main: string; others: { cal: CalendarRt; text: string }[] } {
   const p = precisionOf(item);
   const circa = item.approx ? "c. " : "";
@@ -32,7 +32,7 @@ export function dateLines(r: Resolved, item: REvent | REra): { main: string; oth
     return circa + formatRange(cal, item.start, item.end, p);
   };
   const main = item.startP.label ?? fmt(item.startP.cal);
-  const ids = r.doc.view?.infoBox?.calendars ?? [...r.set.cals.keys()];
+  const ids = r.doc.view?.infoBox?.calendars ?? [];
   const others = ids
     .map((id) => r.set.cals.get(id))
     .filter((c): c is CalendarRt => !!c && c !== item.startP.cal)
