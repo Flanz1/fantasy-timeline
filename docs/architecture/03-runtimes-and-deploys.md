@@ -3,7 +3,7 @@
 **How to read this.** Each box is a place code runs; each arrow is what reaches it and how. The left half is the static
 site (GitHub Pages, rebuilt from `master` by `deploy.yml`), the right half the timeline API (a Cloudflare Worker, deployed
 from `master` by `api.yml` when `worker/`, `src/core/`, the schemas or the validator build change). Pull requests run
-`ci.yml`, and `api.yml`'s secret-free `test` job when they touch the same paths; nothing is deployed from a branch.
+`ci.yml` (which calls `e2e.yml`), and `api.yml`'s secret-free `test` job when they touch the same paths; nothing is deployed from a branch. `deploy.yml` publishes `master` only after the browser check has passed on that commit.
 Solid arrows are requests at run time, dashed arrows are builds, tests and deploys. Drawn after the round-2 fixes.
 
 ```mermaid
@@ -27,7 +27,7 @@ flowchart LR
   subgraph gh["GitHub"]
     repo[("Flanz1/fantasy-timeline<br/>master: content/timelines, content/access.json")]
     app["GitHub App<br/>OAuth sign-in + installation token"]
-    ci["Actions<br/>ci.yml · deploy.yml · api.yml"]
+    ci["Actions<br/>ci.yml · e2e.yml · deploy.yml · api.yml"]
   end
 
   wiki["Obsidian Publish<br/>publish-01.obsidian.md"]
@@ -44,7 +44,7 @@ flowchart LR
   worker -->|"read and commit content/ as the App"| repo
 
   repo -. "push to master" .-> ci
-  ci -. "deploy.yml: validate, check, build, generate-pages" .-> dist
+  ci -. "deploy.yml: e2e first, then validate, check, build, generate-pages" .-> dist
   ci -. "api.yml: test job, then deploy job on master only" .-> worker
   ci -. "a failed or timed-out master run opens an issue" .-> repo
 ```
@@ -53,8 +53,9 @@ flowchart LR
 
 | Workflow | Runs on | Does | Deploys to |
 |---|---|---|---|
-| [`ci.yml`](../../.github/workflows/ci.yml) | every pull request, manual | job `changes`: decides whether the browser check is needed; job `check`: setup, `validate` (schemas only), `check` (typecheck + vitest, which includes the model rules), `build`; job `e2e`: the Playwright browser check of the built demo page, skipped (and reported as skipped) on a pull request that changes only `docs/` or `.md` files | nothing |
-| [`deploy.yml`](../../.github/workflows/deploy.yml) | push to `master` (merged PRs and every save from the page), manual | the same checks, then `build` with `VITE_API` = repo variable `API_URL` | GitHub Pages (skips with a notice until Pages is on; fails instead once the repo variable `PAGES_DEPLOY_REQUIRED` is `true`). A failed or timed-out run opens the issue \
+| [`ci.yml`](../../.github/workflows/ci.yml) | every pull request, manual | job `changes`: decides whether the browser check is needed; job `check`: setup, `validate` (schemas only), `check` (typecheck + vitest, which includes the model rules), `build`; job `e2e`: calls `e2e.yml`, skipped (and reported as skipped) on a pull request that changes only `docs/` or `.md` files | nothing |
+| [`e2e.yml`](../../.github/workflows/e2e.yml) | called by `ci.yml` and `deploy.yml`, manual | the Playwright browser check of the built demo page (reading and edit mode, headless Chromium), in the container `mcr.microsoft.com/playwright:v<version>-noble`, whose `<version>` must equal `@playwright/test` in `package.json` | nothing |
+| [`deploy.yml`](../../.github/workflows/deploy.yml) | push to `master` (merged PRs and every save from the page), manual | job `e2e` (calls `e2e.yml` on the commit being deployed), then job `build`, which needs it: the same checks, then the build with `VITE_API` = repo variable `API_URL` | GitHub Pages (skips with a notice until Pages is on; fails instead once the repo variable `PAGES_DEPLOY_REQUIRED` is `true`). A failed or timed-out run opens the issue \
 | [`api.yml`](../../.github/workflows/api.yml) | pull request or push to `master` touching `worker/**`, `src/core/**`, `schema/*.schema.json`, `scripts/build-worker-validators.mjs`, `package.json`, `package-lock.json`, `tsconfig.json` or the workflow itself; manual | job `test` (no secrets, always runs): typecheck and the worker tests. Job `deploy` (needs `test`, `master` pushes only, the only job that reads secrets): `wrangler deploy` with the App and session secrets | Cloudflare Worker (the `deploy` job skips with a notice until the secrets are set; fails instead once the repo variable `API_DEPLOY_REQUIRED` is `true`). A failed or timed-out `master` run opens the issue \
 
 Without `VITE_API` (local `npm run dev`, CI builds, forks) the page never talks to the Worker: edits stay in
@@ -67,6 +68,6 @@ Without `VITE_API` (local `npm run dev`, CI builds, forks) the page never talks 
 - [worker/wrangler.toml](../../worker/wrangler.toml) — route, `[vars]` (`REPO`, `BRANCH`, `OWNER_ID`, `SITE_URLS`), KV and rate-limit bindings
 - [worker/src/index.ts](../../worker/src/index.ts), [worker/src/handler.ts](../../worker/src/handler.ts) — the API: `handler.ts` is the router; the routes are in `auth.ts`, `account.ts`, `timelines.ts` and `people.ts`, and the shared pieces in `types.ts`, `http.ts`, `github.ts` and `session.ts`; an unexpected error is logged (`logError`) and answered with a plain 500
 - [src/view/infobox.ts](../../src/view/infobox.ts), [src/view/links.ts](../../src/view/links.ts) — the globe iframe and the wiki excerpt
-- [.github/workflows/](../../.github/workflows) — `ci.yml`, `deploy.yml`, `api.yml`
+- [.github/workflows/](../../.github/workflows) — `ci.yml`, `e2e.yml`, `deploy.yml`, `api.yml`
 - [.github/actions/setup/action.yml](../../.github/actions/setup/action.yml) — the setup every job runs after its checkout: Node 22 with the npm cache, then `npm ci` (optional `install-args`)
 - [docs/backend.md](../backend.md) — secrets, variables (including the two `…_DEPLOY_REQUIRED` switches) and one-time setup

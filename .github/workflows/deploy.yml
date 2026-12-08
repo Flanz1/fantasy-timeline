@@ -1,9 +1,10 @@
 name: Deploy
 
-# Builds the site and publishes it to GitHub Pages on every push to master: code merged through a pull request, and
-# every timeline saved from the page (the timeline API commits it to content/). Does nothing until Pages is switched
-# on for the repository (docs/backend.md); once the variable PAGES_DEPLOY_REQUIRED is "true", a master run that cannot
-# deploy fails instead of passing with a notice.
+# Runs the browser check (e2e.yml), then builds the site and publishes it to GitHub Pages on every push to master:
+# code merged through a pull request, and every timeline saved from the page (the timeline API commits it to
+# content/). Does nothing until Pages is switched on for the repository (docs/backend.md); once the variable
+# PAGES_DEPLOY_REQUIRED is "true", a master run that cannot deploy fails instead of passing with a notice. A failed or
+# timed-out run opens an issue (job report).
 on:
   push:
     branches: [master]
@@ -19,7 +20,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The browser check (e2e.yml, the same one pull requests run) on the commit being deployed; nothing is built or
+  # published until it passes. It runs even while Pages is off, which only costs a few minutes.
+  e2e:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/e2e.yml
+
   build:
+    needs: e2e
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -101,12 +110,12 @@ jobs:
   # it) and when a job was skipped on purpose (Pages not switched on yet, a run on another branch).
   # No checkout and no npm, so no third-party code runs next to a token that can write issues.
   report:
-    needs: [build, deploy]
+    needs: [e2e, build, deploy]
     # A job that hits its timeout-minutes ends "cancelled", not "failure", so count those too; !cancelled() still
     # keeps quiet when the whole run was cancelled (a newer push replacing a waiting run).
     if: >-
-      ${{ !cancelled() && github.ref == 'refs/heads/master' && (failure() || needs.build.result == 'cancelled' ||
-      needs.deploy.result == 'cancelled') }}
+      ${{ !cancelled() && github.ref == 'refs/heads/master' && (failure() || needs.e2e.result == 'cancelled' ||
+      needs.build.result == 'cancelled' || needs.deploy.result == 'cancelled') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -118,6 +127,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
           EVENT: ${{ github.event_name }}
+          E2E: ${{ needs.e2e.result }}
           BUILD: ${{ needs.build.result }}
           DEPLOY: ${{ needs.deploy.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -128,6 +138,7 @@ jobs:
             echo
             echo "| Job | Result |"
             echo "| --- | --- |"
+            echo "| e2e | $E2E |"
             echo "| build | $BUILD |"
             echo "| deploy | $DEPLOY |"
             echo

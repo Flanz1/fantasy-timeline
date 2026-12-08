@@ -103,7 +103,9 @@ secrets or three variables (the two tables in step 2) is missing. Without `API_U
 demo. Once both are live, set the two switches in step 2 so a skipped deploy on `master` fails the run instead of
 passing with a notice.
 
-A run of `deploy.yml` or `api.yml` on `master` that fails, or that times out, opens an issue (**Deploy failed** /
+`deploy.yml` builds and publishes only after the browser tests (`e2e.yml`, the same ones pull requests run) pass on
+the commit being deployed, so a failing browser test holds the site back and opens the issue below. A run of
+`deploy.yml` or `api.yml` on `master` that fails, or that times out, opens an issue (**Deploy failed** /
 **Timeline API deploy failed**), or comments on the one already open with that title, with a link to the run and the
 commit. Close the issue once a deploy has gone through. Pull requests never open one.
 
