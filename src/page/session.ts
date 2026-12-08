@@ -18,6 +18,7 @@ export class Session {
   #me: Me | null = null;
   #who = "";
   #timer = 0;
+  #generation = 0;
 
   constructor(private readonly timers: Timers = browserTimers) {}
 
@@ -57,13 +58,20 @@ export class Session {
 
   /** Runs `fn` after `ms`, replacing a timer that is still pending. */
   scheduleRenew(fn: () => void, ms: number): void {
-    this.cancelRenew();
+    this.timers.clear(this.#timer);
     this.#timer = this.timers.set(fn, ms);
   }
 
+  /** Stops renewing. Also invalidates a renewal that is already waiting for the API (see `renewGeneration`). */
   cancelRenew(): void {
+    this.#generation++;
     this.timers.clear(this.#timer);
     this.#timer = 0;
+  }
+
+  /** Changes whenever renewing is cancelled (sign-out, a newer keepFresh): a pending renewal that sees a new value must drop its result. */
+  get renewGeneration(): number {
+    return this.#generation;
   }
 
   /** Offline everyone edits their own copy; online it takes the owner or the edit permission. */
