@@ -16,7 +16,8 @@ browser ── GET timelines/<id>.json ─────────────�
 
 - `content/timelines/<id>.timeline.json` are the saved timelines; `content/access.json` is who may do what.
 - A reader never talks to the API: the page loads the copy the site was built with. Until a timeline has been saved
-  the site shows the bundled sample (`examples/inara.timeline.json`); the first **Save** puts it in `content/`.
+  the site shows the bundled sample (`content/timelines/inara.timeline.json`, built into the page); the first **Save**
+  puts it in `content/`.
 - Without `VITE_API` at build time (local `npm run dev`, a fork) the page is the old demo: edits stay in the browser.
 
 ## Signing in and permissions
