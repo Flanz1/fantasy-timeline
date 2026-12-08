@@ -42,6 +42,14 @@ describe("DocumentState", () => {
     expect(s.dirty).toBe(false);
   });
 
+  it("remembers the version the changes started from, when it has the document", () => {
+    const s = new DocumentState(fixture("a"), "a");
+    expect(s.started).toBeNull();
+    const v = fixture("a");
+    s.noteStarted(v);
+    expect(s.started).toBe(v);
+  });
+
   it("opening a version pairs the base with the page's timeline and takes dirty from the draft", () => {
     const s = new DocumentState(fixture("a"), "a");
     s.markUnsaved();
