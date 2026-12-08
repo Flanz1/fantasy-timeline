@@ -18,6 +18,8 @@ function setup() {
   let doc = base();
   let resolved: Resolved = resolveDoc(doc);
   const sets: { transient: boolean }[] = [];
+  const validity: (string | null)[] = [];
+  let editor!: Editor;
   let selection: { type: "event"; id: string } | null = null;
   const view = {
     get resolved() {
@@ -42,15 +44,15 @@ function setup() {
       sets.push({ transient });
     },
     onHistory() {},
-    onValidity() {},
+    onValidity: () => void validity.push(editor.blocker()),
     toast() {},
     askText: async () => null,
   } as unknown as EditorHost;
-  const editor = new Editor(host);
+  editor = new Editor(host);
   const grab = (edge?: "start" | "end") => editor.down({ type: "event", id: "a", edge } as Hit, 905, 0, { shiftKey: false } as PointerEvent)!;
   /** Unsaved = some non-transient setDoc happened. */
   const saved = () => sets.some((s) => !s.transient);
-  return { editor, grab, getDoc: () => doc, saved, sets };
+  return { editor, validity, view, grab, getDoc: () => doc, saved, sets };
 }
 
 describe("resizing an event", () => {
@@ -115,5 +117,43 @@ describe("moving an event", () => {
     const t = setup();
     t.grab().cancel();
     expect(t.sets).toEqual([]);
+  });
+});
+
+describe("Save blocker", () => {
+  // The Name input sets nameInvalid when it is emptied (it needs a DOM); the transitions after that are what is tested here.
+  const cleared = (t: ReturnType<typeof setup>) => void ((t.editor as unknown as { nameInvalid: boolean }).nameInvalid = true);
+
+  it("is off for a named document and on while a Name is cleared", () => {
+    const t = setup();
+    expect(t.editor.blocker()).toBeNull();
+    cleared(t);
+    expect(t.editor.blocker()).toMatch(/needs a name/);
+  });
+
+  it("is lifted, with a notice, when the selection moves on and the form is rebuilt", () => {
+    const t = setup();
+    cleared(t);
+    t.view.select(null);
+    expect(t.editor.render()).toBe(false);
+    expect(t.editor.blocker()).toBeNull();
+    expect(t.validity).toEqual([null]);
+  });
+
+  it("is lifted, with a notice, by clearInvalid (leaving edit mode) and by reset", () => {
+    const t = setup();
+    cleared(t);
+    t.editor.clearInvalid();
+    expect(t.validity).toEqual([null]);
+    cleared(t);
+    t.editor.reset();
+    expect(t.editor.blocker()).toBeNull();
+    expect(t.validity).toEqual([null, null]);
+  });
+
+  it("stays on while the document has a blank name", () => {
+    const t = setup();
+    t.editor.commit({ ...t.getDoc(), events: [{ id: "a", name: " ", start: "900PA" }] });
+    expect(t.editor.blocker()).not.toBeNull();
   });
 });
