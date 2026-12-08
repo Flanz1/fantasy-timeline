@@ -58,9 +58,14 @@ export class DocumentState {
     this.#editing = on;
   }
 
-  /** The page shows another document (an edit, undo, discard, reset, or the version just opened). */
+  /** The page shows another document (an edit, undo, discard, reset, or the version just opened). Swapping the whole document goes through src/page/swap.ts, which also clears the undo history. */
   replaceDoc(next: TimelineDoc): void {
     this.#doc = next;
+  }
+
+  /** The document shown has no changes to save: it is a saved version. */
+  markSaved(): void {
+    this.#dirty = false;
   }
 
   /** A change was made online: it becomes a draft until Save sends it. */
