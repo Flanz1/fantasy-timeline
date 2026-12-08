@@ -17,7 +17,7 @@ flowchart TB
   view["src/view/<br/>timeline, layout, draw, hit, input, infobox, links, ticks, scale"]
   lib["src/lib/<br/>dom, embed-theme"]
   core["src/core/<br/>types, calendar, model, filter, access"]
-  worker["worker/src/<br/>handler, check, crypto, ratelimit"]
+  worker["worker/src/<br/>handler, auth, account, timelines, people,<br/>session, github, http, types, check, crypto, ratelimit"]
   gen["worker/src/generated/<br/>validators.js"]
   schema[("schema/*.schema.json")]
   content[("content/timelines/*.json")]
