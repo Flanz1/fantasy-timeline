@@ -3,7 +3,7 @@
 
 import { ApiError, type Api, type Me, type People, type Waiting } from "../api/client";
 import { PERMISSIONS, type Permission } from "../core/access";
-import { h } from "../view/dom";
+import { h } from "../lib/dom";
 import { buildDialog, openDialog } from "./dialog";
 import { showSnackbar } from "./snackbar";
 

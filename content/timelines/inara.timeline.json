@@ -4182,6 +4182,16 @@
       "wiki": "Nation Entries/Underland Realms/Dwarven/Daban-Kol"
     },
     {
+      "id": "torvald-i-the-tall-takes-power-as-the-first-lord-of",
+      "name": "Torvald I \"the Tall\" takes power at Weidhill as the first Lord of Korsfall, founding the House von Weide",
+      "start": "262PA",
+      "track": "ilrakhan",
+      "category": "founding",
+      "importance": 3,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Torvald I",
+      "summary": "He took power two years after the Breaking of the Circle; the von Weide ruled the realm of Korsfall until 469PA."
+    },
+    {
       "id": "gethric-teachings-are-spreading-beyond-vihr-in-meadland",
       "name": "Gethric Teachings are spreading beyond Vihr in Meadland, Urland and Grachy",
       "start": "263PA",
@@ -4836,6 +4846,26 @@
       "wiki": "Nation Entries/Nations of Behera/Elven Nations/Elbae"
     },
     {
+      "id": "berngrader-peace",
+      "name": "Berngrader Peace: Thorsten I of Korsfall ends the rising of the Ralfantites in the Drakeshills, and their leader, the wizard Kanman Goldbeard, becomes the first Court Magus of Korsfall",
+      "start": "330PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten I#The Berngrader Peace",
+      "summary": "Thorsten I met Kanman Goldbeard at Berngrad and negotiated a peaceful end to the rising, opening the hills of central Meadland to the mines and roads of the Crown."
+    },
+    {
+      "id": "the-first-all-crowns-horse-race-is-held-under-thorsten",
+      "name": "The first All-Crowns horse race is held under Thorsten I",
+      "start": "330PA",
+      "track": "ilrakhan",
+      "category": "peoples",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten I#Court and the All-Crowns",
+      "summary": "The race is still held every year in the first week of spring."
+    },
+    {
       "id": "karajal-founds-the-school-of-insight-at-alparak",
       "name": "Karajal founds the School of Insight at Alparak",
       "start": "331PA",
@@ -4998,7 +5028,27 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1,
-      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Medlan"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#Accession and the war with Medlan"
+    },
+    {
+      "id": "ardol-iii-of-gisvale-bests-a-host-of-medlan-at-the",
+      "name": "Ardol III of Gisvale bests a host of Medlan at the Battle of Garingen and enters a truce with Toskar",
+      "start": "348PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#Accession and the war with Medlan",
+      "summary": "The victory was not great enough to win back the Highlands, which were left to their lord while Ardol turned east."
+    },
+    {
+      "id": "ardol-iii-marries-ulvina-of-barland-lady-of-the-lands",
+      "name": "Ardol III marries Ulvina of Barland, lady of the lands of the Bend",
+      "start": "348PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#Ulvina of Barland",
+      "summary": "The wealth of Barland helped Ardol pay for his wars, and Ulvina became one of the most beloved queens of Gisvale."
     },
     {
       "id": "niedrest-grows-around-pale-rock-castle",
@@ -5014,7 +5064,27 @@
       "start": "352PA",
       "track": "ilrakhan",
       "importance": 1,
-      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#The Ironbelly wars"
+    },
+    {
+      "id": "siegmar-iii-becomes-king-of-korsfall",
+      "name": "Death of Wilhelm I, Siegmar III becomes King of Korsfall",
+      "start": "354PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar III",
+      "summary": "The sixth ruler of the House von Weide, he reigned until his death in 382PA."
+    },
+    {
+      "id": "ardol-iii-takes-gitrad-the-last-stronghold-of-the",
+      "name": "Ardol III takes Gitrad, the last stronghold of the Ironbelly Overclan, and wins the Amulet of the Vale",
+      "start": "355PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#The Ironbelly wars",
+      "summary": "The siege ended the war with the Ironbelly; every descendant of Ardol wore the Amulet as a sign of righteous rule."
     },
     {
       "id": "the-maelzad-of-tintarol-lands-on-the-north-western",
@@ -5052,6 +5122,16 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Black Tanya"
     },
     {
+      "id": "redstone-hall-the-first-gethric-church-of-korsfall-is",
+      "name": "Redstone Hall, the first Gethric church of Korsfall, is raised in the Kor quarter on land granted by Siegmar III",
+      "start": "363PA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar III#The Candleflame comes to Korsfall",
+      "summary": "The Gethric merchants and boatmen of the city built it of a red stone; it still stands as Redstone Church."
+    },
+    {
       "id": "death-of-toskar-lord-of-the-highlands-his-son-hadmar",
       "name": "Death of Toskar, Lord of the Highlands, his son Hadmar becomes Lord of Medlan",
       "start": "366PA",
@@ -5078,6 +5158,16 @@
       "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
     },
     {
+      "id": "gisdol-the-blue-prince-rebels-against-his-father-ardol",
+      "name": "Gisdol \"the Blue Prince\" rebels against his father Ardol III of Gisvale and dies a captive of the Kranmen in the moors",
+      "start": "374PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#The rebellions of his sons",
+      "summary": "The eldest of Ardol's sons fled into the moors after his host was beaten."
+    },
+    {
       "id": "the-kingdom-of-korsfall-declares-war-on-the-king-of",
       "name": "The Kingdom of Korsfall declares war on the King of Rulais over the du Garam inheritance",
       "start": "375PA",
@@ -5085,6 +5175,16 @@
       "category": "war",
       "importance": 1,
       "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
+    },
+    {
+      "id": "gisling-and-eorming-the-princes-of-gisvale-rise",
+      "name": "Gisling and Eorming, the Princes of Gisvale, rise against their father Ardol III and are held at the Bald Tower in the Trinmo",
+      "start": "376PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#The rebellions of his sons",
+      "summary": "Only the pleas of Queen Ulvina moved the king to release them in his last years."
     },
     {
       "id": "vihri-league-of-lords-is-formed",
@@ -5102,6 +5202,16 @@
       "track": "ilrakhan",
       "importance": 1,
       "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
+    },
+    {
+      "id": "death-of-ardol-iii-gisling-ii-becomes-king-of-gisvale",
+      "name": "Death of Ardol III, Gisling II becomes King of Gisvale",
+      "start": "378PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#Death, Succession and Legacy",
+      "summary": "Gisling II was the last of the Warrior Kings; Ardol III left Gisvale the largest and richest realm of Meadland."
     },
     {
       "id": "the-ancient-cult-of-volok-has-fully-merged-with-local",
@@ -5130,12 +5240,12 @@
     },
     {
       "id": "feast-of-dragons-dagrin-longhand-of-korsfall-slays",
-      "name": "Feast of Dragons, Dagrin \"Longhand\" of Korsfall slays Lerran du Argon, King of Rulais",
+      "name": "Feast of Dragons in the Latwater Gorge, Dagrin \"Longhand\" of Korsfall, Master of the Brethren of the Sword, slays Lerran du Argon, King of Rulais",
       "start": "381PA",
       "track": "ilrakhan",
       "category": "war",
       "importance": 2,
-      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar III#The war with Rulais"
     },
     {
       "id": "korsfall-conquers-dirneux-thierry-du-jera-is-declared",
@@ -5659,6 +5769,16 @@
       "wiki": "Nation Entries/Underland Realms/Drow/Tur Filash"
     },
     {
+      "id": "siegmar-iv-of-korsfall-almost-drowns-in-lake-rog-and",
+      "name": "Siegmar IV of Korsfall almost drowns in Lake Rog, and the Stagshelm of the von Weide is lost",
+      "start": "451PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Torvald I#The Stagshelm",
+      "summary": "The antlered helm of Torvald I is rumoured to lie still on the bottom of the lake."
+    },
+    {
       "id": "golden-age-of-urland",
       "name": "Golden Age of Urland",
       "start": "454PA",
@@ -6046,6 +6166,16 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Othir Nations/Cimfon"
     },
     {
+      "id": "king-karl-i-von-kor-disbands-the-brethren-of-the-sword",
+      "name": "King Karl I von Kor disbands the Brethren of the Sword by force",
+      "start": "493PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Torvald I#Ecksgram",
+      "summary": "The order formed to guard the sword Ecksgram had grown too powerful for the new dynasty."
+    },
+    {
       "id": "with-the-last-recognised-dunling-dying-the-royal-line",
       "name": "With the last recognised Dunling dying, the Royal line of Urland ends",
       "start": "494PA",
@@ -6156,7 +6286,7 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 2,
-      "wiki": "Religions/Gethric Faith/The Saints/Kasimir"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Vihri Royals/Boris Szinmo#The Boris Uprising"
     },
     {
       "id": "death-of-marlina-i",
@@ -6181,7 +6311,7 @@
       "start": "505PA",
       "track": "ilrakhan",
       "importance": 1,
-      "wiki": "Cities, Locations & Wonders/Cities/Vihri Cities/Zavlech"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Vihri Royals/Boris Szinmo#Death"
     },
     {
       "id": "roygviil-concedes-and-cedes-vast-stretches-of-land-to",
@@ -9265,6 +9395,16 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Trykkerogi Nations/Bykmali Nations/Vignasoya"
     },
     {
+      "id": "death-of-gisela-ii-margaret-i-becomes-queen-of-meadrath",
+      "name": "Death of Gisela II, Margaret I becomes Queen of Meadrath",
+      "start": "772PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Gisela II",
+      "summary": "Gisela II had reigned since 704PA, over 68 years."
+    },
+    {
       "id": "gelmsburg-attacks-eldmar-in-the-war-of-90-days-war-ends",
       "name": "Gelmsburg attacks Eldmar in the war of 90 days, war ends inconclusively after the Battle of Silverfields and the Death of George the Brave",
       "start": "773PA",
@@ -9372,6 +9512,16 @@
       "category": "war",
       "importance": 1,
       "wiki": "Nation Entries/Nations of Ilrakhan/Trykkerogi Nations/Bykmali Nations/Juelfluk"
+    },
+    {
+      "id": "death-of-margaret-i-gildher-iii-becomes-king-of",
+      "name": "Death of Margaret I, Gildher III becomes King of Meadrath, his twin Kilean claims the throne",
+      "start": "779PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath",
+      "summary": "The quarrel of the twins led to the Twins War of 780PA."
     },
     {
       "id": "twins-war",
