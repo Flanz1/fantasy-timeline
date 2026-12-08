@@ -10,13 +10,14 @@ export interface Edge {
 }
 
 /** `import … from`, `export … from` (with `type`), a bare `import "…"`, and a dynamic `import("…")`. */
-const IMPORT = /^\s*(import|export)\s+(type\s+)?([^'";]*?)\s*from\s*["']([^"']+)["']|^\s*import\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/gm;
+const IMPORT = /^\s*(import|export)\s+(type\s+)?([^'";]*?)\s*from\s*["']([^"']+)["']|^\s*import\s*["']([^"']+)["']|import\(\s*(?:\/\*[\s\S]*?\*\/\s*)*["']([^"']+)["']\s*\)/gm;
 
 /**
  * Comments that start a line (`// …` and `/* … *\/` blocks) are blanked so a commented-out import is not read as an
- * edge. Only line-leading ones: a `/*` inside a string (a glob like "src/**\/*.ts") must not eat real code.
+ * edge, and so is a trailing `// …` (after a `:` or a quote it is part of a URL or string, e.g. "https://x"). Block comments
+ * are blanked only at the start of a line: a `/*` inside a string (a glob like "src/**\/*.ts") must not eat real code.
  */
-const COMMENTS = /^\s*\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm;
+const COMMENTS = /^\s*\/\*[\s\S]*?\*\/|^\s*\/\/.*$|(?<=^|[^:'"`\\])\/\/.*$/gm;
 
 /** `text` without its line-leading comments. */
 export const withoutComments = (text: string): string => text.replace(COMMENTS, "");
@@ -43,7 +44,7 @@ export function importsOf(file: string, text: string, known: ReadonlySet<string>
     const spec = m[4] ?? m[5] ?? m[6];
     if (!spec?.startsWith(".")) continue;
     const raw = normalize([...dir, ...spec.split("?")[0].split("/")]);
-    const to = [raw, `${raw}.ts`, `${raw}/index.ts`].find((c) => known.has(c)) ?? raw;
+    const to = [raw, `${raw}.ts`, `${raw}/index.ts`, raw.replace(/\.js$/, ".ts")].find((c) => known.has(c)) ?? raw;
     const braces = /^\{([^}]*)\}$/.exec((m[3] ?? "").trim());
     const items = braces ? braces[1].split(",").map((s) => s.trim()).filter(Boolean) : [];
     const allTypes = items.length > 0 && items.every((s) => s.startsWith("type "));
