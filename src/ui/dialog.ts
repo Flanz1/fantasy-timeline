@@ -49,7 +49,10 @@ export function confirmDialog(opts: { title: string; message: string; action: st
   return new Promise((resolve) => {
     const { dlg, body, foot } = buildDialog(opts.title);
     body.append(h("p", null, opts.message));
-    if (opts.details?.length) body.append(h("p", null, h("b", null, opts.detailsTitle ?? "Details")), h("ul", null, ...opts.details.map((d) => h("li", null, d))));
+    if (opts.details?.length) {
+      const id = `dlg-details-${++count}`;
+      body.append(h("p", { id }, h("b", null, opts.detailsTitle ?? "Details")), h("ul", { "aria-labelledby": id }, ...opts.details.map((d) => h("li", null, d))));
+    }
     foot.append(
       h("button", { type: "button", class: "text", autofocus: true, onclick: () => dlg.close("") }, "Cancel"),
       h("button", { type: "submit", value: "ok", class: opts.danger ? "danger" : "" }, opts.action),
