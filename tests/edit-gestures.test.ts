@@ -19,7 +19,6 @@ function setup() {
   let resolved: Resolved = resolveDoc(doc);
   const sets: { transient: boolean }[] = [];
   const validity: (string | null)[] = [];
-  let editor!: Editor;
   let selection: { type: "event"; id: string } | null = null;
   const view = {
     get resolved() {
@@ -48,7 +47,7 @@ function setup() {
     toast() {},
     askText: async () => null,
   } as unknown as EditorHost;
-  editor = new Editor(host);
+  const editor = new Editor(host);
   const grab = (edge?: "start" | "end") => editor.down({ type: "event", id: "a", edge } as Hit, 905, 0, { shiftKey: false } as PointerEvent)!;
   /** Unsaved = some non-transient setDoc happened. */
   const saved = () => sets.some((s) => !s.transient);
