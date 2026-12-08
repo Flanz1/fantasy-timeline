@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { frameOrigin, themeMessage } from "../src/lib/theme-forward";
+import { frameOrigin, themeMessage } from "../src/shared/theme-forward";
 import { GLOBE_MAX_YEAR, globeUrl, wikiExcerpt } from "../src/view/links";
 
 describe("wikiExcerpt content host", () => {

@@ -1,15 +1,15 @@
 // Light/dark theme: the page's own button and system following, and the embedded host-page colours (globe embed rules).
 // setupTheme() runs where the theme code used to sit in main.ts; its wire functions run where the handlers used to.
 
-import { parseThemeMessage, themeParams, themeVars } from "../lib/embed-theme";
-import { frameOrigin, themeMessage } from "../lib/theme-forward";
+import { parseThemeMessage, themeParams, themeVars } from "../shared/embed-theme";
+import { frameOrigin, themeMessage } from "../shared/theme-forward";
 import { setIcon } from "../ui/icons";
 import type { TimelineView } from "../view/timeline";
 import { $, embedded, root, THEME_STORE } from "./env";
 
 export function setupTheme() {
   // The page itself: light or dark follows the system, the sun/moon button overrides it, ?theme= pins it for one visit.
-  // Embedded: the globe embed's rules (see lib/embed-theme.ts). index.html has already set the first value of either.
+  // Embedded: the globe embed's rules (see shared/embed-theme.ts). index.html has already set the first value of either.
 
   const systemDark = matchMedia("(prefers-color-scheme: dark)");
   const urlTheme = themeParams(location.search);
