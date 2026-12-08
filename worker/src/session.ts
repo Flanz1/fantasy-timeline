@@ -1,5 +1,6 @@
 /** Who is calling: the session token, the access list (cached per Worker instance), the waiting list, and what a person may do. */
-import { ACCESS_PATH, can, permissionsOf, type AccessFile, type Actor, type Permission } from "../../src/core/access";
+import { can, permissionsOf, type AccessFile, type Actor, type Permission } from "../../src/core/access";
+import { ACCESS_PATH } from "../../src/core/paths";
 import { verify } from "./crypto";
 import { clearInstallToken, readFile } from "./github";
 import { branchOf, ownerId } from "./http";

@@ -42,7 +42,33 @@ interface MonthRt {
 const floorDiv = (a: number, b: number) => Math.floor(a / b);
 const mod = (a: number, b: number) => ((a % b) + b) % b;
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+/**
+ * The longest leap cycle the engine builds its year table for, on any timeline it opens (a copy saved in the browser
+ * too). The timeline API refuses to save anything near this long: see MAX_LEAP_YEARS in worker/src/check.ts.
+ */
 const MAX_LEAP_CYCLE = 1_000_000;
+
+/** The parts of a leap rule: "4,!100,400" is 4 on, 100 off, 400 on. A part that isn't a whole number gives NaN. */
+export function leapTokens(rule: string): { n: number; off: boolean }[] {
+  return rule.split(",").map((t) => {
+    const off = t.startsWith("!");
+    return { n: Number(off ? t.slice(1) : t), off };
+  });
+}
+
+/**
+ * How many years pass before leap rules repeat: the least common multiple of their numbers, starting from `cycle`.
+ * Numbers that aren't whole and at least 1 are skipped (the engine refuses them). Stops as soon as the cycle passes
+ * `cap`, so a long list of rules can't run the number up first, and returns that first value over `cap`.
+ */
+export function leapCycle(periods: Iterable<number>, cap: number, cycle = 1): number {
+  for (const n of periods) {
+    if (!Number.isInteger(n) || n < 1) continue;
+    cycle = (cycle * n) / gcd(cycle, n);
+    if (cycle > cap) return cycle;
+  }
+  return cycle;
+}
 
 interface BaseMonth {
   id?: string;
@@ -101,19 +127,13 @@ export class CalendarRt {
       if (!this.baseMonths.length) throw new DateError(`Calendar "${def.id}" has no months.`);
       for (const rule of def.leap ?? []) {
         const month = this.monthIndexByToken(String(rule.month));
-        const tokens = rule.rule.split(",").map((t) => {
-          const off = t.startsWith("!");
-          return { n: Number(off ? t.slice(1) : t), off };
-        });
+        const tokens = leapTokens(rule.rule);
         if (tokens.some((t) => !Number.isInteger(t.n) || t.n < 1)) {
           throw new DateError(`Calendar "${def.id}": leap rule "${rule.rule}" is not valid.`);
         }
-        for (const t of tokens) {
-          this.cycle = (this.cycle * t.n) / gcd(this.cycle, t.n);
-          // Checked as it grows, so a long list of rules can't run the number up first.
-          if (this.cycle > MAX_LEAP_CYCLE) {
-            throw new DateError(`Calendar "${def.id}": leap rules repeat only every ${this.cycle} years, which is too long.`);
-          }
+        this.cycle = leapCycle(tokens.map((t) => t.n), MAX_LEAP_CYCLE, this.cycle);
+        if (this.cycle > MAX_LEAP_CYCLE) {
+          throw new DateError(`Calendar "${def.id}": leap rules repeat only every ${this.cycle} years, which is too long.`);
         }
         this.leaps.push({ month, days: rule.days, tokens });
       }

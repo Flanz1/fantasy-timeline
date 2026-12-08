@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCalendars, parseDate, spanOf, type CalendarSet } from "../src/core/calendar";
+import { buildCalendars, leapCycle, leapTokens, parseDate, spanOf, type CalendarSet } from "../src/core/calendar";
 import { formatDay, formatRange, formatYear, toDateString } from "../src/core/format";
 import { resolveDoc } from "../src/core/model";
 import type { Calendar, TimelineDoc } from "../src/core/types";
@@ -134,6 +134,19 @@ describe("other calendars", () => {
       const p = g.partsOf(d);
       expect(g.yearStart(p.y) + p.month!.start + p.dayOfMonth! - 1).toBe(d);
     }
+  });
+
+  it("works out how long leap rules take to repeat, up to a cap", () => {
+    expect(leapTokens("4,!100,400")).toEqual([{ n: 4, off: false }, { n: 100, off: true }, { n: 400, off: false }]);
+    expect(leapCycle([4, 100, 400], 1_000)).toBe(400);
+    expect(leapCycle([4, 0, NaN, 1.5, 6], 1_000)).toBe(12);
+    expect(leapCycle([7, 11, 13, 17], 1_000)).toBe(1001); // Stops at the first value over the cap.
+    expect(leapCycle([3], 100, 4)).toBe(12);
+    // The engine's own cap: a cycle of exactly 1,000,000 years builds, one past it does not.
+    const leapEvery = (rule: string) => buildCalendars([{ id: "c", name: "C", kind: "fixed", months: [{ days: 1 }], leap: [{ month: 1, days: 1, rule }] }], "c");
+    expect(leapEvery("1000000").problems).toEqual([]);
+    expect(() => leapEvery("1000000,3")).toThrow('Calendar "c": leap rules repeat only every 3000000 years, which is too long.');
+    expect(() => leapEvery("4,0")).toThrow('Calendar "c": leap rule "4,0" is not valid.');
   });
 
   it("reports calendars that cannot be placed", () => {

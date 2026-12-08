@@ -1,9 +1,13 @@
-// The rules resolveDoc checks that JSON Schema cannot express (see the schema's top description), on every saved
-// timeline and one by one on a tiny made-up timeline.
+// The rules JSON Schema cannot express (see the schema's top description), on every file in content/ and one by one
+// on a tiny made-up timeline. npm run validate checks the same files against the schemas only.
 
 import { describe, expect, it } from "vitest";
+import access from "../content/access.json";
+import { checkAccessChange, type AccessFile } from "../src/core/access";
 import { resolveDoc } from "../src/core/model";
+import { timelineIdOf } from "../src/core/paths";
 import type { TimelineDoc } from "../src/core/types";
+import { timelineProblems } from "../worker/src/check";
 
 const saved = import.meta.glob<TimelineDoc>("../content/timelines/*.timeline.json", { eager: true, import: "default" });
 
@@ -14,6 +18,20 @@ describe("every timeline in content/timelines/", () => {
 
   it.each(Object.entries(saved))("%s resolves without issues", (_, doc) => {
     expect(resolveDoc(doc).issues).toEqual([]);
+  });
+
+  // The page and the API find a timeline by its file name, so its id must be that name.
+  it.each(Object.entries(saved))("%s is what the API would save under its file name", (file, doc) => {
+    const id = timelineIdOf(file.split("/").pop()!);
+    expect(id, "the file name isn't <id>.timeline.json").not.toBeNull();
+    expect(timelineProblems(doc, id!)).toEqual([]);
+  });
+});
+
+describe("content/access.json", () => {
+  it("is a list the owner could save (each account once)", () => {
+    const owner = { id: 0, login: "owner", owner: true, permissions: new Set<never>() };
+    expect(checkAccessChange(null, (access as AccessFile).users, owner, 0)).toBeNull();
   });
 });
 

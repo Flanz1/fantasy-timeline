@@ -1,10 +1,12 @@
-// src/core/types.ts and src/core/access.ts mirror schema/*.schema.json by hand. These checks fail when the two drift:
-// a field added on one side only fails here (schema) or in `tsc --noEmit` (types.ts), an enum value or a limit here.
+// src/core/types.ts, src/core/access.ts and SLUG in src/core/paths.ts mirror schema/*.schema.json by hand. These checks
+// fail when the two drift: a field added on one side only fails here (schema) or in `tsc --noEmit` (types.ts), an enum
+// value or a limit here.
 
 import { describe, expect, it } from "vitest";
 import timeline from "../schema/timeline.schema.json";
 import access from "../schema/access.schema.json";
-import { MAX_USERS, PERMISSIONS, SLUG, type AccessFile, type AccessUser } from "../src/core/access";
+import { MAX_USERS, PERMISSIONS, type AccessFile, type AccessUser } from "../src/core/access";
+import { SLUG } from "../src/core/paths";
 import type * as T from "../src/core/types";
 
 /** Every key of `X`, each listed once: tsc refuses the list when types.ts gains or loses a field. */
@@ -65,6 +67,12 @@ describe("types.ts has the enums of timeline.schema.json", () => {
   });
 });
 
+describe("paths.ts matches the timeline schema", () => {
+  it("SLUG is the schema's slug pattern", () => {
+    expect(SLUG.source).toBe(d.slug.pattern);
+  });
+});
+
 describe("access.ts matches the schemas", () => {
   const user = access.properties.users;
 
@@ -74,10 +82,6 @@ describe("access.ts matches the schemas", () => {
 
   it("MAX_USERS is the schema's maxItems", () => {
     expect(MAX_USERS).toBe(user.maxItems);
-  });
-
-  it("SLUG is the timeline schema's slug pattern", () => {
-    expect(SLUG.source).toBe(d.slug.pattern);
   });
 
   it("AccessFile and AccessUser have the schema's fields", () => {

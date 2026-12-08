@@ -1,8 +1,8 @@
 // Generates worker/src/generated/validators.js: the timeline and access JSON schemas compiled to plain functions,
 // because Cloudflare Workers can't compile schemas at run time (no eval).
 //
-//   npm run worker:validators             writes the file
-//   npm run worker:validators -- --check  fails if the committed file is out of date (tests/validators.test.ts runs this)
+// Run with: npm run worker:validators. tests/validators.test.ts imports generateValidators() and fails when the
+// committed file is out of date.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -11,7 +11,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import standaloneCode from "ajv/dist/standalone/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const VALIDATORS_FILE = path.join(ROOT, "worker/src/generated/validators.js");
+const VALIDATORS_FILE =path.join(ROOT, "worker/src/generated/validators.js");
 
 export function generateValidators() {
   // Formats are left out (the generated code would need ajv-formats at run time). The one the schemas use, "uri" on
@@ -45,18 +45,4 @@ ${code.replace(/^"use strict";\n?/, "")}
 `;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const code = generateValidators();
-  if (process.argv.includes("--check")) {
-    let cur = "";
-    try {
-      cur = readFileSync(VALIDATORS_FILE, "utf8");
-    } catch {
-      // Missing counts as out of date.
-    }
-    if (cur.replace(/\r\n/g, "\n") !== code) {
-      console.error("worker/src/generated/validators.js is out of date: run npm run worker:validators");
-      process.exit(1);
-    }
-  } else writeFileSync(VALIDATORS_FILE, code);
-}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) writeFileSync(VALIDATORS_FILE, generateValidators());
