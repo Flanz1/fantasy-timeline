@@ -12,6 +12,7 @@ Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook win
 - Never edit app logic (including API/state logic in `src/ui/` and `src/api/`), state management, data fetching, `schema/`, or dependencies—report needs to the user.
 
 ## Design & accessibility (required)
+- Architecture: `docs/architecture/` has the diagrams for this area (see its `README.md`). A PR that moves a boundary here updates its diagram in the same change.
 - Use existing design tokens and components; don't hardcode token values. Check all usages when editing shared components.
 - WCAG AA contrast (4.5:1 normal text, 3:1 large text/UI). Keyboard-reachable with visible focus. Semantic HTML first (ARIA only as needed). Meaningful alt text (or empty for decorative). Never convey state by color alone.
 

@@ -19,9 +19,9 @@ flowchart LR
   end
 
   subgraph cf["Cloudflare · timeline-api.garmeley.com"]
-    worker["Worker fantasy-timeline-api<br/>worker/src/index.ts → handler.ts"]
+    worker["Worker fantasy-timeline-api<br/>worker/src/index.ts → handler.ts<br/>routes in auth, account, timelines, people"]
     kv[("KV WAITING<br/>people waiting to be listed")]
-    rl[("rate limits<br/>RATE_LIMITER 300/min, AUTH_RATE_LIMITER 20/min")]
+    rl[("rate limits<br/>RATE_LIMITER 900/min, AUTH_RATE_LIMITER 20/min")]
   end
 
   subgraph gh["GitHub"]
@@ -52,7 +52,7 @@ flowchart LR
 
 | Workflow | Runs on | Does | Deploys to |
 |---|---|---|---|
-| [`ci.yml`](../../.github/workflows/ci.yml) | every pull request, manual | `npm ci`, `validate`, `check` (typecheck + vitest), `build` | nothing |
+| [`ci.yml`](../../.github/workflows/ci.yml) | every pull request, manual | job `check`: `npm ci`, `validate`, `check` (typecheck + vitest), `build`; job `e2e`: the Playwright browser check of the built demo page | nothing |
 | [`deploy.yml`](../../.github/workflows/deploy.yml) | push to `master` (merged PRs and every save from the page), manual | the same checks, then `build` with `VITE_API` = repo variable `API_URL` | GitHub Pages (skips with a notice until Pages is on) |
 | [`api.yml`](../../.github/workflows/api.yml) | push to `master` touching `worker/**`, `src/core/**`, `schema/*.schema.json` | worker tests, `wrangler deploy` with the App and session secrets | Cloudflare Worker (skips with a notice until the secrets are set) |
 
@@ -64,6 +64,6 @@ Without `VITE_API` (local `npm run dev`, CI builds, forks) the page never talks 
 - [index.html](../../index.html), [src/main.ts](../../src/main.ts) — the page; `API_URL` from `VITE_API` at `src/main.ts:34`
 - [scripts/generate-pages.mjs](../../scripts/generate-pages.mjs) — writes `dist/timelines/` and `dist/v/<id>/` after `vite build`
 - [worker/wrangler.toml](../../worker/wrangler.toml) — route, `[vars]` (`REPO`, `BRANCH`, `OWNER_ID`, `SITE_URLS`), KV and rate-limit bindings
-- [worker/src/index.ts](../../worker/src/index.ts), [worker/src/handler.ts](../../worker/src/handler.ts) — the API
+- [worker/src/index.ts](../../worker/src/index.ts), [worker/src/handler.ts](../../worker/src/handler.ts) — the API: `handler.ts` is the router; the routes are in `auth.ts`, `account.ts`, `timelines.ts` and `people.ts`, and the shared pieces in `types.ts`, `http.ts`, `github.ts` and `session.ts`
 - [src/view/infobox.ts](../../src/view/infobox.ts), [src/view/links.ts](../../src/view/links.ts) — the globe iframe and the wiki excerpt
 - [docs/backend.md](../backend.md) — secrets, variables and one-time setup
