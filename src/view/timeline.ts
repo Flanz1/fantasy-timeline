@@ -452,13 +452,16 @@ export class TimelineView {
     const ppu = this.ppu;
     const X = (day: number) => this.scale.toU(day) * ppu;
     const selId = this.selection?.type === "event" ? this.selection.id : null;
-    const order = [...events].sort(
-      (a, b) =>
-        Number(b.ev.id === selId) - Number(a.ev.id === selId) ||
-        (b.ev.importance ?? 3) - (a.ev.importance ?? 3) ||
-        Number(a.point) - Number(b.point) ||
-        a.start - b.start,
-    );
+    // Selecting must not move anything, so the selected event only jumps the queue
+    // when it would otherwise find no room and not be drawn at all.
+    const ordered = (first: string | null) =>
+      [...events].sort(
+        (a, b) =>
+          Number(b.ev.id === first) - Number(a.ev.id === first) ||
+          (b.ev.importance ?? 3) - (a.ev.importance ?? 3) ||
+          Number(a.point) - Number(b.point) ||
+          a.start - b.start,
+      );
     // Per lane and row, what is occupied, sorted by start. `body` is where the
     // marker or bar ends; anything beyond it is that event's label.
     interface Slot {
@@ -467,7 +470,7 @@ export class TimelineView {
       body: number;
       p: Placed;
     }
-    const rows: Slot[][][] = this.lanes.map((l) => Array.from({ length: l.rows }, () => []));
+    let rows: Slot[][][] = [];
     const indexFor = (row: Slot[], a: number): number => {
       let lo = 0;
       let hi = row.length;
@@ -479,7 +482,11 @@ export class TimelineView {
       return lo;
     };
 
-    this.placed = order.map((r) => {
+    const place = (order: REvent[]): Placed[] => {
+      rows = this.lanes.map((l) => Array.from({ length: l.rows }, () => []));
+      return order.map((r) => placeOne(r));
+    };
+    const placeOne = (r: REvent): Placed => {
       const lane = laneOf(r);
       const fitted = this.fitText(r.ev.name, MAX_LABEL);
       let xa: number;
@@ -525,7 +532,10 @@ export class TimelineView {
         put(i, at, body);
       }
       return p;
-    });
+    };
+
+    this.placed = place(ordered(null));
+    if (selId && this.placed.some((p) => p.r.ev.id === selId && p.row < 0)) this.placed = place(ordered(selId));
   }
 
   // ---- drawing --------------------------------------------------------------
