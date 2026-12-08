@@ -17,7 +17,7 @@ import { MAX_USERS, PERMISSIONS } from "../src/core/access";
 import { SLUG } from "../src/core/paths";
 
 /** The repository root as a path the compiler accepts ("C:/…/repo" on Windows too); this file is in tests/. */
-const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/(?=[A-Za-z]:)/, "").replace(/\/$/, "");
+const ROOT = decodeURIComponent(new URL("..", import.meta.url).pathname).replace(/^\/(?=[A-Za-z]:)/, "").replace(/\/$/, "");
 
 type Json = { [k: string]: unknown };
 const schema = (name: string): Json => ({ timeline, access })[name as "timeline" | "access"] as Json;
@@ -48,7 +48,7 @@ const schemaKeys = (ref: string) => {
 
 let api: API;
 let checker: Checker;
-let project: Project;
+let project: Project | undefined;
 let modules: Map<string, ReadonlyMap<string, Type>>;
 
 /** The exported types of a module, by name. */
@@ -104,6 +104,7 @@ function tsLiterals(file: string, typePath: string): (string | number)[] {
 }
 
 beforeAll(() => {
+  project = undefined; // a fresh snapshot per run
   api = new API({ cwd: ROOT });
   modules = new Map();
 });

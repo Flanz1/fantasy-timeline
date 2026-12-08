@@ -59,7 +59,12 @@ function broken(e: Edge): string | null {
  * globe lists its DOM files by hand; here the folders and the scan decide, so a new file is covered without a list.
  */
 const DOM_LAYERS = ["src/view", "src/edit", "src/ui", "src/page", "src/main.ts"];
-const DOM_GLOBALS = /\b(?:document|window|localStorage|sessionStorage)\.|\b(?:navigator|requestAnimationFrame|matchMedia|OffscreenCanvas|CanvasRenderingContext2D|HTML\w*Element)\b/;
+const DOM_GLOBALS = /\b(?:document|window|localStorage|sessionStorage)\??\.|\b(?:navigator|requestAnimationFrame|matchMedia|getComputedStyle|OffscreenCanvas|CanvasRenderingContext2D|DOMParser|ResizeObserver|MutationObserver|IntersectionObserver|HTML\w*Element|SVG\w*Element)\b/;
+
+/** Files in src/core and src/shared that are meant to use the DOM, each with the reason. src/core has none. */
+const DOM_ALLOWED: Record<string, string> = {
+  "src/shared/dom.ts": "the DOM helpers shared by the page's layers",
+};
 const usesDom = (text: string) => DOM_GLOBALS.test(withoutComments(text));
 const isDomFile = (path: string) => DOM_LAYERS.includes(layerOf(path) ?? "") || usesDom(raw[`../${path}`] ?? "");
 
@@ -103,6 +108,13 @@ describe("folder layering (docs/architecture/04-folder-dependencies.md)", () => 
       "src/view/c (type)",
       "src/view/e",
     ]);
+    // Inline comments inside a multi-line import, a block comment inside import(), a .js specifier for a .ts file.
+    expect(read(`import {
+  a, // don't break
+  b, // see https://x.y/z
+} from "../ui/x";`)).toEqual(["src/ui/x.ts"]);
+    expect(read(`const m = await import(/* @vite-ignore */ "./lazy2");`)).toEqual(["src/view/lazy2"]);
+    expect(importsOf("src/view/x.ts", `import { q } from "./q.js";`, new Set(["src/view/q.ts"])).map((e) => e.to)).toEqual(["src/view/q.ts"]);
     expect(read(`// import { a } from "./gone";\n/* import { b } from "./gone2"; */\nconst m = await import("./lazy");`)).toEqual(["src/view/lazy"]);
   });
 
@@ -121,12 +133,19 @@ describe("folder layering (docs/architecture/04-folder-dependencies.md)", () => 
   it("the Worker reaches no DOM file, directly or through src/core", () => {
     // Type-only imports are erased when the Worker is bundled, so only value imports are followed.
     expect(usesDom(`const el = document.createElement("div");`)).toBe(true);
+    expect(usesDom("const b = document?.body; localStorage?.getItem(k); new DOMParser(); getComputedStyle(e);")).toBe(true);
     expect(usesDom(`// document.title is not code\nconst x = 1;`)).toBe(false);
     const out = adjacency(EDGES.filter((e) => !e.typeOnly));
     const seen = reach(["worker/src/index.ts"], (f) => out.get(f) ?? []);
     expect(seen.has("worker/src/handler.ts")).toBe(true);
     expect(seen.has("src/core/access.ts")).toBe(true);
     expect([...seen].filter((f) => known.has(f) && isDomFile(f))).toEqual([]);
+  });
+
+  it("src/core and src/shared use no DOM, whether or not the Worker reaches them", () => {
+    const dom = files.filter((f) => ["src/core", "src/shared"].includes(layerOf(f.path)!) && !DOM_ALLOWED[f.path] && usesDom(f.text)).map((f) => f.path);
+    expect(dom).toEqual([]);
+    expect(Object.keys(DOM_ALLOWED).filter((f) => !known.has(f) || !usesDom(raw[`../${f}`]))).toEqual([]);
   });
 
   it("every known exception still exists (remove it from KNOWN when its fix lands)", () => {
