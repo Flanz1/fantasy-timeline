@@ -8,8 +8,9 @@ This repository holds the data format, the page, and the backend that lets peopl
 
 - [`schema/timeline.schema.json`](schema/timeline.schema.json) is the data format (JSON Schema 2020-12). Every field is described there.
 - [`content/timelines/inara.timeline.json`](content/timelines/inara.timeline.json) is the Inara timeline, built from wiki.garmeley.com and kept in step with it. The site shows it, and the local demo opens on it.
-- `src/core` is the calendar engine, `src/view` the timeline and info box, `src/edit` the edit mode, `src/ui` the dialogs, menu and snackbar, `src/css` the styles, `src/api` the page's side of the backend.
+- `src/core` is the calendar engine, `src/view` the timeline and info box, `src/edit` the edit mode, `src/ui` the widgets around it (dialogs, menu, snackbar, filter, legend, the People dialog, icons, the embed theme), `src/css` the styles, `src/api` the page's side of the backend.
 - `worker/` is the timeline API (sign-in, permissions, saving), `content/` the saved timelines and the access list. [`docs/backend.md`](docs/backend.md) explains how they fit together, the API, and the one-time setup.
+- [`docs/architecture/`](docs/architecture/README.md) has the diagrams: runtimes, folder dependencies, data flow, sign-in, save and the page's internals, plus the architecture review.
 - [`docs/design-guide.md`](docs/design-guide.md) is how it should look and behave: Material You, shared with editor.garmeley.com. [`AGENTS.md`](AGENTS.md) is how work on this repository is done.
 
 ## Running the demo
@@ -17,7 +18,7 @@ This repository holds the data format, the page, and the backend that lets peopl
 ```
 npm install
 npm run dev      # then open the address it prints
-npm run validate # the sample against the schema
+npm run validate # every timeline in content/ and the access list against the schemas
 npm run check    # types and tests
 npm run test:e2e # the browser check: builds, then reading and edit mode in headless Chromium
                  # (once: npx playwright install chromium)
