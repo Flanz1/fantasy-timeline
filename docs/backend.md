@@ -54,16 +54,23 @@ who saved sees it at once (signed in, the page reads the newest version from the
 ## API reference
 
 Base address `https://timeline-api.garmeley.com`. Authentication: `Authorization: Bearer <session token>` on every
-route except `/`, `/auth/*` and `OPTIONS`. Errors are JSON `{ "message": "…" }` with the HTTP status, except
-the `/auth/*` refusals, which are full-page visits and answer in plain text. CORS allows the
-origins in `SITE_URLS`. Rate limit per caller IP: 20 requests a minute on `/auth/*`, 900 a minute on the rest (`429`
-with `Retry-After: 60`).
+route except `/`, `/auth/*` and `OPTIONS`. Errors are JSON `{ "message": "…" }` with the HTTP status; an unexpected
+one is a `500` and is logged (Workers Logs) by the error's name, message and stack only, never the request or a token.
+CORS allows the origins in `SITE_URLS`. Rate limit per caller IP: 20 requests a minute on `/auth/*`, 900 a minute on
+the rest (`429` with `Retry-After: 60`).
+
+`/auth/*` are full-page visits, so a refused sign-in goes back to the site with `#signin-error=<reason>&nonce=<tab
+value>` (the page shows the reason) wherever the site's address is known and under `SITE_URLS`: GitHub declining,
+cancelling or not answering, a sign-in that took longer than its 10 minutes, a missing or malformed tab value (sent
+back without one, so the page ignores it), and the rate limit (the login's `return`, or the callback's `state` when
+the API signed it). Only when the address is unknown or not the site's is the answer a plain-text `400` (or the JSON
+`429`), never a redirect.
 
 | Method and path | Who | What |
 |---|---|---|
 | `GET /` | anyone | Plain-text hello. |
-| `GET /auth/login?return=&nonce=` | anyone | Starts GitHub sign-in. `return` must be under `SITE_URLS`; `remember=1` asks for the 30-day session. |
-| `GET /auth/callback` | anyone | Finishes sign-in and redirects to `return` with `#session=…&nonce=…` (or `#signin-error=…`). |
+| `GET /auth/login?return=&nonce=` | anyone | Starts GitHub sign-in. `return` must be under `SITE_URLS` (else plain-text `400`); `remember=1` asks for the 30-day session. |
+| `GET /auth/callback` | anyone | Finishes sign-in and redirects to `return` with `#session=…&nonce=…` (or `#signin-error=…&nonce=…`). A `state` the API didn't sign: plain-text `400`. |
 | `GET /session` | signed in | `{ id, login, owner, permissions, repo, branch }`. Not on the list: `403` with `notListed`, and they join the waiting list. |
 | `POST /session/refresh` | signed in | Renews a "Keep me signed in" session: `{ session, exp }`. Others come back unchanged. |
 | `GET /timelines` | listed | `[{ id, sha }]` on the branch. |
