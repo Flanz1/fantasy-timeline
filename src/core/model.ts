@@ -203,7 +203,11 @@ function checkReferences(doc: TimelineDoc, set: CalendarSet, bands: string[], is
 /** Two eras of one band that cover a common day. */
 function checkEraOverlaps(eras: REra[], issues: Issue[]): void {
   const byBand = new Map<string, REra[]>();
-  for (const e of eras) byBand.set(e.band, [...(byBand.get(e.band) ?? []), e]);
+  for (const e of eras) {
+    const list = byBand.get(e.band);
+    if (list) list.push(e);
+    else byBand.set(e.band, [e]);
+  }
   for (const [band, list] of byBand) {
     list.sort((a, b) => a.start - b.start);
     let last: REra | undefined;
@@ -217,19 +221,21 @@ function checkEraOverlaps(eras: REra[], issues: Issue[]): void {
 /** Events whose `parent` chain leads back to themselves. */
 function checkParentLoops(doc: TimelineDoc, issues: Issue[]): void {
   const parent = new Map(doc.events.map((e) => [e.id, e.parent] as const));
-  const reported = new Set<string>();
+  const done = new Set<string>();
   for (const ev of doc.events) {
-    if (!ev.parent || ev.parent === ev.id || reported.has(ev.id)) continue;
-    const chain: string[] = [ev.id];
-    for (let p: string | undefined = ev.parent; p !== undefined && parent.has(p); p = parent.get(p)) {
-      if (p === ev.id) {
-        for (const id of chain) if (!reported.has(id)) warn(issues, { kind: "event", id, message: "Its parent chain loops back to itself." });
-        for (const id of chain) reported.add(id);
+    const chain: string[] = [];
+    const at = new Map<string, number>();
+    for (let cur: string | undefined = ev.id; cur !== undefined && parent.has(cur) && !done.has(cur); cur = parent.get(cur)) {
+      const seen = at.get(cur);
+      if (seen !== undefined) {
+        // A loop of one is an event that is its own parent, which is an error already.
+        if (chain.length - seen > 1) for (const id of chain.slice(seen)) warn(issues, { kind: "event", id, message: "Its parent chain loops back to itself." });
         break;
       }
-      if (chain.includes(p)) break; // A loop that does not include this event; it is reported from one that does.
-      chain.push(p);
+      at.set(cur, chain.length);
+      chain.push(cur);
     }
+    for (const id of chain) done.add(id);
   }
 }
 
