@@ -141,5 +141,4 @@ file that is not a timeline.
 - Icon-only buttons have `aria-label` and `title`. Live status text uses `aria-live="polite"`.
 
 ## Checking a UI change
-Screenshots at 375, 768 and 1440 px in light and dark, before and after, in the PR. No element wider than the screen
-at 375 px. Edit mode changes run the full CI.
+Screenshots before and after at 375 px (mobile) and 1440 px (desktop) in the primary theme in the PR; add 768 px (tablet) and both light/dark themes when touching responsive layout or theme tokens. No element wider than the screen at 375 px. Edit mode changes must pass full CI on the PR.

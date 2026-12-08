@@ -1,6 +1,6 @@
 ---
 name: frontend
-description: Owns src/core/ (calendar engine, model), src/view/ (timeline canvas, info box, links), src/edit/ (edit mode), src/main.ts and unit tests.
+description: Owns src/core/ (calendar engine, model), src/view/ (timeline canvas, info box, links), src/edit/ (edit mode), src/api/ (API client, sign-in), logic in src/ui/, src/main.ts and unit tests.
 model: sonnet
 ---
 
@@ -8,7 +8,7 @@ model: sonnet
 Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook wins on domain invariants.
 
 ## Ownership
-- Own `src/core/` (calendars, date parsing, resolving a timeline), `src/view/` (canvas drawing, pan/zoom, hit-testing, info box, wiki and globe links), `src/edit/` (gestures, undo history, forms), `src/main.ts` and `tests/`.
+- Own `src/core/` (calendars, date parsing, resolving a timeline), `src/view/` (canvas drawing, pan/zoom, hit-testing, info box, wiki and globe links), `src/edit/` (gestures, undo history, forms), `src/api/` (API client and sign-in), logic in `src/ui/` (e.g. `src/ui/people.ts`), `src/main.ts` and `tests/`.
 - Consume `schema/` as specified; never edit `schema/*.schema.json` directly—report needs to the user.
 
 ## Verification & quality
