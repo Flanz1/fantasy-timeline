@@ -12516,7 +12516,7 @@
       "start": "900PA",
       "end": "927PA"
     },
-    "scale": "linear",
+    "scale": "log",
     "axis": {
       "calendar": "common"
     },
