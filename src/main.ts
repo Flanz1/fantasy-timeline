@@ -21,6 +21,7 @@ import { DocumentState } from "./page/document";
 import { $, API_URL, embedded, online, params, root } from "./page/env";
 import { pageTimelineId, published, type SaveState } from "./page/page";
 import { Session } from "./page/session";
+import { replaceDoc, type SwapOptions } from "./page/swap";
 import { setupTheme } from "./page/theme";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
 import { wireFilter } from "./ui/filter";
@@ -96,6 +97,9 @@ const editor = new Editor({
   toast: showSnackbar,
   askText,
 });
+
+/** Swaps the whole document (see src/page/swap.ts): the undo history and the unsaved flag are reset with it. */
+const swapDoc = (next: TimelineDoc, opts?: SwapOptions) => replaceDoc({ state: docState, editor, view }, next, opts);
 
 /** Every change lands here. The demo saves it in this browser; online it becomes a draft until Save sends it. */
 function save(): void {
@@ -301,9 +305,10 @@ $("reset").onclick = async () => {
     });
     if (!yes) return;
     clearDraft(docState.pageId);
-    docState.replaceDoc(structuredClone(loaded.doc));
-    view.select(null);
-    view.setDoc(docState.doc, { keepView: false });
+    swapDoc(structuredClone(loaded.doc), { fresh: true });
+    setSaveState(docState.base === null ? "sample" : "saved");
+    refreshTools();
+    renderPanel();
     await openLatest();
     return;
   }
@@ -319,10 +324,7 @@ $("reset").onclick = async () => {
   } catch {
     // Nothing was stored, so there is nothing to remove.
   }
-  docState.replaceDoc(structuredClone(live ?? (sample as unknown as TimelineDoc)));
-  view.select(null);
-  view.setDoc(docState.doc, { keepView: false });
-  editor.reset();
+  swapDoc(structuredClone(live ?? (sample as unknown as TimelineDoc)), { fresh: true });
   setSaveState("sample");
   renderPanel();
 };
@@ -355,12 +357,9 @@ async function openLatest(): Promise<void> {
   // A draft keeps the version it was started on, so saving it over a newer one asks first.
   docState.openedVersion(draft ? draft.base : (remote?.sha ?? null), !!draft);
   const next = draft?.doc ?? remote?.doc;
-  if (next) {
-    docState.replaceDoc(next);
-    view.setDoc(docState.doc);
-  }
+  if (next) swapDoc(next, { unsaved: !!draft });
+  else editor.reset();
   if (remote && docState.missingShown) $("banner").hidden = true;
-  editor.reset();
   setSaveState(docState.dirty ? "unsaved" : remote ? "saved" : "sample");
   refreshTools();
   renderPanel();

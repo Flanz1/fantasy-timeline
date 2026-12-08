@@ -35,6 +35,13 @@ describe("DocumentState", () => {
     expect(s.dirty).toBe(true);
   });
 
+  it("marking saved clears the unsaved flag", () => {
+    const s = new DocumentState(fixture("a"), "a");
+    s.markUnsaved();
+    s.markSaved();
+    expect(s.dirty).toBe(false);
+  });
+
   it("opening a version pairs the base with the page's timeline and takes dirty from the draft", () => {
     const s = new DocumentState(fixture("a"), "a");
     s.markUnsaved();
