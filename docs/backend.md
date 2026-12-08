@@ -23,7 +23,8 @@ browser ── GET timelines/<id>.json ─────────────�
 ## Signing in and permissions
 
 **Sign in…** in the top bar goes to GitHub and comes back with a session: a token the API signs with `SESSION_KEY`.
-It lasts 12 hours in that tab, or 30 days rolling with **Keep me signed in**. The person's GitHub token is never
+It lasts 12 hours in that tab, or 30 days rolling with **Keep me signed in**. The API renews either kind from now
+while it is still valid (`POST /session/refresh`); the page asks for it only for remembered sessions so far. The person's GitHub token is never
 kept; the API only learns their account id and username. Sign-in is off inside an iframe.
 
 | Permission | Lets someone |
@@ -54,26 +55,35 @@ who saved sees it at once (signed in, the page reads the newest version from the
 ## API reference
 
 Base address `https://timeline-api.garmeley.com`. Authentication: `Authorization: Bearer <session token>` on every
-route except `/`, `/auth/*` and `OPTIONS`. Errors are JSON `{ "message": "…" }` with the HTTP status, except
-the `/auth/*` refusals, which are full-page visits and answer in plain text. CORS allows the
-origins in `SITE_URLS`. Rate limit per caller IP: 20 requests a minute on `/auth/*`, 900 a minute on the rest (`429`
-with `Retry-After: 60`).
+route except `/`, `/auth/*` and `OPTIONS`. Errors are JSON `{ "message": "…" }` with the HTTP status; an unexpected
+one is a `500` and is logged (Workers Logs) by the error's name, message and stack only, never the request or a token.
+CORS allows the origins in `SITE_URLS`. Rate limit per caller IP: 20 requests a minute on `/auth/*`, 900 a minute on
+the rest (`429` with `Retry-After: 60`).
+
+`/auth/*` are full-page visits, so a refused sign-in goes back to the site with `#signin-error=<reason>&nonce=<tab
+value>` (the page shows the reason) wherever the site's address is known and under `SITE_URLS`: GitHub declining,
+cancelling or not answering, a sign-in that took longer than its 10 minutes, a missing or malformed tab value (sent
+back without one, so the page ignores it), and the rate limit (the login's `return`, or the callback's `state` when
+the API signed it). Only when the address is unknown or not the site's is the answer a plain-text `400` (or the JSON
+`429`), never a redirect.
 
 | Method and path | Who | What |
 |---|---|---|
 | `GET /` | anyone | Plain-text hello. |
-| `GET /auth/login?return=&nonce=` | anyone | Starts GitHub sign-in. `return` must be under `SITE_URLS`; `remember=1` asks for the 30-day session. |
-| `GET /auth/callback` | anyone | Finishes sign-in and redirects to `return` with `#session=…&nonce=…` (or `#signin-error=…`). |
+| `GET /auth/login?return=&nonce=` | anyone | Starts GitHub sign-in. `return` must be under `SITE_URLS` (else plain-text `400`); `remember=1` asks for the 30-day session. |
+| `GET /auth/callback` | anyone | Finishes sign-in and redirects to `return` with `#session=…&nonce=…` (or `#signin-error=…&nonce=…`). A `state` the API didn't sign: plain-text `400`. |
 | `GET /session` | signed in | `{ id, login, owner, permissions, repo, branch }`. Not on the list: `403` with `notListed`, and they join the waiting list. |
-| `POST /session/refresh` | signed in | Renews a "Keep me signed in" session: `{ session, exp }`. Others come back unchanged. |
+| `POST /session/refresh` | signed in | Renews a still-valid session from now: `{ session, exp }`. 30 days with "Keep me signed in", 12 hours without (it stays tab-only). |
 | `GET /timelines` | listed | `[{ id, sha }]` on the branch. |
 | `GET /timelines/<id>` | listed | `{ id, sha, doc }` as it is on the branch now. |
 | `PUT /timelines/<id>` | `edit` | Body `{ doc, base, message? }`; `base` is the `sha` last read, `null` for a new timeline. `201`/`200` with `{ id, sha, commit }`, `409` when the file moved on, `422` with `errors: […]` when the timeline is refused. |
 | `DELETE /timelines/<id>` | `delete` | Body `{ base }`. The file stays in the repository's history. |
 | `GET /access` | `users` | `{ users, sha, owner }`. |
-| `PUT /access` | `users` | Body `{ users: [{ id, permissions }], base }`. The API fills in the username GitHub has for a new id and who added them. |
+| `PUT /access` | `users` | Body `{ users: [{ id, permissions }], base }`; `base` is the `sha` last read (`null` when there is no list yet). The API fills in the username GitHub has for a new id and who added them. |
 | `GET /users/<login>` | `users` | A GitHub account by username: `{ id, login }`. People only. |
 | `GET /waiting`, `DELETE /waiting/<id>` | `users` | People who asked for access; dismiss one. |
+
+A `base` that isn't a 40-hex-digit SHA (or `null` where one is allowed) is refused with `400` "Bad base.".
 
 Bindings and settings (`worker/wrangler.toml`): `REPO`, `BRANCH`, `OWNER_ID`, `SITE_URLS` (vars); `APP_ID`,
 `APP_CLIENT_ID`, `APP_PRIVATE_KEY`, `APP_CLIENT_SECRET` (the GitHub App); `SESSION_KEY` (32+ characters; changing it

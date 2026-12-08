@@ -8,6 +8,15 @@ export const json = (status: number, body: unknown, headers: Record<string, stri
 
 export const text = (status: number, body: string) => new Response(body, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 
+/**
+ * Logs an error the API didn't expect (Workers Logs). Only the error's name, message and stack: never the request, its
+ * headers or body, or any token.
+ */
+export function logError(where: string, e: unknown): void {
+  if (e instanceof Error) console.error(`timeline API: ${where}`, e.name, e.message, e.stack);
+  else console.error(`timeline API: ${where}`, `(a thrown ${typeof e}, not an Error)`);
+}
+
 const allowedUrls = (env: Env) =>
   env.SITE_URLS.split(",")
     .map((s) => s.trim())
@@ -68,13 +77,13 @@ export async function readJson<T>(r: Response): Promise<T> {
 /** A saved timeline, as JSON. The sample is 9 KB; a thousand events are about 300 KB. */
 export const MAX_TIMELINE_BODY = 2 * 1024 * 1024;
 /** The largest JSON body the other routes take. */
-export const MAX_SMALL_BODY = 64 * 1024;
+const MAX_SMALL_BODY = 64 * 1024;
 
 /**
  * The request body as UTF-8 text, refused with 413 once it is over `maxBytes`: by its Content-Length header first, then
  * while it streams in, so a body that lies about (or leaves out) its length is never held in memory whole.
  */
-export async function readBodyText(req: Request, maxBytes: number): Promise<string> {
+async function readBodyText(req: Request, maxBytes: number): Promise<string> {
   const tooBig = "That request is too big.";
   if (Number(req.headers.get("Content-Length") ?? NaN) > maxBytes) throw new HttpError(413, tooBig);
   if (!req.body) return "";
@@ -111,6 +120,18 @@ export async function readObject(req: Request, maxBytes = MAX_SMALL_BODY): Promi
   }
   if (!v || typeof v !== "object" || Array.isArray(v)) throw new HttpError(400, "That request isn't a JSON object.");
   return v as Record<string, unknown>;
+}
+
+/**
+ * A request's `base`: the blob SHA (40 hex digits) the change builds on. With `orNull`, null (or left out) means "no
+ * file yet". Anything else is refused with 400 "Bad base.".
+ */
+export function baseOf(v: unknown, opts: { orNull: true }): string | null;
+export function baseOf(v: unknown): string;
+export function baseOf(v: unknown, opts: { orNull?: boolean } = {}): string | null {
+  if (opts.orNull && (v === null || v === undefined)) return null;
+  if (typeof v !== "string" || !/^[0-9a-f]{40}$/.test(v)) throw new HttpError(400, "Bad base.");
+  return v;
 }
 
 export function decodeParam(s: string): string {
