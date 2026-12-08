@@ -2,7 +2,7 @@
 
 import { formatDuration, formatRange, type CalendarRt, type Precision } from "../core/calendar";
 import type { REra, REvent, Resolved } from "../core/model";
-import { h } from "../lib/dom";
+import { h } from "../shared/dom";
 import { globeUrl, wikiExcerpt, wikiUrl } from "./links";
 import type { Selection } from "./timeline";
 
