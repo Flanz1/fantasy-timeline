@@ -11,14 +11,21 @@ import type { Session } from "./session";
  */
 export function keepFresh(session: Session, client: Pick<Api, "refresh">, token: string, store: { set(token: string): void }): void {
   session.cancelRenew();
+  const generation = session.renewGeneration;
   let current = token;
   const renew = async () => {
     if (needsRenewal(current)) {
+      let fresh: string | null = null;
       try {
-        current = await client.refresh();
-        store.set(current);
+        fresh = await client.refresh();
       } catch {
         // Offline or the API is down: try again later; the old token still works until it expires.
+      }
+      // Signed out, or a newer keepFresh took over, while the API was answering: drop the result.
+      if (session.renewGeneration !== generation) return;
+      if (fresh) {
+        current = fresh;
+        store.set(current);
       }
     }
     session.scheduleRenew(renew, renewCheckMs(current));
