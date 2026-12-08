@@ -15,9 +15,9 @@ browser ── GET timelines/<id>.json ─────────────�
 ```
 
 - `content/timelines/<id>.timeline.json` are the saved timelines; `content/access.json` is who may do what.
-- A reader never talks to the API: the page loads the copy the site was built with. Until a timeline has been saved
-  the site shows the bundled sample (`content/timelines/inara.timeline.json`, built into the page); the first **Save**
-  puts it in `content/`.
+- A reader never talks to the API: the page loads the copy the site was built with (`timelines/<id>.json`, written
+  by `scripts/generate-pages.mjs`). The Inara timeline (`content/timelines/inara.timeline.json`) is also bundled into
+  the page as the fallback when a build has no timelines.
 - Without `VITE_API` at build time (local `npm run dev`, a fork) the page is the old demo: edits stay in the browser.
 
 ## Signing in and permissions
@@ -54,8 +54,9 @@ who saved sees it at once (signed in, the page reads the newest version from the
 ## API reference
 
 Base address `https://timeline-api.garmeley.com`. Authentication: `Authorization: Bearer <session token>` on every
-route except `/`, `/auth/*` and `OPTIONS`. Errors are JSON `{ "message": "…" }` with the HTTP status. CORS allows the
-origins in `SITE_URLS`. Rate limit per caller IP: 20 requests a minute on `/auth/*`, 300 a minute on the rest (`429`
+route except `/`, `/auth/*` and `OPTIONS`. Errors are JSON `{ "message": "…" }` with the HTTP status, except
+the `/auth/*` refusals, which are full-page visits and answer in plain text. CORS allows the
+origins in `SITE_URLS`. Rate limit per caller IP: 20 requests a minute on `/auth/*`, 900 a minute on the rest (`429`
 with `Retry-After: 60`).
 
 | Method and path | Who | What |
@@ -139,8 +140,8 @@ the domain is set up, add that address to `SITE_URLS` (comma-separated) for the 
 ### 4. Deploy
 
 **Actions → Timeline API → Run workflow**, then **Actions → Deploy → Run workflow** (so the page is built with
-`API_URL`). Open the site, **Sign in…**, **Edit**, **Save**: the first save creates
-`content/timelines/inara.timeline.json`.
+`API_URL`). Open the site, **Sign in…**, **Edit**, **Save**: the save commits
+`content/timelines/inara.timeline.json` to `master`.
 
 ### 5. Branch rules
 
