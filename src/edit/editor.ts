@@ -5,7 +5,7 @@
 import { DateError, parseDate, spanOf, type DaySpan } from "../core/calendar";
 import { uniqueId, type REra, type REvent } from "../core/model";
 import type { DateValue, Era, TimelineDoc, TimelineEvent } from "../core/types";
-import { h } from "../lib/dom";
+import { h } from "../shared/dom";
 import { dateLines } from "../view/infobox";
 import { History } from "./history";
 import { unnamed } from "./names";
