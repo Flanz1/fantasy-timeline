@@ -12,14 +12,34 @@ permissions:
   contents: read
 
 jobs:
+  # The Playwright version package-lock.json installs, which the container image below must match exactly (the image
+  # holds the browser build that release expects). Read from the lockfile so a Dependabot bump moves the image too; it
+  # fails with an error annotation when the version can't be read (scripts/playwright-version.mjs).
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      playwright: ${{ steps.read.outputs.playwright }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            package-lock.json
+            scripts/playwright-version.mjs
+          sparse-checkout-cone-mode: false
+      # The runner's own Node is enough: no npm ci.
+      - id: read
+        run: node scripts/playwright-version.mjs
+
   e2e:
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Chromium and its system libraries come with the image, so there is no browser download or apt install per run
-    # (that step hung twice). The tag version must match @playwright/test in package.json exactly (the image holds the
-    # browser build that Playwright release expects): bump both together.
+    # (that step hung twice).
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v${{ needs.version.outputs.playwright }}-noble
       options: --ipc=host
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
