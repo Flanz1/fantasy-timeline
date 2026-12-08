@@ -77,7 +77,8 @@ export function timelineProblems(data: unknown, id: string): string[] {
   const limits = limitProblems(doc);
   if (limits.length) return limits;
   try {
-    const { issues } = resolveDoc(doc);
+    // Warnings (src/core/model.ts) never stop a save; only errors do.
+    const issues = resolveDoc(doc).issues.filter((i) => i.severity === "error");
     return issues.slice(0, MAX_PROBLEMS).map((i) => (i.id ? `${i.kind === "era" ? "Era" : "Event"} "${i.id}": ${i.message}` : i.message));
   } catch (e) {
     return [e instanceof Error ? e.message : "The timeline's calendars can't be worked out."];
