@@ -1,13 +1,20 @@
 // The timeline API (worker/src/handler.ts), run in Node against an in-memory GitHub: sign-in, sessions, who may do
 // what, and what a save must pass before it reaches the repository.
 
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import sample from "../content/timelines/inara.timeline.json";
+import timelineSchema from "../schema/timeline.schema.json";
 import type { AccessFile, Permission } from "../src/core/access";
+import { describeSchemaErrors } from "../src/core/schema-errors.js";
 import type { TimelineDoc } from "../src/core/types";
+import { MAX_SCHEMA_ERRORS, MAX_SCHEMA_LINE } from "../worker/src/check";
 import { sign } from "../worker/src/crypto";
 import { MAX_TIMELINE_BODY, handle, resetCaches, returnAllowed, type Env, type KV, type Session } from "../worker/src/handler";
+import { logError } from "../worker/src/http";
 import { resetRateLimits } from "../worker/src/ratelimit";
+import { HttpError } from "../worker/src/types";
 import { MockGitHub } from "./mock-github";
 
 const REPO = "someone/timelines";
@@ -40,7 +47,10 @@ let waiting: MemoryKV;
 let env: Env;
 let logged: MockInstance<typeof console.error>;
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 const doc = (over: Partial<TimelineDoc> = {}): TimelineDoc => ({ ...(structuredClone(sample) as unknown as TimelineDoc), ...over });
 const access = (users: [number, string, Permission[]][]): string => JSON.stringify({ users: users.map(([id, login, permissions]) => ({ id, login, permissions })) } satisfies AccessFile);
@@ -197,9 +207,13 @@ describe("sign-in", () => {
       expect(r.status, where).toBe(302);
       expect(r.headers.get("Location"), where).toBe(`${SITE}#signin-error=${encodeURIComponent("Couldn't reach GitHub to finish the sign-in. Try again.")}&nonce=${nonce}`);
     }
-    expect(logged).toHaveBeenCalledTimes(2);
+    expect(logged.mock.calls).toEqual([
+      ["timeline API: sign-in couldn't reach GitHub:", "TypeError"],
+      ["timeline API: sign-in couldn't reach GitHub:", "TypeError"],
+    ]);
     const args = logged.mock.calls.flat().map(String).join(" ");
-    expect(args).toContain("network connection lost");
+    // The error's name only: its message can name a URL.
+    expect(args).not.toContain("network connection lost");
     // Not the code, the client secret, the person's GitHub token (the mock's is "user-<id>") or the signing key.
     for (const secret of ["good", env.APP_CLIENT_SECRET, `user-${ANN}`, env.SESSION_KEY]) expect(args).not.toContain(secret);
   });
@@ -264,21 +278,44 @@ describe("sessions", () => {
     expect(waiting.data.size).toBe(0);
   });
 
-  it("logs an unexpected error by its name, message and stack only, and answers 500", async () => {
+  it("logs an unexpected error by its name only, and answers 500", async () => {
     env.APP_PRIVATE_KEY = await keyPem;
     const token = await tokenFor(ANN, "ann");
     const up = async () => {
-      throw new RangeError("upstream exploded");
+      throw new RangeError(`upstream exploded at https://api.github.com/?token=${token}`);
     };
     const r = await handle(new Request(`${API}/timelines`, { headers: { Authorization: `Bearer ${token}` } }), env, up);
     expect(r.status).toBe(500);
     expect(await r.json()).toEqual({ message: "The timeline API hit an unexpected error." });
-    expect(logged).toHaveBeenCalledTimes(1);
-    const [, name, message, stack] = logged.mock.calls[0];
-    expect([name, message]).toEqual(["RangeError", "upstream exploded"]);
-    expect(String(stack)).toContain("upstream exploded");
+    expect(logged.mock.calls).toEqual([["timeline API: unexpected error:", "RangeError"]]);
     const args = logged.mock.calls[0].map(String).join(" ");
-    for (const secret of [token, env.SESSION_KEY, `${API}/timelines`, "Bearer"]) expect(args).not.toContain(secret);
+    // Not the message or the stack (either can carry a URL or a token), the request, or a secret.
+    for (const secret of ["upstream exploded", "api.github.com", "    at ", token, env.SESSION_KEY, `${API}/timelines`, "Bearer"]) expect(args).not.toContain(secret);
+  });
+
+  it("logs something thrown that isn't an Error by its type, and the whole error only with TIMELINE_API_DEBUG", () => {
+    logError("somewhere", "a secret string");
+    logError("elsewhere", undefined);
+    expect(logged.mock.calls).toEqual([
+      ["timeline API: somewhere:", "string"],
+      ["timeline API: elsewhere:", "undefined"],
+    ]);
+    logged.mockClear();
+    vi.stubEnv("TIMELINE_API_DEBUG", "1");
+    const e = new TypeError("the whole story");
+    logError("debugging", e);
+    expect(logged.mock.calls).toEqual([["timeline API: debugging:", "TypeError"], [e]]);
+  });
+
+  it("answers an HttpError with its own message, even when its extra fields name one", async () => {
+    env.APP_PRIVATE_KEY = await keyPem;
+    const up = async () => {
+      throw new HttpError(409, "The real message.", { message: "Not this one.", conflict: true });
+    };
+    const r = await handle(new Request(`${API}/timelines`, { headers: { Authorization: `Bearer ${await tokenFor(ANN, "ann")}` } }), env, up);
+    expect(r.status).toBe(409);
+    expect(await r.json()).toEqual({ message: "The real message.", conflict: true });
+    expect(logged).not.toHaveBeenCalled();
   });
 
   it("won't run without a proper signing key", async () => {
@@ -367,6 +404,85 @@ describe("saving a timeline", () => {
       expect(r.body.errors[0]).toMatch(/schema/);
     }
     expect(gh.commits).toHaveLength(0);
+  });
+
+  describe("a timeline that fails its schema", () => {
+    // npm run validate (scripts/validate.mjs) checks the same schema this way: Ajv with every error and the formats.
+    const ajv = new Ajv2020({ allErrors: true });
+    addFormats(ajv);
+    const validate = ajv.compile(timelineSchema);
+    const buildSays = (data: unknown) => (validate(data) ? [] : describeSchemaErrors(path, validate.errors));
+    const save = (bad: unknown) => call("PUT", "/timelines/inara", { as: ann, body: { doc: bad, base: null } });
+
+    it("gets every schema error, worded as npm run validate words them, and the page's errors", async () => {
+      const d = doc();
+      const bad = {
+        ...d,
+        surprise: true,
+        events: [{ ...d.events[0], color: "red" }, { ...d.events[1], nope: 1 }, { id: "x", name: "No start" }],
+        // calendars.1: a fixed calendar without months fails an if/then rule.
+        calendars: [{ ...d.calendars[0], kind: "weekly" }, { ...d.calendars[1], months: undefined }, ...d.calendars.slice(2)],
+      };
+      const r = await save(bad);
+      expect(r.status).toBe(422);
+      const build = buildSays(bad);
+      expect(build.length).toBeGreaterThan(4);
+      expect(r.body.schemaErrors).toEqual(build);
+      expect(r.body.schemaErrors).toEqual(
+        expect.arrayContaining([
+          `${path}: (top level) has an unknown field "surprise"`,
+          `${path}: events.0.color must be a colour like #c0392b or #c33`,
+          `${path}: events.1 has an unknown field "nope"`,
+          `${path}: events.2 must have required property 'start'`,
+          `${path}: calendars.1 must have required property 'months'`,
+          expect.stringMatching(new RegExp(`^${path}: calendars\\.0\\.kind must be equal to one of the allowed values: \\[`)),
+        ]),
+      );
+      // An if/then failure only repeats the error inside the branch.
+      expect(r.body.schemaErrors.join("\n")).not.toMatch(/must match "then" schema|must match "else" schema/);
+      expect(r.body.message).toBe(`The timeline doesn't match its schema: ${build[0].slice(path.length + 2)}, and ${build.length - 1} more problems.`);
+      // What the page shows (src/main.ts reads `errors`).
+      expect(r.body.errors).toEqual([r.body.message]);
+      expect(gh.commits).toHaveLength(0);
+    });
+
+    it("says \"1 more problem\" for two, and nothing more for one", async () => {
+      const one = await save({ ...doc(), surprise: true });
+      expect(one.body.message).toBe(`The timeline doesn't match its schema: (top level) has an unknown field "surprise".`);
+      expect(one.body.schemaErrors).toEqual([`${path}: (top level) has an unknown field "surprise"`]);
+      const two = await save({ ...doc(), surprise: true, other: 1 });
+      expect(two.body.message).toBe(`The timeline doesn't match its schema: (top level) has an unknown field "surprise", and 1 more problem.`);
+    });
+
+    it(`lists at most ${MAX_SCHEMA_ERRORS} and counts them all in the message`, async () => {
+      const bad: Record<string, unknown> = { ...doc() };
+      for (let i = 0; i < 250; i++) bad[`x${i}`] = i;
+      const r = await save(bad);
+      expect(r.status).toBe(422);
+      expect(r.body.schemaErrors).toHaveLength(MAX_SCHEMA_ERRORS);
+      expect(r.body.schemaErrors).toEqual(buildSays(bad).slice(0, MAX_SCHEMA_ERRORS));
+      expect(r.body.schemaErrors[0]).toBe(`${path}: (top level) has an unknown field "x0"`);
+      expect(r.body.message).toBe(`The timeline doesn't match its schema: (top level) has an unknown field "x0", and 249 more problems.`);
+      expect(r.body.errors).toEqual([r.body.message]);
+    });
+
+    it(`cuts a line that quotes a long field name to ${MAX_SCHEMA_LINE} characters`, async () => {
+      const long = "k".repeat(1000);
+      const r = await save({ ...doc(), [long]: 1 });
+      expect(r.body.schemaErrors).toHaveLength(1);
+      expect(r.body.schemaErrors[0]).toHaveLength(MAX_SCHEMA_LINE);
+      expect(r.body.schemaErrors[0].startsWith(`${path}: (top level) has an unknown field "kkk`)).toBe(true);
+      expect(r.body.schemaErrors[0].endsWith("…")).toBe(true);
+      expect(r.body.message.length).toBeLessThan(MAX_SCHEMA_LINE + 60);
+      expect(r.body.message.endsWith("….")).toBe(true);
+    });
+
+    it("leaves schemaErrors out when the schema matched", async () => {
+      const r = await save({ ...doc(), defaultCalendar: "nope" });
+      expect(r.status).toBe(422);
+      expect(r.body).not.toHaveProperty("schemaErrors");
+      expect(r.body.errors.length).toBeGreaterThan(0);
+    });
   });
 
   it("refuses what breaks the rules the schema cannot express", async () => {

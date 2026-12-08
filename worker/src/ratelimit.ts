@@ -1,7 +1,7 @@
 // Copy of world-globe-embed worker/src/ratelimit.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/ratelimit.ts), kept by hand; last compared
-// at 03ce325. Known difference: the header wording only (this header, the API's name, the note on GENERAL). GENERAL is
-// 900 requests a minute in both (the 300 here was drift). Changes go in paired PRs, one in each repo; see
-// docs/architecture/02-embed-contract.md, "Hand-kept copies".
+// at 93d3da6. Known difference: the comments only (this header, the API's name in the doc comment, the note on
+// GENERAL). GENERAL is 900 requests a minute in both (the 300 here was drift). Changes go in paired PRs, one in each
+// repo; see docs/architecture/02-embed-contract.md, "Hand-kept copies".
 /**
  * Rate limits for the public timeline API, kept apart from the handler so the endpoints other features add
  * only have to be listed in `bucketFor`.

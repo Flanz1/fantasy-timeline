@@ -80,11 +80,13 @@ export async function authLogin(req: Request, env: Env): Promise<Response> {
   return new Response(null, { status: 302, headers: { Location: to.href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
 }
 
-// Copy of authCallback in world-globe-embed worker/src/auth.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/auth.ts), kept by hand; last compared at 0e1ae53 (world-globe-embed#297).
-// Intended differences: the User-Agent, the copy text (and one comment word) and the text() helper; `back` goes through
-// backTo(); an expired state signed here goes back to the page with #signin-error= (signedState) instead of the text
-// page; a network failure talking to GitHub is logged and goes back with #signin-error= instead of a 500; and /user
-// is asked with ghHeaders() (which adds X-GitHub-Api-Version).
+// Copy of authCallback in world-globe-embed worker/src/auth.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/auth.ts), kept by hand; last compared at 93d3da6.
+// Intended differences: the copy text ("the timeline" / "the admin page"); the plain-text 400 goes through the text()
+// helper here (which also sends Cache-Control: no-store and X-Content-Type-Options: nosniff) where the globe builds it
+// inline; and the User-Agent, AGENT in github.ts ("fantasy-timeline-api" / "world-globe-admin"). The helpers it calls
+// are kept in step too: signedState() and ghHeaders() are the same apart from AGENT; backTo() here also takes extra
+// headers (the rate-limit answer, authRateLimited, passes Retry-After); logError() (http.ts) logs the same way, with
+// "timeline API" and TIMELINE_API_DEBUG where the globe's has "admin API" and ADMIN_API_DEBUG.
 export async function authCallback(req: Request, env: Env, up: Upstream): Promise<Response> {
   const url = new URL(req.url);
   const raw = url.searchParams.get("state") ?? "";
@@ -118,10 +120,9 @@ export async function authCallback(req: Request, env: Env, up: Upstream): Promis
   return back(`session=${await sign(s, env.SESSION_KEY)}`);
 }
 
-// Copy of refreshSession in world-globe-embed worker/src/auth.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/auth.ts), kept by hand; last compared at 0e1ae53 (world-globe-embed#297).
-// Intended differences: a session without the tick is renewed too (for SESSION_HOURS, still without `m`) instead of
-// being returned unchanged, so a tab that stays in use stays signed in; and it reads the session with requireSession()
-// (named session() there).
+// Copy of refreshSession in world-globe-embed worker/src/auth.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/auth.ts), kept by hand; last compared at 93d3da6.
+// Intended differences: it reads the session with requireSession() (named session() there), and the doc comment's
+// wording (the globe's says "nothing stored, so no KV use").
 /**
  * Renews a session from now: a "Keep me signed in" one for another 30 days, a tab-only one for another 12 hours (and
  * it stays tab-only). It is stateless (nothing stored) and only works while the old session is still valid, so a
