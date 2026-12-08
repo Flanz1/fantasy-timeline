@@ -1,5 +1,5 @@
-// Copy of world-globe-embed src/shared/embed-theme.ts (https://github.com/Flanz1/world-globe-embed/blob/main/src/shared/embed-theme.ts), kept by hand; last
-// compared at 93d3da6. Known differences: the globe's copy adds the DARK / LIGHT defaults and THEME_CSS, which this
+// Copy of world-globe-embed src/shared/embed-theme.ts (https://github.com/Flanz1/world-globe-embed/blob/main/src/shared/embed-theme.ts), kept by hand;
+// last compared at 93d3da6. Known differences: the globe's copy adds the DARK / LIGHT defaults and THEME_CSS, which this
 // copy lacks (src/css/tokens.css holds those values here); and the doc comment's wording (what the colours are for,
 // main.ts / boot.ts as the file that applies them, the globe's notes on the Obsidian theme and on mixed tokens).
 // Changes go in paired PRs, one in each repo; every copy and its differences are listed in
