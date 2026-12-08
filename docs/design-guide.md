@@ -115,7 +115,7 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
   `--wge-hover`, `--wge-line`, `--wge-pressed`). Embedded, every M3 role is mapped onto those tokens
   (`:root.embed`), so components need no second set of rules. Never hard-code one.
 - `?theme=auto` (default) follows `prefers-color-scheme` until the page sends a `wge-theme` message; `?theme=`,
-  `?accent=`, `?panel=` and `?text=` in the URL win over the page. `src/ui/embed-theme.ts` checks every value.
+  `?accent=`, `?panel=` and `?text=` in the URL win over the page. `src/lib/embed-theme.ts` checks every value.
 - Bottom right is for the corner buttons only, on `--wge-panel`.
 
 ## Forms and dialogs
