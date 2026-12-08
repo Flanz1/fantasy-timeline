@@ -1,7 +1,7 @@
 // Entry point. Shows one timeline: the copy the site was published with (timelines/<id>.json), or the bundled sample
 // when there is none, and wires up the top bar, the corner buttons and edit mode.
-// This file still holds the state (doc, editing, the sign-in and save variables) and everything that reads or writes it;
-// the state-free pieces live in src/app/: env (page-wide constants), page, draft, theme and corner.
+// This file wires the pages together; the state lives in src/app/: session (who is signed in) and document (the timeline,
+// edit mode and save progress), beside the state-free env (page-wide constants), page, draft, theme and corner.
 // Without a timeline API (VITE_API unset: local dev, the demo) edits live in this browser's localStorage and leave
 // through Export. With one (worker/), people sign in with GitHub and Save commits the timeline to the repository.
 
@@ -15,8 +15,10 @@ import type { TimelineDoc } from "./core/types";
 import { Editor } from "./edit/editor";
 import { wireCorner } from "./app/corner";
 import { clearDraft, demoKey, draftKey, readDraft, type Draft } from "./app/draft";
+import { DocumentState } from "./app/document";
 import { $, API_URL, embedded, online, params, root } from "./app/env";
 import { pageTimelineId, published, type SaveState } from "./app/page";
+import { Session } from "./app/session";
 import { setupTheme } from "./app/theme";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
 import { wireFilter } from "./ui/filter";
@@ -52,23 +54,10 @@ function loadDoc(): { doc: TimelineDoc; state: SaveState } {
 }
 
 const loaded = loadDoc();
-let doc = loaded.doc;
-let editing = false;
-
-// Online: who is signed in, and the saved version the page is working on.
-let api: Api | null = null;
-let me: Me | null = null;
-/** The username of whoever is signed in, also while they wait to be added to the list. */
-let who = "";
-/** The timeline this page shows; the draft is kept under it. */
-let pageId = wanted ?? doc.id;
-/** The version in the repository the changes build on (null: not saved there yet), and the timeline it belongs to. */
-let base: string | null = null;
-let baseId = pageId;
-let dirty = false;
-let saving = false;
-let missingShown = false;
-const mayEdit = () => !online || (!!me && (me.owner || me.permissions.includes("edit")));
+// The timeline on screen, edit mode and the saved version the changes build on; online also who is signed in.
+const docState = new DocumentState(loaded.doc, wanted ?? loaded.doc.id);
+const session = new Session();
+const mayEdit = () => session.mayEdit(online);
 
 // ---- theme (src/app/theme.ts) ------------------------------------------------
 
@@ -80,8 +69,8 @@ fillIcons();
 const view = new TimelineView($("stage"));
 const panel = $("panel");
 const dock = $("dock");
-const filterUi = wireFilter($<HTMLButtonElement>("filter"), $("filter-panel"), { doc: () => doc, get: () => view.filter, set: (f) => view.setFilter(f) });
-const legendUi = wireLegend($("legend"), { doc: () => doc, get: () => view.filter, set: (f) => view.setFilter(f) });
+const filterUi = wireFilter($<HTMLButtonElement>("filter"), $("filter-panel"), { doc: () => docState.doc, get: () => view.filter, set: (f) => view.setFilter(f) });
+const legendUi = wireLegend($("legend"), { doc: () => docState.doc, get: () => view.filter, set: (f) => view.setFilter(f) });
 view.onFilterChange = () => {
   filterUi.refresh();
   legendUi.refresh();
@@ -89,10 +78,10 @@ view.onFilterChange = () => {
 const editor = new Editor({
   view,
   panel,
-  getDoc: () => doc,
+  getDoc: () => docState.doc,
   setDoc(next, transient) {
-    doc = next;
-    view.setDoc(doc);
+    docState.replaceDoc(next);
+    view.setDoc(docState.doc);
     if (!transient) save();
     renderPanel();
   },
@@ -107,9 +96,9 @@ const editor = new Editor({
 /** Every change lands here. The demo saves it in this browser; online it becomes a draft until Save sends it. */
 function save(): void {
   if (online) {
-    dirty = true;
+    docState.markUnsaved();
     try {
-      localStorage.setItem(draftKey(pageId), JSON.stringify({ base, doc } satisfies Draft));
+      localStorage.setItem(draftKey(docState.pageId), JSON.stringify({ base: docState.base, doc: docState.doc } satisfies Draft));
     } catch {
       // Without storage the changes last until the page is closed; Save still works.
     }
@@ -117,7 +106,7 @@ function save(): void {
     return;
   }
   try {
-    localStorage.setItem(DEMO_STORE, JSON.stringify(doc));
+    localStorage.setItem(DEMO_STORE, JSON.stringify(docState.doc));
     setSaveState("saved");
   } catch {
     // Storage can be unavailable (private windows); the page still works, and the chip says so.
@@ -143,19 +132,19 @@ function setSaveState(state: SaveState, why?: string): void {
 }
 
 function renderPanel(): void {
-  const hidden = params.get("infobox") === "0" || doc.view?.infoBox?.show === false;
-  dock.hidden = hidden && !editing;
+  const hidden = params.get("infobox") === "0" || docState.doc.view?.infoBox?.show === false;
+  dock.hidden = hidden && !docState.editing;
   renderHint();
   if (dock.hidden) return;
-  if (editing && editor.render()) return;
-  renderInfo(panel, view.resolved, view.selection, { onAdd: editing ? () => editor.addEventInView() : undefined });
+  if (docState.editing && editor.render()) return;
+  renderInfo(panel, view.resolved, view.selection, { onAdd: docState.editing ? () => editor.addEventInView() : undefined });
 }
 
 /** The hint names what is selected and the next step. */
 function renderHint(): void {
   const hint = $("hint");
-  hint.hidden = !editing;
-  if (!editing) return;
+  hint.hidden = !docState.editing;
+  if (!docState.editing) return;
   const sel = view.selection;
   const [what, step] = !sel
     ? ["Edit", "Double-click empty space to add an event. Shift-drag draws a span."]
@@ -170,30 +159,30 @@ function refreshTools(): void {
   $<HTMLButtonElement>("redo").disabled = !editor.canRedo;
   $("log").setAttribute("aria-pressed", String(view.scaleKind === "log"));
   // Edit is an Edit-type action (tonal); Done is the one main action while editing (filled).
-  $("edit").textContent = editing ? "Done" : "Edit";
-  $("edit").className = editing ? "" : "tonal";
+  $("edit").textContent = docState.editing ? "Done" : "Edit";
+  $("edit").className = docState.editing ? "" : "tonal";
   $("edit").hidden = !mayEdit();
-  $("edit-tools").hidden = !editing;
-  $("theme").hidden = editing;
+  $("edit-tools").hidden = !docState.editing;
+  $("theme").hidden = docState.editing;
   // Online: Sign in… for a reader, the account menu once signed in, and Save while editing.
-  $("signin").hidden = !online || !!who || editing;
+  $("signin").hidden = !online || !!session.who || docState.editing;
   const account = $("account");
-  account.hidden = !who || editing;
-  account.textContent = who;
-  account.title = me ? `Signed in as ${who}` : `Signed in as ${who}, waiting to be added`;
-  $("people").hidden = !me || !(me.owner || me.permissions.includes("users"));
+  account.hidden = !session.who || docState.editing;
+  account.textContent = session.who;
+  account.title = session.me ? `Signed in as ${session.who}` : `Signed in as ${session.who}, waiting to be added`;
+  $("people").hidden = !session.me || !(session.me.owner || session.me.permissions.includes("users"));
   const saveButton = $<HTMLButtonElement>("save");
-  const nothing = !dirty && base !== null;
+  const nothing = !docState.dirty && docState.base !== null;
   saveButton.hidden = !online;
-  saveButton.disabled = saving || nothing;
-  saveButton.title = saving ? "Saving…" : nothing ? "Nothing to save" : "Save to the site";
+  saveButton.disabled = docState.saving || nothing;
+  saveButton.title = docState.saving ? "Saving…" : nothing ? "Nothing to save" : "Save to the site";
   $("reset").textContent = online ? "Discard my changes…" : "Reset to sample…";
-  $("title").textContent = doc.title;
-  document.title = `${doc.title} · timeline`;
+  $("title").textContent = docState.doc.title;
+  document.title = `${docState.doc.title} · timeline`;
 }
 
 function setEditing(on: boolean): void {
-  editing = on;
+  docState.setEditing(on);
   view.delegate = on ? editor : null;
   view.showLooseLane = on;
   root.classList.toggle("editing", on);
@@ -212,15 +201,15 @@ function showBanner(message: string): void {
 
 // ---- start -------------------------------------------------------------------
 
-view.showEras = params.get("eras") !== "0" && doc.view?.eraStrip?.show !== false;
-view.setDoc(doc);
+view.showEras = params.get("eras") !== "0" && docState.doc.view?.eraStrip?.show !== false;
+view.setDoc(docState.doc);
 setSaveState(loaded.state);
 refreshThemeButton();
 const scale = params.get("scale");
 if (scale === "log" || scale === "linear") view.setScale(scale);
 
 // ?tracks=ilrakhan,behera and ?categories=war open it showing only those.
-if (params.has("tracks") || params.has("categories")) view.setFilter(filterFromLists(doc, params.get("tracks"), params.get("categories")));
+if (params.has("tracks") || params.has("categories")) view.setFilter(filterFromLists(docState.doc, params.get("tracks"), params.get("categories")));
 
 // ?from=900PA&to=927PA and ?event=<id> choose what the timeline opens on.
 try {
@@ -254,7 +243,7 @@ wireCorner({ view, dock, refreshTools });
 
 // ---- top bar -----------------------------------------------------------------
 
-$("edit").onclick = () => setEditing(!editing);
+$("edit").onclick = () => setEditing(!docState.editing);
 $("undo").onclick = () => editor.undo();
 $("redo").onclick = () => editor.redo();
 $("add").onclick = () => editor.addEventInView();
@@ -264,10 +253,10 @@ wireMenu($<HTMLButtonElement>("more"), $("more-menu"));
 wireThemeButton(view);
 
 $("export").onclick = () => {
-  const blob = new Blob([JSON.stringify(doc, null, 2) + "\n"], { type: "application/json" });
+  const blob = new Blob([JSON.stringify(docState.doc, null, 2) + "\n"], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `${doc.id}.timeline.json`;
+  a.download = `${docState.doc.id}.timeline.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
@@ -304,10 +293,10 @@ $("reset").onclick = async () => {
       danger: true,
     });
     if (!yes) return;
-    clearDraft(pageId);
-    doc = structuredClone(loaded.doc);
+    clearDraft(docState.pageId);
+    docState.replaceDoc(structuredClone(loaded.doc));
     view.select(null);
-    view.setDoc(doc, { keepView: false });
+    view.setDoc(docState.doc, { keepView: false });
     await openLatest();
     return;
   }
@@ -323,9 +312,9 @@ $("reset").onclick = async () => {
   } catch {
     // Nothing was stored, so there is nothing to remove.
   }
-  doc = structuredClone(live ?? (sample as unknown as TimelineDoc));
+  docState.replaceDoc(structuredClone(live ?? (sample as unknown as TimelineDoc)));
   view.select(null);
-  view.setDoc(doc, { keepView: false });
+  view.setDoc(docState.doc, { keepView: false });
   editor.reset();
   setSaveState("sample");
   renderPanel();
@@ -337,14 +326,14 @@ const said = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** The newest saved version of this timeline, with this browser's unsaved changes on top when there are any. */
 async function openLatest(): Promise<void> {
-  if (!api) return;
+  if (!session.api) return;
   let remote: Awaited<ReturnType<Api["timeline"]>> = null;
   try {
-    remote = await api.timeline(pageId);
+    remote = await session.api.timeline(docState.pageId);
     // The address names a timeline that doesn't exist anywhere: the page shows another one (the sample), so work on that.
-    if (!remote && pageId !== doc.id) {
-      pageId = doc.id;
-      remote = await api.timeline(pageId);
+    if (!remote && docState.pageId !== docState.doc.id) {
+      docState.followDocId();
+      remote = await session.api.timeline(docState.pageId);
     }
     if (remote) resolveDoc(remote.doc);
   } catch (e) {
@@ -352,45 +341,41 @@ async function openLatest(): Promise<void> {
     showBanner(`Couldn't open the saved timeline: ${said(e)}`);
     return;
   }
-  const draft = readDraft(pageId);
+  const draft = readDraft(docState.pageId);
   // A draft keeps the version it was started on, so saving it over a newer one asks first.
-  base = draft ? draft.base : (remote?.sha ?? null);
-  baseId = pageId;
-  dirty = !!draft;
+  docState.openedVersion(draft ? draft.base : (remote?.sha ?? null), !!draft);
   const next = draft?.doc ?? remote?.doc;
   if (next) {
-    doc = next;
-    view.setDoc(doc);
+    docState.replaceDoc(next);
+    view.setDoc(docState.doc);
   }
-  if (remote && missingShown) $("banner").hidden = true;
+  if (remote && docState.missingShown) $("banner").hidden = true;
   editor.reset();
-  setSaveState(dirty ? "unsaved" : remote ? "saved" : "sample");
+  setSaveState(docState.dirty ? "unsaved" : remote ? "saved" : "sample");
   refreshTools();
   renderPanel();
 }
 
 /** Sends the timeline to the repository. `over`: save over whatever is there now (after asking). */
 async function publish(over = false): Promise<void> {
-  if (!api || saving) return;
-  saving = true;
+  if (!session.api || docState.saving) return;
+  docState.beginSave();
   setSaveState("saving");
   refreshTools();
-  const sent = doc;
+  const sent = docState.doc;
   try {
-    let from = sent.id === baseId ? base : null;
-    if (over) from = (await api.timeline(sent.id))?.sha ?? null;
-    const done = await api.saveTimeline(sent, from);
-    base = done.sha;
-    baseId = sent.id;
-    clearDraft(pageId);
-    if (sent.id !== pageId) {
+    let from = sent.id === docState.baseId ? docState.base : null;
+    if (over) from = (await session.api.timeline(sent.id))?.sha ?? null;
+    const done = await session.api.saveTimeline(sent, from);
+    docState.savedVersion(done.sha, sent.id);
+    clearDraft(docState.pageId);
+    if (sent.id !== docState.pageId) {
       // An imported timeline with another id was saved as its own timeline: this page is now that one.
-      pageId = sent.id;
-      history.replaceState(null, "", `${location.pathname}?t=${encodeURIComponent(pageId)}`);
+      docState.switchPage(sent.id);
+      history.replaceState(null, "", `${location.pathname}?t=${encodeURIComponent(docState.pageId)}`);
     }
-    dirty = doc !== sent;
     // Changed while the save was on its way: that is the next draft.
-    if (dirty) save();
+    if (docState.settleSave(sent)) save();
     else setSaveState("saved");
     $("banner").hidden = true;
     showSnackbar(done.unchanged ? "Already saved" : "Saved. The site shows it in a minute or two.");
@@ -398,10 +383,10 @@ async function publish(over = false): Promise<void> {
     if (e instanceof ApiError && e.status === 401) return signedOut();
     if (e instanceof ApiError && e.status === 409) {
       setSaveState("unsaved");
-      saving = false;
+      docState.endSave();
       refreshTools();
       // Either the timeline moved on, or (after an import) another timeline already has this id.
-      const other = sent.id !== baseId;
+      const other = sent.id !== docState.baseId;
       const yes = await confirmDialog({
         title: other ? `A timeline called “${sent.id}” already exists` : "Someone else saved this timeline",
         message: other
@@ -417,15 +402,14 @@ async function publish(over = false): Promise<void> {
     setSaveState("failed", "Not saved");
     showBanner(`Not saved: ${errors.length ? errors.slice(0, 3).join(" ") : said(e)}${errors.length > 3 ? ` (and ${errors.length - 3} more)` : ""}`);
   } finally {
-    saving = false;
+    docState.endSave();
     refreshTools();
   }
 }
 
 /** A remembered session is renewed when the page opens and then every few hours while it stays open. */
-let renewTimer = 0;
 function keepFresh(client: Api, token: string): void {
-  clearTimeout(renewTimer);
+  session.cancelRenew();
   if (!sessionRemembers(token)) return;
   let current = token;
   const renew = async () => {
@@ -437,26 +421,24 @@ function keepFresh(client: Api, token: string): void {
         // Offline or the API is down: try again later; the old token still works until it expires.
       }
     }
-    renewTimer = window.setTimeout(renew, 6 * 3600_000);
+    session.scheduleRenew(renew, 6 * 3600_000);
   };
   void renew();
 }
 
 /** The session ended under the page (it expired, or the signing key changed). Unsaved changes stay in this browser. */
 function signedOut(): void {
-  clearTimeout(renewTimer);
+  session.cancelRenew();
   sessionStore.clear();
-  api = null;
-  me = null;
-  who = "";
-  if (editing) setEditing(false);
+  session.clear();
+  if (docState.editing) setEditing(false);
   else refreshTools();
   setSaveState("none");
   showBanner("You're signed out (the session expired). Sign in again; your unsaved changes are kept in this browser.");
 }
 
 function signOut(): void {
-  clearTimeout(renewTimer);
+  session.cancelRenew();
   sessionStore.clear();
   location.reload();
 }
@@ -464,12 +446,13 @@ function signOut(): void {
 /** Checks a session with the API and, for someone who may edit, opens the newest saved version. */
 async function enter(token: string, fresh: boolean): Promise<void> {
   const client = new Api(API_URL, token);
+  let me: Me;
   try {
     me = await client.me();
   } catch (e) {
     if (e instanceof NotListed) {
       // Signed in, but nobody has added them yet: whoever manages people sees them in the People dialog.
-      who = e.login;
+      session.waitForAccess(e.login);
       refreshTools();
       if (!fresh) return;
       const out = await confirmDialog({
@@ -485,12 +468,11 @@ async function enter(token: string, fresh: boolean): Promise<void> {
     else showBanner(`Couldn't check your sign-in: ${said(e)}`);
     return;
   }
-  api = client;
-  who = me.login;
+  session.signIn(client, me);
   keepFresh(client, token);
   if (mayEdit()) {
     await openLatest();
-    if (params.get("edit") === "1" && api) setEditing(true);
+    if (params.get("edit") === "1" && session.api) setEditing(true);
   }
   refreshTools();
 }
@@ -502,12 +484,12 @@ $("signin").onclick = async () => {
 };
 $("signout").onclick = signOut;
 $("people").onclick = () => {
-  if (api && me) peopleDialog(api, me);
+  if (session.api && session.me) peopleDialog(session.api, session.me);
 };
 wireMenu($<HTMLButtonElement>("account"), $("account-menu"));
 
 if (wanted && !live) {
-  missingShown = true;
+  docState.noteMissingShown();
   showBanner(`There's no published timeline called “${wanted}”. This is the sample.`);
 }
 if (online) {
@@ -519,7 +501,7 @@ if (online) {
 
 // Undo, redo and Delete work wherever the focus is, except while typing in a field or with a dialog or menu open.
 window.addEventListener("keydown", (e) => {
-  if (!editing || e.target === view.canvas) return;
+  if (!docState.editing || e.target === view.canvas) return;
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
   if (document.querySelector("dialog[open], [popover]:popover-open")) return;
   if (editor.key(e)) e.preventDefault();
@@ -528,4 +510,4 @@ window.addEventListener("keydown", (e) => {
 wireHostTheme(view);
 
 // For poking at the demo from the browser console.
-Object.assign(window, { __ft: { view, editor, getDoc: () => doc } });
+Object.assign(window, { __ft: { view, editor, getDoc: () => docState.doc } });
