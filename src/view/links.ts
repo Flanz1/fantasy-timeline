@@ -30,7 +30,7 @@ const excerpts = new Map<string, Promise<string | null>>();
 /** The opening paragraph of a wiki note, as plain text. Null when it has none; rejects when the note cannot be read. */
 export function wikiExcerpt(wiki: WikiIntegration, ref: string): Promise<string | null> {
   // A bare host only, so the address cannot be pointed somewhere else with a path, a fragment or a user part.
-  if (!wiki.contentHost || !wiki.siteId || !/^[a-z0-9.-]+(:d+)?$/i.test(wiki.contentHost)) return Promise.resolve(null);
+  if (!wiki.contentHost || !wiki.siteId || !/^[a-z0-9.-]+(:\d+)?$/i.test(wiki.contentHost)) return Promise.resolve(null);
   const path = ref.split("#")[0];
   const url = webUrl(`https://${wiki.contentHost}/access/${encodeURIComponent(wiki.siteId)}/${path.split("/").map(encodeURIComponent).join("/")}.md`)?.href;
   if (!url) return Promise.resolve(null);
@@ -65,6 +65,9 @@ function firstParagraph(note: string): string | null {
   return text.length > 420 ? `${text.slice(0, 420).replace(/\s+\S*$/, "")}…` : text;
 }
 
+/** The largest year (either side of 0) the globe reads from its address. */
+export const GLOBE_MAX_YEAR = 1_000_000;
+
 /** The globe embed's address for an event: its own parameters plus the year. */
 export function globeUrl(r: Resolved, e: REvent): string | null {
   const g = r.doc.integrations?.globe;
@@ -83,6 +86,7 @@ export function globeUrl(r: Resolved, e: REvent): string | null {
     const { n, side } = cal.yearNumber(cal.yearOf(e.start));
     year = side === "after" ? n : g.year?.before === "astronomical" ? 1 - n : -n;
   }
-  url.searchParams.set("year", String(year));
+  // The globe ignores years beyond this, so none is sent rather than a value it would drop.
+  if (Math.abs(year) <= GLOBE_MAX_YEAR) url.searchParams.set("year", String(year));
   return url.href;
 }
