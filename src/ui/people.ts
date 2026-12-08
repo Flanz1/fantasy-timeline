@@ -4,7 +4,7 @@
 import { ApiError, type Api, type Me, type People, type Waiting } from "../api/client";
 import { handleApiError } from "../app/api-errors";
 import { PERMISSIONS, type Permission } from "../core/access";
-import { h } from "../lib/dom";
+import { h } from "../shared/dom";
 import { buildDialog, openDialog } from "./dialog";
 import { showSnackbar } from "./snackbar";
 

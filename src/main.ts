@@ -1,6 +1,6 @@
 // Entry point. Shows one timeline: the copy the site was published with (timelines/<id>.json), or the bundled sample
 // when there is none, and wires up the top bar, the corner buttons and edit mode.
-// This file wires the pages together; the state lives in src/app/: session (who is signed in) and document (the timeline,
+// This file wires the pages together; the state lives in src/page/: session (who is signed in) and document (the timeline,
 // edit mode and save progress), beside the state-free env (page-wide constants), page, draft, theme and corner.
 // Without a timeline API (VITE_API unset: local dev, the demo) edits live in this browser's localStorage and leave
 // through Export. With one (worker/), people sign in with GitHub and Save commits the timeline to the repository.
@@ -15,13 +15,13 @@ import { filterFromLists } from "./core/filter";
 import { resolveDoc } from "./core/model";
 import type { TimelineDoc } from "./core/types";
 import { Editor } from "./edit/editor";
-import { wireCorner } from "./app/corner";
-import { clearDraft, demoKey, draftKey, readDraft, type Draft } from "./app/draft";
-import { DocumentState } from "./app/document";
-import { $, API_URL, embedded, online, params, root } from "./app/env";
-import { pageTimelineId, published, type SaveState } from "./app/page";
-import { Session } from "./app/session";
-import { setupTheme } from "./app/theme";
+import { wireCorner } from "./page/corner";
+import { clearDraft, demoKey, draftKey, readDraft, type Draft } from "./page/draft";
+import { DocumentState } from "./page/document";
+import { $, API_URL, embedded, online, params, root } from "./page/env";
+import { pageTimelineId, published, type SaveState } from "./page/page";
+import { Session } from "./page/session";
+import { setupTheme } from "./page/theme";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
 import { wireFilter } from "./ui/filter";
 import { wireLegend } from "./ui/legend";
@@ -61,7 +61,7 @@ const docState = new DocumentState(loaded.doc, wanted ?? loaded.doc.id);
 const session = new Session();
 const mayEdit = () => session.mayEdit(online);
 
-// ---- theme (src/app/theme.ts) ------------------------------------------------
+// ---- theme (src/page/theme.ts) ------------------------------------------------
 
 const { refreshThemeButton, wireThemeButton, wireHostTheme } = setupTheme();
 

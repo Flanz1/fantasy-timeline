@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import css from "../src/css/tokens.css?raw";
-import { contrastRatio, onColour, parseColour, parseThemeMessage, themeParams, themeVars } from "../src/lib/embed-theme";
+import { contrastRatio, onColour, parseColour, parseThemeMessage, themeParams, themeVars } from "../src/shared/embed-theme";
 
 function tokens(from: string, to: string): Map<string, string> {
   const block = css.slice(css.indexOf(from), css.indexOf(to));
