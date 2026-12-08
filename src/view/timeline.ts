@@ -346,7 +346,7 @@ export class TimelineView {
 
   // ---- drawing --------------------------------------------------------------
 
-  /** Takes the page's current theme colours and redraws. @internal */
+  /** Takes the page's current theme colours and redraws (src/page/theme.ts calls it). */
   refreshTheme(): void {
     refreshTheme.call(this);
   }
