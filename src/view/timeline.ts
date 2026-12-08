@@ -353,6 +353,11 @@ export class TimelineView {
     return this.showEras && this.resolved.bands.length ? this.visibleBands().length * ERA_ROW + 6 : 0;
   }
 
+  /** Where the lanes start: under the era strip and the top copy of the axis. */
+  private get bodyTop(): number {
+    return this.stripH + AXIS_H;
+  }
+
   private visibleBands(): string[] {
     const wanted = this.resolved.doc.view?.eraStrip?.bands;
     return wanted?.length ? wanted.filter((b) => this.resolved.bands.includes(b)) : this.resolved.bands;
@@ -429,7 +434,7 @@ export class TimelineView {
     const counts = defs.map(() => 0);
     for (const e of events) counts[laneOf(e)]++;
     const fixed = defs.map((d) => (d.name ? LANE_TOP : LANE_PAD) + LANE_PAD + FOOT);
-    const bodyH = this.h - this.stripH - AXIS_H;
+    const bodyH = this.h - this.bodyTop - AXIS_H;
     const spare = Math.max(0, Math.floor((bodyH - fixed.reduce((x, y) => x + y, 0)) / ROW_H) - defs.length);
     const weights = counts.map((c) => Math.sqrt(c));
     const total = weights.reduce((x, y) => x + y, 0) || 1;
@@ -441,7 +446,7 @@ export class TimelineView {
     }
     const used = fixed.reduce((x, y) => x + y, 0) + rowsOf.reduce((x, y) => x + y, 0) * ROW_H;
     const slack = Math.max(0, bodyH - used) / defs.length;
-    let y = this.stripH;
+    let y = this.bodyTop;
     this.lanes = defs.map((d, i) => {
       const h = fixed[i] + rowsOf[i] * ROW_H + slack;
       const lane: Lane = { ...d, y, h, rows: rowsOf[i] };
@@ -618,7 +623,7 @@ export class TimelineView {
 
     // Grid lines under everything else.
     ctx.fillStyle = t.line;
-    for (const tick of ticks) if (tick.major && tick.label) ctx.fillRect(Math.round(tick.x), this.stripH, 1, axisY - this.stripH);
+    for (const tick of ticks) if (tick.major && tick.label) ctx.fillRect(Math.round(tick.x), this.bodyTop, 1, axisY - this.bodyTop);
 
     // Now.
     if (this.resolved.hasNow) {
@@ -626,7 +631,7 @@ export class TimelineView {
       if (x >= 0 && x <= w) {
         ctx.fillStyle = t.accent;
         ctx.globalAlpha = 0.55;
-        ctx.fillRect(Math.round(x), this.stripH, 1.5, axisY - this.stripH);
+        ctx.fillRect(Math.round(x), this.bodyTop, 1.5, axisY - this.bodyTop);
         ctx.globalAlpha = 1;
       }
     }
@@ -637,12 +642,13 @@ export class TimelineView {
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
       ctx.fillStyle = t.muted;
-      ctx.fillText("No events match the filter.", w / 2, (this.stripH + axisY) / 2);
+      ctx.fillText("No events match the filter.", w / 2, (this.bodyTop + axisY) / 2);
       ctx.textAlign = "start";
     }
     this.drawLaneLabels();
     if (this.stripH) this.drawEras();
-    this.drawAxis(ticks, axisY);
+    this.drawAxis(ticks, this.stripH, true);
+    this.drawAxis(ticks, axisY, false);
   }
 
   private drawEvents(off: number): void {
@@ -798,28 +804,34 @@ export class TimelineView {
     ctx.fillRect(0, this.stripH - 1, w, 1);
   }
 
-  private drawAxis(ticks: ReturnType<typeof makeTicks>, axisY: number): void {
+  /** The axis band starting at y0. The top copy is the bottom one mirrored: its line and ticks sit on its lower edge. */
+  private drawAxis(ticks: ReturnType<typeof makeTicks>, y0: number, top: boolean): void {
     const { ctx, w, theme: t } = this;
     ctx.fillStyle = t.bg;
-    ctx.fillRect(0, axisY, w, AXIS_H);
+    ctx.fillRect(0, y0, w, AXIS_H);
+    const edge = top ? y0 + AXIS_H : y0;
+    // A label baseline `off` px below the line on the bottom axis, mirrored about the line on the top one.
+    const textY = (off: number) => (top ? edge - off + 9 : edge + off);
+    const tickY = (len: number) => (top ? edge - len : edge);
     ctx.fillStyle = t.on;
-    ctx.fillRect(0, axisY, w, 2);
+    ctx.fillRect(0, top ? edge - 2 : edge, w, 2);
     const hasDays = ticks.some((k) => k.day && k.label);
     ctx.textBaseline = "alphabetic";
     ctx.textAlign = "center";
     for (const k of ticks) {
       if (k.x < -40 || k.x > w + 40) continue;
       ctx.fillStyle = k.major ? t.on : t.muted;
-      ctx.fillRect(Math.round(k.x), axisY, 1, k.major ? (k.label ? 9 : 6) : k.day ? 4 : 7);
+      const len = k.major ? (k.label ? 9 : 6) : k.day ? 4 : 7;
+      ctx.fillRect(Math.round(k.x), tickY(len), 1, len);
       if (!k.label) continue;
       if (k.day) {
         ctx.font = FONT_SMALL;
         ctx.fillStyle = t.muted;
-        ctx.fillText(k.label, k.x, axisY + 17);
+        ctx.fillText(k.label, k.x, textY(17));
       } else {
         ctx.font = k.major ? `600 ${FONT}` : FONT_SMALL;
         ctx.fillStyle = k.major ? t.on : t.muted;
-        ctx.fillText(k.label, k.x, axisY + (hasDays ? 34 : 24));
+        ctx.fillText(k.label, k.x, textY(hasDays ? 34 : 24));
       }
     }
     // Zoomed inside a single year or month: say which one at the left edge.
@@ -831,7 +843,7 @@ export class TimelineView {
       const tw = ctx.measureText(text).width;
       const firstMajor = Math.min(...ticks.filter((k) => k.major && k.label && k.x > 0).map((k) => k.x), Infinity);
       if (firstMajor > tw + 60) {
-        const ty = axisY + (hasDays ? 34 : 24);
+        const ty = textY(hasDays ? 34 : 24);
         ctx.fillStyle = t.bg;
         ctx.fillRect(0, ty - 13, tw + 22, 18);
         ctx.fillStyle = t.on;
@@ -844,9 +856,10 @@ export class TimelineView {
       if (x >= 0 && x <= w) {
         ctx.fillStyle = t.accent;
         ctx.beginPath();
-        ctx.moveTo(x, axisY + 2);
-        ctx.lineTo(x - 5, axisY + 10);
-        ctx.lineTo(x + 5, axisY + 10);
+        const dir = top ? -1 : 1;
+        ctx.moveTo(x, edge + 2 * dir);
+        ctx.lineTo(x - 5, edge + 10 * dir);
+        ctx.lineTo(x + 5, edge + 10 * dir);
         ctx.fill();
       }
     }
@@ -873,6 +886,7 @@ export class TimelineView {
       }
       return { type: "strip", band };
     }
+    if (y < this.bodyTop) return { type: "axis" };
     // The name of a lane, when there is another track to set it apart from.
     if (this.trackKeys.length > 1 && x >= 6) {
       for (const lane of this.lanes) {
