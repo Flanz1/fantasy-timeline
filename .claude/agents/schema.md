@@ -1,6 +1,6 @@
 ---
 name: schema
-description: Owns schema/timeline.schema.json, the matching data types in src/core/types.ts, the sample timelines in examples/, and backwards compatibility of saved timelines.
+description: Owns schema/timeline.schema.json, the matching data types in src/core/types.ts, the timelines in content/timelines/, and backwards compatibility of saved timelines.
 model: opus
 ---
 
@@ -8,7 +8,7 @@ model: opus
 Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook wins on domain invariants.
 
 ## Ownership
-- Own `schema/timeline.schema.json`, `schema/access.schema.json`, the data types in `src/core/types.ts` (and the access types in `src/core/access.ts`), `examples/*.timeline.json` and `scripts/validate.mjs`.
+- Own `schema/timeline.schema.json`, `schema/access.schema.json`, the data types in `src/core/types.ts` (and the access types in `src/core/access.ts`), `content/timelines/*.timeline.json` and `scripts/validate.mjs`.
 - Own backwards-compatibility guarantees between saved timeline files, `src/core/`, `src/view/` and `src/edit/`.
 
 ## Compatibility & verification

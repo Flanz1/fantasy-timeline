@@ -3,7 +3,7 @@
 // Without a timeline API (VITE_API unset: local dev, the demo) edits live in this browser's localStorage and leave
 // through Export. With one (worker/), people sign in with GitHub and Save commits the timeline to the repository.
 
-import sample from "../examples/inara.timeline.json";
+import sample from "../content/timelines/inara.timeline.json";
 import { Api, ApiError, NotListed, type Me } from "./api/client";
 import { needsRenewal, sessionRemembers, sessionStore, startSignIn, takeFragment } from "./api/session";
 import { SLUG } from "./core/access";
