@@ -1,6 +1,6 @@
 // Layout constants and the one colour helper the view files share.
 
-import { onColour, parseColour } from "../ui/embed-theme";
+import { onColour, parseColour } from "../lib/embed-theme";
 
 export const ERA_ROW = 26;
 export const AXIS_H = 44;
