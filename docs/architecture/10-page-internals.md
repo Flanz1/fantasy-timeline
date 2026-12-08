@@ -20,7 +20,7 @@ flowchart LR
     SETEDIT["setEditing"]
   end
 
-  subgraph APP["src/page"]
+  subgraph PAGEDIR["src/page"]
     DOCST["document.ts<br/>DocumentState: doc, editing,<br/>pageId, base, baseId,<br/>dirty, saving, missingShown"]
     SESS["session.ts<br/>Session: api, me, who,<br/>renew timer"]
     PAGE["page.ts<br/>pageTimelineId, published"]
@@ -28,7 +28,7 @@ flowchart LR
     THEME["theme.ts<br/>setupTheme"]
   end
 
-  subgraph LIB["src/shared"]
+  subgraph SHARED["src/shared"]
     DOM["dom.ts<br/>h"]
     ETHEME["embed-theme.ts<br/>parseTheme, themeVars"]
   end
