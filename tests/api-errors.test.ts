@@ -55,7 +55,12 @@ describe("renewing tab-only sessions", () => {
 
   function setup() {
     const pending: Array<[() => void, number]> = [];
-    const timers: Timers = { set: (fn, ms) => pending.push([fn, ms]), clear: () => {} };
+    const timers: Timers = {
+      set: (fn, ms) => pending.push([fn, ms]),
+      clear: (id) => {
+        if (id > 0) pending.splice(id - 1, 1, [() => {}, -1]);
+      },
+    };
     return { session: new Session(timers), pending };
   }
 
@@ -85,6 +90,46 @@ describe("renewing tab-only sessions", () => {
     keepFresh(session, { refresh: async () => Promise.reject(new Error("offline")) }, await token(3600), store);
     await vi.waitFor(() => expect(pending.length).toBe(1));
     expect(store.set).not.toHaveBeenCalled();
+  });
+
+  const live = (pending: Array<[() => void, number]>) => pending.filter(([, ms]) => ms >= 0);
+  const later = () => new Promise((r) => setTimeout(r, 0));
+
+  it("signing out during a refresh that resolves stores nothing and arms no timer", async () => {
+    const { session, pending } = setup();
+    let done!: (t: string) => void;
+    const store = { set: vi.fn() };
+    keepFresh(session, { refresh: () => new Promise<string>((r) => (done = r)) }, await token(3600), store);
+    session.clear();
+    done(await token(12 * 3600));
+    await later();
+    expect(store.set).not.toHaveBeenCalled();
+    expect(live(pending)).toEqual([]);
+  });
+
+  it("signing out during a refresh that fails arms no timer", async () => {
+    const { session, pending } = setup();
+    let fail!: (e: Error) => void;
+    keepFresh(session, { refresh: () => new Promise<string>((_, r) => (fail = r)) }, await token(3600), { set: vi.fn() });
+    session.clear();
+    fail(new Error("offline"));
+    await later();
+    expect(live(pending)).toEqual([]);
+  });
+
+  it("a second keepFresh replaces the first: only the newer one stores and schedules", async () => {
+    const { session, pending } = setup();
+    let first!: (t: string) => void;
+    const store = { set: vi.fn() };
+    const stale = await token(12 * 3600 - 1);
+    const newer = await token(3 * 3600);
+    keepFresh(session, { refresh: () => new Promise<string>((r) => (first = r)) }, await token(3600), store);
+    keepFresh(session, { refresh: async () => newer }, await token(3600), store);
+    await vi.waitFor(() => expect(store.set).toHaveBeenCalledWith(newer));
+    first(stale);
+    await later();
+    expect(store.set).toHaveBeenCalledTimes(1);
+    expect(live(pending)).toHaveLength(1);
   });
 
   it("does not ask while plenty is left", async () => {
