@@ -19,6 +19,8 @@ export interface Hit {
 export interface Gesture {
   move(x: number, y: number): void;
   up(x: number, y: number, moved: boolean): void;
+  /** The drag is abandoned (a second finger came down, or the browser took the pointer): put back what it changed. */
+  cancel(): void;
 }
 
 /** Edit mode hooks. Returning a gesture from `down` takes the drag away from panning. */

@@ -2,11 +2,14 @@
 // form that replaces the info box. Every change produces a new document; the
 // previous ones are the undo history.
 
-import { DateError, parseDate, spanOf, toDateString, type CalendarRt, type DaySpan, type ParsedDate, type Precision } from "../core/calendar";
+import { DateError, parseDate, spanOf, type DaySpan } from "../core/calendar";
 import { uniqueId, type REra, type REvent } from "../core/model";
 import type { DateValue, Era, TimelineDoc, TimelineEvent } from "../core/types";
 import { h } from "../shared/dom";
 import { dateLines } from "../view/infobox";
+import { History } from "./history";
+import { unnamed } from "./names";
+import { shiftDate } from "./shift";
 import type { Delegate, Gesture, Hit, Selection, TimelineView } from "../view/timeline";
 
 export interface EditorHost {
@@ -16,48 +19,18 @@ export interface EditorHost {
   /** Shows a document. `transient` is a drag in progress: draw it, but do not save it. */
   setDoc(doc: TimelineDoc, transient: boolean): void;
   onHistory(): void;
+  /** Says that what Save may send changed (a name was cleared or filled in). */
+  onValidity(): void;
   /** Says that something worked, with a way back when `undo` is given. */
   toast(message: string, undo?: () => void): void;
   /** Asks for one line of text in a dialog; null when the person closes it. */
   askText(opts: { title: string; label: string; action: string }): Promise<string | null>;
 }
 
-const RANK: Record<Precision, number> = { year: 0, month: 1, day: 2 };
-
-/** Moves a date by `delta` days, snapped to `unit`, keeping any finer detail it had. */
-function shiftDate(value: DateValue, p: ParsedDate, span: DaySpan, delta: number, unit: Precision, defaultCal: CalendarRt): DateValue {
-  const cal = p.cal;
-  const opts = { circa: p.circa, defaultCal };
-  const yearLen = cal.yearStart(p.y + 1) - cal.yearStart(p.y);
-  let day: number;
-  let precision = p.precision;
-  if (unit === "year" || !cal.hasMonths) {
-    const y = p.y + Math.round(delta / yearLen);
-    day = cal.yearStart(y);
-    if (p.month !== undefined) {
-      const months = cal.monthsIn(y);
-      const m = months[Math.min(p.month, months.length - 1)];
-      day += m.start + Math.min(p.day ?? 1, m.days) - 1;
-    }
-  } else if (unit === "month") {
-    const months = cal.monthsIn(p.y);
-    const m = months[p.month ?? 0];
-    const monthStart = cal.yearStart(p.y) + m.start;
-    const t = cal.partsOf(Math.round(monthStart + delta + m.days / 2));
-    day = cal.yearStart(t.y) + t.month!.start + Math.min(p.day ?? 1, t.month!.days) - 1;
-    if (RANK[precision] < RANK.month) precision = "month";
-  } else {
-    day = Math.round(span.start + delta);
-    precision = "day";
-  }
-  // Nothing moved at this snap: keep the date exactly as it was written.
-  if (day === span.start) return value;
-  return toDateString(cal, day, precision, opts);
-}
-
 export class Editor implements Delegate {
-  private undoStack: TimelineDoc[] = [];
-  private redoStack: TimelineDoc[] = [];
+  private history = new History<TimelineDoc>();
+  /** The required Name field in the form is empty right now. The document still has the old name. */
+  private nameInvalid = false;
   /** Set while a form field is committing, so the form is not rebuilt under the cursor. */
   private fromForm = false;
 
@@ -66,39 +39,48 @@ export class Editor implements Delegate {
   // ---- history --------------------------------------------------------------
 
   get canUndo(): boolean {
-    return this.undoStack.length > 0;
+    return this.history.canUndo;
   }
   get canRedo(): boolean {
-    return this.redoStack.length > 0;
+    return this.history.canRedo;
+  }
+
+  /** Why Save must not send the document now, or null. */
+  blocker(): string | null {
+    if (this.nameInvalid || unnamed(this.host.getDoc()).length) return "Every event and era needs a name.";
+    return null;
   }
 
   commit(doc: TimelineDoc, base = this.host.getDoc()): void {
-    this.undoStack.push(base);
-    if (this.undoStack.length > 200) this.undoStack.shift();
-    this.redoStack = [];
+    this.history.push(base);
     this.host.setDoc(doc, false);
     this.host.onHistory();
   }
 
   undo(): void {
-    const prev = this.undoStack.pop();
+    const prev = this.history.undo(this.host.getDoc());
     if (!prev) return;
-    this.redoStack.push(this.host.getDoc());
     this.host.setDoc(prev, false);
     this.host.onHistory();
   }
 
   redo(): void {
-    const next = this.redoStack.pop();
+    const next = this.history.redo(this.host.getDoc());
     if (!next) return;
-    this.undoStack.push(this.host.getDoc());
     this.host.setDoc(next, false);
     this.host.onHistory();
   }
 
+  /** The form is gone or rebuilt, so an empty Name in it no longer blocks Save. */
+  clearInvalid(): void {
+    if (!this.nameInvalid) return;
+    this.nameInvalid = false;
+    this.host.onValidity();
+  }
+
   reset(): void {
-    this.undoStack = [];
-    this.redoStack = [];
+    this.clearInvalid();
+    this.history.clear();
     this.host.onHistory();
   }
 
@@ -177,6 +159,7 @@ export class Editor implements Delegate {
           if (inStrip) this.addEra(a, b, hit.band);
           else this.addEvent(a, b, track);
         },
+        cancel: () => {},
       };
     }
     if (hit.type === "event" || hit.type === "era") {
@@ -201,6 +184,7 @@ export class Editor implements Delegate {
     const defaultCal = view.resolved.set.defaultCal;
     const startSpan = spanOf(item.startP);
     const endSpan = item.endP ? spanOf(item.endP) : null;
+    let applied = false;
     const apply = (x: number, y: number, transient: boolean): TimelineDoc => {
       const delta = view.xToDay(x) - day0;
       const unit = view.snapUnit(x);
@@ -220,6 +204,7 @@ export class Editor implements Delegate {
         if (end !== undefined) next.end = end;
         doc = this.withEra(base, item.era.id, next);
       }
+      applied = true;
       this.host.setDoc(doc, transient);
       return doc;
     };
@@ -229,6 +214,9 @@ export class Editor implements Delegate {
         if (!moved) return;
         const doc = apply(x, y, true);
         this.commit(doc, base);
+      },
+      cancel: () => {
+        if (applied) this.host.setDoc(base, true);
       },
     };
   }
@@ -267,7 +255,12 @@ export class Editor implements Delegate {
         if (!moved) return;
         last = apply(x) ?? last;
         if (last) this.commit(last, base);
-        else this.host.setDoc(base, false);
+        // No valid date on the way: nothing changed, so the page is not marked unsaved and no undo step is made.
+        else this.host.setDoc(base, true);
+      },
+      cancel: () => {
+        if (last) this.host.setDoc(base, true);
+        last = null;
       },
     };
   }
@@ -312,11 +305,36 @@ export class Editor implements Delegate {
       this.refreshHints();
       return true;
     }
+    this.clearInvalid();
     const sel = this.host.view.selection;
     const item = sel ? this.find(sel) : undefined;
     const raw = sel ? (sel.type === "event" ? this.host.getDoc().events.find((e) => e.id === sel.id) : this.host.getDoc().eras?.find((e) => e.id === sel.id)) : undefined;
     if (!sel || !raw) return false;
     this.host.panel.replaceChildren(sel.type === "event" ? this.eventForm(raw as TimelineEvent, item as REvent | undefined) : this.eraForm(raw as Era));
+    this.refreshHints();
+    return true;
+  }
+
+  /**
+   * While a drag is in progress: brings the dates, the track and the reading of the open form up to date without
+   * rebuilding it. False when no form is open, so the caller does the full render.
+   */
+  refreshDerived(): boolean {
+    const sel = this.host.view.selection;
+    const form = this.host.panel.querySelector("form.inspector");
+    if (!sel || !form) return false;
+    const raw: TimelineEvent | Era | undefined = (sel.type === "event" ? this.host.getDoc().events : (this.host.getDoc().eras ?? [])).find((e) => e.id === sel.id);
+    if (!raw) return false;
+    const set = (name: string, value: string) => {
+      const el = form.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`);
+      if (el) el.value = value;
+    };
+    const dateText = (v: DateValue | undefined) => (typeof v === "string" ? v : v ? JSON.stringify(v) : "");
+    set("start", dateText(raw.start));
+    set("end", dateText(raw.end));
+    set("track", (raw as TimelineEvent).track ?? "");
+    const going = form.querySelector<HTMLInputElement>('input[name="ongoing"]');
+    if (going) going.checked = !!(raw as TimelineEvent).ongoing;
     this.refreshHints();
     return true;
   }
@@ -365,6 +383,32 @@ export class Editor implements Delegate {
 
   private field(label: string, control: HTMLElement, hint?: HTMLElement): HTMLElement {
     return h("label", { class: "field" }, h("span", null, label), control, hint);
+  }
+
+  /** The required Name input. An empty name is explained under the field and not applied. */
+  private nameField(label: string, value: string): HTMLElement {
+    const err = h("small", { class: "error", role: "alert" });
+    const check = (): boolean => {
+      const ok = !!input.value.trim();
+      err.textContent = ok ? "" : "A name is required.";
+      if (ok) input.removeAttribute("aria-invalid");
+      else input.setAttribute("aria-invalid", "true");
+      if (this.nameInvalid === ok) {
+        this.nameInvalid = !ok;
+        this.host.onValidity();
+      }
+      return ok;
+    };
+    const input = h("input", {
+      type: "text",
+      name: "name",
+      value,
+      oninput: check,
+      onchange: () => {
+        if (check()) this.patch({ name: input.value.trim() }, true);
+      },
+    });
+    return this.field(label, input, err);
   }
 
   /** A text input for a date. Bad dates are explained under the field and not applied. */
@@ -443,7 +487,7 @@ export class Editor implements Delegate {
       h(
         "div",
         { class: "inspector-main" },
-        this.field("Name", text("name")),
+        this.nameField("Name", ev.name ?? ""),
         h(
           "div",
           { class: "field-row" },
@@ -530,10 +574,7 @@ export class Editor implements Delegate {
       h(
         "div",
         { class: "inspector-main" },
-        this.field(
-          "Era name",
-          h("input", { type: "text", name: "name", value: era.name, onchange: (e: Event) => this.patch({ name: (e.target as HTMLInputElement).value.trim() }, true) }),
-        ),
+        this.nameField("Era name", era.name ?? ""),
         h("div", { class: "field-row" }, this.dateField("Start", "start", era.start, "900PA"), this.dateField("End", "end", era.end, "none: runs to the present")),
         h("p", { class: "reading muted", "data-reading": "" }),
         this.field(

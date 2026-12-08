@@ -21,9 +21,12 @@ export function bindInput(this: TimelineView): void {
     pointers.set(e.pointerId, p);
     c.setPointerCapture(e.pointerId);
     this.tip.hidden = true;
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      pinch = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pointers.size >= 2) {
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinch = Math.hypot(a.x - b.x, a.y - b.y);
+      }
+      gesture?.cancel();
       gesture = null;
       down = null;
       return;
@@ -60,7 +63,10 @@ export function bindInput(this: TimelineView): void {
     if (!pointers.delete(e.pointerId)) return;
     const p = pos(e);
     if (down && pointers.size === 0) {
-      if (gesture) gesture.up(p.x, p.y, down.moved);
+      if (gesture) {
+        if (e.type === "pointercancel") gesture.cancel();
+        else gesture.up(p.x, p.y, down.moved);
+      }
       else if (!down.moved) {
         const hit = down.hit;
         if (hit.label) this.focusTrack(hit.track ?? null);
