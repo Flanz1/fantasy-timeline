@@ -172,3 +172,49 @@ test("edits survive a reload, and Reset goes back to the sample", async ({ page 
   await expect(page.locator("#undo")).toBeDisabled();
   expect(errors).toEqual([]);
 });
+
+test("a cancelled resize drag changes nothing: the page stays unsaved-free and has no undo step", async ({ page }) => {
+  const errors = await startEditing(page);
+  const ev = await selectWidest(page, true);
+  const before = JSON.stringify(await currentDoc(page));
+  const end = await page.evaluate(({ id, y, xa, xb }) => {
+    const view = window.__ft!.view;
+    const r = view.canvas.getBoundingClientRect();
+    for (let x = Math.round(xb - r.left); x > xa - r.left; x--) {
+      const hit = view.hitTest(x, y - r.top);
+      if (hit.type === "event" && hit.id === id && hit.edge === "end") return x + r.left;
+    }
+    return null;
+  }, ev);
+  expect(end).not.toBeNull();
+  await page.mouse.move(end!, ev.y);
+  await page.mouse.down();
+  await page.mouse.move(end! + 60, ev.y, { steps: 8 });
+  // The browser takes the pointer away (a system gesture, or the pen going out of range).
+  await page.evaluate(() => window.__ft!.view.canvas.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 1, bubbles: true })));
+  await page.mouse.up();
+  expect(JSON.stringify(await currentDoc(page))).toBe(before);
+  await expect(page.locator("#save-chip")).toHaveAttribute("data-state", "sample");
+  expect(await savedDoc(page)).toBeNull();
+  await expect(page.locator("#undo")).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test("clearing the Name shows an error under the field and changes nothing", async ({ page }) => {
+  const errors = await startEditing(page);
+  const ev = await selectWidest(page);
+  const before = JSON.stringify(await currentDoc(page));
+  const name = page.locator("#panel input[name=name]");
+  await name.fill("");
+  await expect(page.locator("#panel small.error[role=alert]", { hasText: /name is required/i })).toHaveCount(1);
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await name.press("Tab");
+  expect(JSON.stringify(await currentDoc(page))).toBe(before);
+  await expect(page.locator("#undo")).toBeDisabled();
+  // Typing a name clears the error and applies it.
+  await name.fill("Named again");
+  await name.press("Tab");
+  await expect(name).not.toHaveAttribute("aria-invalid", "true");
+  await expect.poll(async () => (await currentDoc(page)).events.find((e) => e.id === ev.id)?.name).toBe("Named again");
+  expect(errors).toEqual([]);
+});

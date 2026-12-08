@@ -83,8 +83,11 @@ const editor = new Editor({
     docState.replaceDoc(next);
     view.setDoc(docState.doc);
     if (!transient) save();
+    // A drag changes the document on every pointer move: refresh the open form's dates, and rebuild it only on drop.
+    if (transient && docState.editing && editor.refreshDerived()) return;
     renderPanel();
   },
+  onValidity: refreshTools,
   onHistory() {
     hideSnackbar();
     refreshTools();
@@ -174,8 +177,9 @@ function refreshTools(): void {
   const saveButton = $<HTMLButtonElement>("save");
   const nothing = !docState.dirty && docState.base !== null;
   saveButton.hidden = !online;
-  saveButton.disabled = docState.saving || nothing;
-  saveButton.title = docState.saving ? "Saving…" : nothing ? "Nothing to save" : "Save to the site";
+  const blocked = editor.blocker();
+  saveButton.disabled = docState.saving || nothing || !!blocked;
+  saveButton.title = docState.saving ? "Saving…" : blocked ? blocked : nothing ? "Nothing to save" : "Save to the site";
   $("reset").textContent = online ? "Discard my changes…" : "Reset to sample…";
   $("title").textContent = docState.doc.title;
   document.title = `${docState.doc.title} · timeline`;
@@ -189,6 +193,7 @@ function setEditing(on: boolean): void {
   // The form is not a status message; only the read-only info box is announced when it changes.
   panel.setAttribute("aria-live", on ? "off" : "polite");
   if (!on) hideSnackbar();
+  editor.clearInvalid();
   view.invalidate();
   refreshTools();
   renderPanel();
@@ -359,6 +364,11 @@ async function openLatest(): Promise<void> {
 /** Sends the timeline to the repository. `over`: save over whatever is there now (after asking). */
 async function publish(over = false): Promise<void> {
   if (!session.api || docState.saving) return;
+  const blocked = editor.blocker();
+  if (blocked) {
+    showSnackbar(blocked);
+    return;
+  }
   docState.beginSave();
   setSaveState("saving");
   refreshTools();
