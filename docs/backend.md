@@ -94,8 +94,9 @@ timeline fails its schema, `errors` is that one message, which names the first s
 are ("…, and 4 more problems."), and `schemaErrors` lists every schema error the way `npm run validate` prints them
 (`content/timelines/<id>.timeline.json: events.3.color must be a colour like #c0392b or #c33`), at most 100, each cut
 to 300 characters. Both word them with `src/core/schema-errors.js`, as the globe's admin API does. Before the schema
-runs, a list over its limit (events, eras, calendars, months, an event's tags… see `MAX_ITEMS` in `worker/src/check.ts`)
-or an object with more than 100 fields is refused with one short message and no `schemaErrors`, so a hostile body
+runs, a list over its limit (events, eras, calendars, months, an event's tags… see `MAX_ITEMS` in `worker/src/check.ts`),
+an object with more than 100 fields, or more than 100,000 list entries and fields in the whole timeline (`MAX_ENTRIES`;
+a full 2 MB timeline has about 60,000) is refused with one short message and no `schemaErrors`, so a hostile body
 can't make the schema list millions of errors.
 
 Bindings and settings (`worker/wrangler.toml`): `REPO`, `BRANCH`, `OWNER_ID`, `SITE_URLS` (vars); `APP_ID`,

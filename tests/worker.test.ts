@@ -9,7 +9,7 @@ import timelineSchema from "../schema/timeline.schema.json";
 import type { AccessFile, Permission } from "../src/core/access";
 import { describeSchemaErrors } from "../src/core/schema-errors.js";
 import type { TimelineDoc } from "../src/core/types";
-import { MAX_EVENTS, MAX_SCHEMA_ERRORS, MAX_SCHEMA_LINE } from "../worker/src/check";
+import { MAX_ENTRIES, MAX_EVENTS, MAX_SCHEMA_ERRORS, MAX_SCHEMA_LINE, sizeProblem } from "../worker/src/check";
 import { sign } from "../worker/src/crypto";
 import { MAX_TIMELINE_BODY, handle, resetCaches, returnAllowed, type Env, type KV, type Session } from "../worker/src/handler";
 import { logError } from "../worker/src/http";
@@ -481,6 +481,11 @@ describe("saving a timeline", () => {
       const wide: Record<string, unknown> = { ...doc() };
       for (let i = 0; i < 101; i++) wide[`x${i}`] = i;
       expect((await save(wide)).body.message).toBe("The timeline has more than 100 fields.");
+      // Lists within their own limits that multiply: 1,100 events of 100 empty info-box rows (340 KB) are 220,000 errors.
+      const rows = Array.from({ length: 100 }, () => ({}));
+      const nested = await save({ ...doc(), events: Array.from({ length: 1_100 }, () => ({ fields: rows })) });
+      expect(nested.body.message).toBe(`A timeline holds at most ${MAX_ENTRIES} list entries and fields in all.`);
+      expect(sizeProblem(sample)).toBeNull();
       // A list under a field the schema doesn't know isn't counted: the schema refuses the field without looking inside.
       const unknown = await save({ ...doc(), extra: Array(MAX_EVENTS + 1).fill(0) });
       expect(unknown.body.schemaErrors).toEqual([`${path}: (top level) has an unknown field "extra"`]);
