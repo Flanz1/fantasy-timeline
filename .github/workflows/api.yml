@@ -19,6 +19,8 @@ on:
       - "package-lock.json"
       - "tsconfig.json"
       - ".github/workflows/api.yml"
+      # The setup action every job uses.
+      - ".github/actions/setup/**"
   pull_request:
     paths: *paths
   workflow_dispatch:
