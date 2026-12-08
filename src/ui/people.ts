@@ -2,6 +2,7 @@
 // to the timeline API, which checks it again (src/core/access.ts) and writes content/access.json.
 
 import { ApiError, type Api, type Me, type People, type Waiting } from "../api/client";
+import { handleApiError } from "../api/errors";
 import { PERMISSIONS, type Permission } from "../core/access";
 import { h } from "../shared/dom";
 import { buildDialog, openDialog } from "./dialog";
@@ -19,7 +20,8 @@ interface Row {
   permissions: Set<Permission>;
 }
 
-export function peopleDialog(api: Api, me: Me): void {
+/** `onSignedOut`: the session ended; the dialog closes and the page shows the signed-out message. */
+export function peopleDialog(api: Api, me: Me, onSignedOut: () => void): void {
   const { dlg, body, foot } = buildDialog("People", true);
   const error = h("p", { class: "error small", role: "alert" });
   const save = h("button", { type: "button", disabled: true }, "Save changes");
@@ -34,9 +36,18 @@ export function peopleDialog(api: Api, me: Me): void {
   let owner = 0;
   let busy = false;
 
-  const fail = (e: unknown) => {
-    error.textContent = e instanceof ApiError ? e.message : "That didn't work. Try again.";
-  };
+  const fail = (e: unknown) =>
+    handleApiError(
+      e,
+      {
+        signedOut: () => {
+          dlg.close("");
+          onSignedOut();
+        },
+        show: (m) => (error.textContent = m),
+      },
+      (x) => (x instanceof ApiError ? x.message : "That didn't work. Try again."),
+    );
 
   /** Why this row can't be changed by the person signed in, or "" when it can. The API enforces the same rules. */
   const locked = (r: Row): string => {

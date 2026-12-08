@@ -47,11 +47,18 @@ export const sessionRemembers = (token: string): boolean => tokenInfo(token)?.re
 
 /** A remembered session is renewed when it has less than this left (29 of its 30 days: about once a day). */
 export const RENEW_BELOW_SECONDS = 29 * 86400;
+/** A tab-only session (12 hours) is renewed when it has less than this left, so an open tab stays signed in. */
+export const RENEW_TAB_BELOW_SECONDS = 6 * 3600;
 
-/** Should the page ask the API for a fresh 30 days? Only remembered sessions that are still valid and have used up a day. */
+/** Should the page ask the API for a fresh token? Only sessions that are still valid and have used up part of their time. */
 export function needsRenewal(token: string, now = Date.now() / 1000): boolean {
   const i = tokenInfo(token);
-  return !!i && i.remember && i.exp > now && i.exp - now < RENEW_BELOW_SECONDS;
+  return !!i && i.exp > now && i.exp - now < (i.remember ? RENEW_BELOW_SECONDS : RENEW_TAB_BELOW_SECONDS);
+}
+
+/** How long to wait before looking again: a few hours for a 30-day session, an hour for a 12-hour tab session. */
+export function renewCheckMs(token: string): number {
+  return sessionRemembers(token) ? 6 * 3600_000 : 3600_000;
 }
 
 /** Leaves for GitHub. The API sends the person back to this page with `#session=…` (or `#signin-error=…`). */
