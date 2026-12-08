@@ -1,7 +1,7 @@
 // Pure parts of passing the timeline's theme on to the globe embedded in the info box (no DOM).
 // Same `wge-theme` shape the timeline itself receives (see embed-theme.ts parseThemeMessage).
 
-import { parseColour, parseTheme } from "./embed-theme";
+import { parseColour, parseTheme, type ThemeColours } from "./embed-theme";
 
 export interface ThemeMessage {
   type: "wge-theme";
@@ -33,4 +33,12 @@ export function frameOrigin(src: string, base?: string): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * The colours to use from a host page's `wge-theme` message. With the mode pinned by the URL, the page's panel and text
+ * colours (made for its own mode) would clash, so only its accent is taken; the URL's own colours win either way.
+ */
+export function hostColours(page: ThemeColours, urlColours: ThemeColours, pinned: boolean): ThemeColours {
+  return { ...(pinned ? { accent: page.accent } : page), ...urlColours };
 }
