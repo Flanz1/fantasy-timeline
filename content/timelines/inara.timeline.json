@@ -4182,6 +4182,16 @@
       "wiki": "Nation Entries/Underland Realms/Dwarven/Daban-Kol"
     },
     {
+      "id": "torvald-i-the-tall-takes-power-as-the-first-lord-of",
+      "name": "Torvald I \"the Tall\" takes power at Weidhill as the first Lord of Korsfall, founding the House von Weide",
+      "start": "262PA",
+      "track": "ilrakhan",
+      "category": "founding",
+      "importance": 3,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Torvald I",
+      "summary": "He took power two years after the Breaking of the Circle; the von Weide ruled the realm of Korsfall until 469PA."
+    },
+    {
       "id": "gethric-teachings-are-spreading-beyond-vihr-in-meadland",
       "name": "Gethric Teachings are spreading beyond Vihr in Meadland, Urland and Grachy",
       "start": "263PA",
@@ -5035,6 +5045,16 @@
       "track": "ilrakhan",
       "importance": 1,
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
+    },
+    {
+      "id": "siegmar-iii-becomes-king-of-korsfall",
+      "name": "Death of Wilhelm I, Siegmar III becomes King of Korsfall",
+      "start": "354PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar III",
+      "summary": "The sixth ruler of the House von Weide, he reigned until his death in 382PA."
     },
     {
       "id": "the-maelzad-of-tintarol-lands-on-the-north-western",
@@ -9315,6 +9335,16 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Trykkerogi Nations/Bykmali Nations/Vignasoya"
     },
     {
+      "id": "death-of-gisela-ii-margaret-i-becomes-queen-of-meadrath",
+      "name": "Death of Gisela II, Margaret I becomes Queen of Meadrath",
+      "start": "772PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Gisela II",
+      "summary": "Gisela II had reigned since 704PA, over 68 years."
+    },
+    {
       "id": "gelmsburg-attacks-eldmar-in-the-war-of-90-days-war-ends",
       "name": "Gelmsburg attacks Eldmar in the war of 90 days, war ends inconclusively after the Battle of Silverfields and the Death of George the Brave",
       "start": "773PA",
@@ -9422,6 +9452,16 @@
       "category": "war",
       "importance": 1,
       "wiki": "Nation Entries/Nations of Ilrakhan/Trykkerogi Nations/Bykmali Nations/Juelfluk"
+    },
+    {
+      "id": "death-of-margaret-i-gildher-iii-becomes-king-of",
+      "name": "Death of Margaret I, Gildher III becomes King of Meadrath, his twin Kilean claims the throne",
+      "start": "779PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath",
+      "summary": "The quarrel of the twins led to the Twins War of 780PA."
     },
     {
       "id": "twins-war",
