@@ -48,13 +48,19 @@ export function wireLegend(strip: HTMLElement, host: LegendHost): { refresh(): v
     }
     strip.hidden = entries.length === 0;
     const f = host.get();
+    const all = filterKeys(host.doc());
     for (const { entry, button } of items) {
+      const keys = all[entry.group];
       const hidden = f[entry.group].has(entry.key);
-      const keys = filterKeys(host.doc())[entry.group];
-      const alone = !hidden && keys.every((k) => k === entry.key || f[entry.group].has(k));
-      const what = entry.group === "tracks" ? "tracks" : "categories";
       button.toggleAttribute("data-off", hidden);
-      button.title = alone ? `Show all ${what} again` : `Show only ${entry.name}`;
+      // The only entry in its group: there is nothing to show it apart from, so it just names the colour.
+      if (keys.length < 2) {
+        button.title = entry.name;
+        button.setAttribute("aria-label", entry.name);
+        continue;
+      }
+      const alone = !hidden && keys.every((k) => k === entry.key || f[entry.group].has(k));
+      button.title = alone ? `Show all ${entry.group} again` : `Show only ${entry.name}`;
       button.setAttribute("aria-label", `${entry.name}${hidden ? " (hidden)" : ""}: ${button.title}`);
     }
   };
