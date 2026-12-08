@@ -18,7 +18,7 @@ The numbers are shared with world-globe-embed's `docs/architecture/`, so "diagra
 repos; the gaps (8, 9) are globe-only diagrams.
 
 **Diagrams 1 and 2** are shared with world-globe-embed. The copy there is the source; this repo keeps a verbatim mirror
-with a header naming the source commit (`72d2db9`), and any change lands as a pair of PRs, one in each repo. The
+with a header naming the source commit (`d4423a3` for diagram 1, `5070a0d` for diagram 2, from globe #316), and any change lands as a pair of PRs, one in each repo. The
 timeline's side of the seam, with line numbers, is also in
 [review.md → The seam with world-globe-embed](review.md#the-seam-with-world-globe-embed).
 

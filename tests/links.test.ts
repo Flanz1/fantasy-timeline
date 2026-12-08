@@ -1,0 +1,81 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { frameOrigin, themeMessage } from "../src/shared/theme-forward";
+import { GLOBE_MAX_YEAR, globeUrl, wikiExcerpt } from "../src/view/links";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("wikiExcerpt content host", () => {
+  const wiki = (contentHost: string) => ({ baseUrl: "https://wiki.example.com", contentHost, siteId: "abc" }) as never;
+  it("accepts hosts with and without a port", async () => {
+    const fetchMock = vi.fn(async () => new Response("---\n---\nA".padEnd(100, "a"), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    // The parse of the note is not under test (no DOM here).
+    vi.stubGlobal("DOMParser", class { parseFromString() { return { querySelectorAll: () => [], body: { textContent: "" } }; } });
+    // Distinct refs: the excerpt cache is keyed by address.
+    await wikiExcerpt(wiki("publish.example.com"), "N1");
+    await wikiExcerpt(wiki("localhost:8080"), "N2");
+    await wikiExcerpt(wiki("a-b.example.com:443"), "N3");
+    const urls = (fetchMock.mock.calls as unknown as [string][]).map((c) => c[0]);
+    expect(urls).toEqual([
+      "https://publish.example.com/access/abc/N1.md",
+      "https://localhost:8080/access/abc/N2.md",
+      "https://a-b.example.com/access/abc/N3.md",
+    ]);
+  });
+  it("rejects anything that is not a bare host", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    for (const h of ["a.com:x", "a.com:", "a.com/path", "a.com#f", "u@a.com", "a.com:80:80", "a b.com", ""]) {
+      expect(await wikiExcerpt(wiki(h), "N")).toBeNull();
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("globeUrl year", () => {
+  const cal = { yearOf: () => 0, yearNumber: () => ({ n: 0, side: "after" }) };
+  function make(year: number | undefined, computed = 5, side = "after", baseUrl = "https://globe.example.com/v/x/") {
+    cal.yearNumber = () => ({ n: computed, side });
+    const r = { doc: { integrations: { globe: { baseUrl, params: { a: "1" } } } }, set: { cals: new Map(), defaultCal: cal } };
+    const e = { start: 0, ev: { globe: { region: "r1", ...(year === undefined ? {} : { year }) } } };
+    return new URL(globeUrl(r as never, e as never)!);
+  }
+  it("sends the year inside the limit", () => {
+    expect(make(undefined).searchParams.get("year")).toBe("5");
+    expect(make(GLOBE_MAX_YEAR).searchParams.get("year")).toBe("1000000");
+    expect(make(-GLOBE_MAX_YEAR).searchParams.get("year")).toBe("-1000000");
+    expect(make(undefined, GLOBE_MAX_YEAR).searchParams.get("year")).toBe("1000000");
+  });
+  it("leaves the year out beyond the limit, computed or explicit", () => {
+    expect(make(GLOBE_MAX_YEAR + 1).searchParams.has("year")).toBe(false);
+    expect(make(-GLOBE_MAX_YEAR - 1).searchParams.has("year")).toBe(false);
+    expect(make(undefined, GLOBE_MAX_YEAR + 1).searchParams.has("year")).toBe(false);
+    const u = make(GLOBE_MAX_YEAR + 1);
+    expect(u.searchParams.get("region")).toBe("r1");
+    expect(u.searchParams.get("a")).toBe("1");
+    expect(make(GLOBE_MAX_YEAR + 1, 5, "after", "https://globe.example.com/v/x/?year=7").searchParams.has("year")).toBe(false);
+  });
+  it("applies the limit to computed years before the epoch", () => {
+    expect(make(undefined, GLOBE_MAX_YEAR, "before").searchParams.get("year")).toBe("-1000000");
+    expect(make(undefined, GLOBE_MAX_YEAR + 1, "before").searchParams.has("year")).toBe(false);
+  });
+});
+
+describe("theme forwarding", () => {
+  it("builds a wge-theme message from valid parts only", () => {
+    expect(themeMessage("dark", { bg: "#112233", on: "rgb(255, 0, 0)", accent: "red" })).toEqual({ type: "wge-theme", theme: "dark", panel: "#112233", text: "#ff0000" });
+    expect(themeMessage("auto", {})).toEqual({ type: "wge-theme" });
+    expect(themeMessage(undefined, { accent: "#abc" })).toEqual({ type: "wge-theme", accent: "#aabbcc" });
+  });
+  it("takes the origin from the frame's own address, never a wildcard", () => {
+    expect(frameOrigin("https://editor.garmeley.com/v/slot/?year=5")).toBe("https://editor.garmeley.com");
+    expect(frameOrigin("http://localhost:5173/x")).toBe("http://localhost:5173");
+    expect(frameOrigin("javascript:alert(1)")).toBeNull();
+    expect(frameOrigin("data:text/html,x")).toBeNull();
+    expect(frameOrigin("not a url")).toBeNull();
+    expect(frameOrigin("")).toBeNull();
+    expect(frameOrigin("about:blank")).toBeNull();
+  });
+});
