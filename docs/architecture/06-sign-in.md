@@ -49,7 +49,7 @@ sequenceDiagram
   Worker->>GH: POST /login/oauth/access_token with code and client secret
   Worker->>GH: GET api.github.com/user with the user token
   alt token exchange or user lookup failed, or GitHub did not answer
-    Note over Worker: A network failure is logged by logError, name, message and stack only
+    Note over Worker: A network failure is logged by logError, the error's name only
     Worker-->>Page: 302 back with hash signin-error and the tab nonce
   end
   Worker->>Worker: sign session id, login, exp 12 h or 30 d with m=1, GitHub token dropped

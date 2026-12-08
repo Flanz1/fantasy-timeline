@@ -39,12 +39,12 @@ sequenceDiagram
   Worker->>GH: loadAccess reads content/access.json fresh as the GitHub App
   Note over Worker,GH: appToken mints an installation token when its per-instance cache is empty or within 5 min of expiry
   Worker->>Worker: permissionsOf and can edit, readObject up to 2 MB, baseOf accepts null or 40 hex, else 400 Bad base
-  Worker->>Check: timelineProblems doc and id
+  Worker->>Check: checkTimeline doc and id
   Check->>Check: validateTimeline generated validator, id match, limitProblems, resolveDoc model rules
-  Check-->>Worker: problems, at most 20
+  Check-->>Worker: problems, at most 20, and every schema error worded by src/core/schema-errors.js, at most 100
   Worker->>GH: readFile content/timelines/ID.timeline.json on BRANCH for the current blob sha, only when there are no problems
   alt 429, 400, 403, 413, 422 problems, 500 unexpected, 502 or network error
-    Worker-->>Client: status with message, plus errors for 422. A 500 is logged first by logError, name, message and stack only
+    Worker-->>Client: status with message, plus errors for 422 and schemaErrors when the schema failed. A 500 is logged first by logError, the error's name only
     Client-->>Page: ApiError
     Page->>Errors: handleApiError with the Not saved wording
     Errors-->>Page: show, chip Not saved, banner with up to 3 errors, draft stays in localStorage

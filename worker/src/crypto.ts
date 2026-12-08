@@ -1,5 +1,5 @@
-// Copy of world-globe-embed worker/src/crypto.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/crypto.ts), kept by hand; last compared at
-// 1327f7b. Known difference: the header comment only. Changes go in paired PRs, one in each repo; every copy and its
+// Copy of world-globe-embed worker/src/crypto.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/crypto.ts), kept by hand;
+// last compared at 93d3da6. Known difference: the header comment only. Changes go in paired PRs, one in each repo; every copy and its
 // differences are listed in docs/architecture/02-embed-contract.md.
 /** Signing helpers for the timeline API: HMAC-signed session and state tokens, and the GitHub App's RS256 JWT. */
 

@@ -70,7 +70,9 @@ export async function handle(req: Request, env: Env, up: Upstream): Promise<Resp
     if (p === "/") return text(200, "Timeline API. Sign in from the timeline site.");
     throw new HttpError(404, "Not found.");
   } catch (e) {
-    if (e instanceof HttpError) return withCors(json(e.status, { message: e.message, ...e.extra }));
+    // The message last, so an `extra` field called "message" can't replace it.
+    if (e instanceof HttpError) return withCors(json(e.status, { ...e.extra, message: e.message }));
+    // Always leave a trace in the Worker's logs, but only the error's name (logError).
     logError("unexpected error", e);
     return withCors(json(500, { message: "The timeline API hit an unexpected error." }));
   }

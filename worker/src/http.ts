@@ -9,20 +9,28 @@ export const json = (status: number, body: unknown, headers: Record<string, stri
 export const text = (status: number, body: string) => new Response(body, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 
 /**
- * Logs an error the API didn't expect (Workers Logs). Only the error's name, message and stack: never the request, its
- * headers or body, or any token.
+ * Logs an error the API didn't expect (Workers Logs): a fixed "timeline API: <where>:" prefix and the error's name only
+ * (or the type of something thrown that isn't an Error). Never its message or stack, the request, its headers or body:
+ * any of them can hold a token or someone's content (a fetch error's message can name a URL). TIMELINE_API_DEBUG (local
+ * runs only) prints the whole error. The globe's admin API logs the same way (logError in world-globe-embed
+ * worker/src/http.ts, with "admin API" and ADMIN_API_DEBUG).
  */
 export function logError(where: string, e: unknown): void {
-  if (e instanceof Error) console.error(`timeline API: ${where}`, e.name, e.message, e.stack);
-  else console.error(`timeline API: ${where}`, `(a thrown ${typeof e}, not an Error)`);
+  console.error(`timeline API: ${where}:`, e instanceof Error ? e.name : typeof e);
+  if (debugging()) console.error(e);
 }
+
+/** TIMELINE_API_DEBUG, read as the globe reads ADMIN_API_DEBUG (globalThis.process?.env): set only in local Node runs. */
+const debugging = () => !!(globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.TIMELINE_API_DEBUG;
 
 const allowedUrls = (env: Env) =>
   env.SITE_URLS.split(",")
     .map((s) => s.trim())
     .filter(Boolean);
 
-// Copy of returnAllowed in world-globe-embed worker/src/http.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/http.ts), kept by hand; last compared at 0e1ae53 (world-globe-embed#297).
+// Copy of returnAllowed in world-globe-embed worker/src/http.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/http.ts), kept by hand; last compared at 93d3da6.
+// Intended differences: the doc comment's wording ("the site" / "the admin page") and the list allowedUrls reads
+// (SITE_URLS here, ADMIN_URLS there).
 /** Whether the sign-in may send its session to `url`: only the site itself, never anywhere else. */
 export function returnAllowed(url: string, env: Env): boolean {
   for (let i = 0; i < url.length; i++) {
@@ -48,7 +56,8 @@ export function returnAllowed(url: string, env: Env): boolean {
   });
 }
 
-// Copy of corsHeaders in world-globe-embed worker/src/http.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/http.ts), kept by hand; last compared at 0e1ae53 (world-globe-embed#297).
+// Copy of corsHeaders in world-globe-embed worker/src/http.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/http.ts), kept by hand; last compared at 93d3da6.
+// Intended differences: the list allowedUrls reads (SITE_URLS here, ADMIN_URLS there).
 export function corsHeaders(req: Request, env: Env): Record<string, string> {
   const origin = req.headers.get("Origin");
   if (!origin) return {};

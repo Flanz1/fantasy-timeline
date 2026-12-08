@@ -56,8 +56,11 @@ who saved sees it at once (signed in, the page reads the newest version from the
 ## API reference
 
 Base address `https://timeline-api.garmeley.com`. Authentication: `Authorization: Bearer <session token>` on every
-route except `/`, `/auth/*` and `OPTIONS`. Errors are JSON `{ "message": "…" }` with the HTTP status; an unexpected
-one is a `500` and is logged (Workers Logs) by the error's name, message and stack only, never the request or a token.
+route except `/`, `/auth/*` and `OPTIONS`. Errors are JSON `{ "message": "…" }` with the HTTP status (other fields an
+error carries never replace its `message`); an unexpected one is a `500` and is logged (Workers Logs) as
+`timeline API: <where>:` and the error's name only, never its message or stack (either can hold an address or a
+token), the request or a token, the way the globe's admin API logs. `TIMELINE_API_DEBUG` set in a local Node run (the
+tests) also prints the whole error.
 CORS allows the origins in `SITE_URLS`. Rate limit per caller IP: 20 requests a minute on `/auth/*`, 900 a minute on
 the rest (`429` with `Retry-After: 60`).
 
@@ -77,7 +80,7 @@ the API signed it). Only when the address is unknown or not the site's is the an
 | `POST /session/refresh` | signed in | Renews a still-valid session from now: `{ session, exp }`. 30 days with "Keep me signed in", 12 hours without (it stays tab-only). |
 | `GET /timelines` | listed | `[{ id, sha }]` on the branch. |
 | `GET /timelines/<id>` | listed | `{ id, sha, doc }` as it is on the branch now. |
-| `PUT /timelines/<id>` | `edit` | Body `{ doc, base, message? }`; `base` is the `sha` last read, `null` for a new timeline. `201`/`200` with `{ id, sha, commit }`, `409` when the file moved on, `422` with `errors: […]` when the timeline is refused. |
+| `PUT /timelines/<id>` | `edit` | Body `{ doc, base, message? }`; `base` is the `sha` last read, `null` for a new timeline. `201`/`200` with `{ id, sha, commit }`, `409` when the file moved on, `422` with `errors: […]` when the timeline is refused (see below). |
 | `DELETE /timelines/<id>` | `delete` | Body `{ base }`. The file stays in the repository's history. |
 | `GET /access` | `users` | `{ users, sha, owner }`. |
 | `PUT /access` | `users` | Body `{ users: [{ id, permissions }], base }`; `base` is the `sha` last read (`null` when there is no list yet). The API fills in the username GitHub has for a new id and who added them. |
@@ -85,6 +88,16 @@ the API signed it). Only when the address is unknown or not the site's is the an
 | `GET /waiting`, `DELETE /waiting/<id>` | `users` | People who asked for access; dismiss one. |
 
 A `base` that isn't a 40-hex-digit SHA (or `null` where one is allowed) is refused with `400` "Bad base.".
+
+A refused save (`422`) has `message` and `errors`, the problems the page shows (at most 20 of the model's). When the
+timeline fails its schema, `errors` is that one message, which names the first schema error and how many more there
+are ("…, and 4 more problems."), and `schemaErrors` lists every schema error the way `npm run validate` prints them
+(`content/timelines/<id>.timeline.json: events.3.color must be a colour like #c0392b or #c33`), at most 100, each cut
+to 300 characters. Both word them with `src/core/schema-errors.js`, as the globe's admin API does. Before the schema
+runs, a list over its limit (events, eras, calendars, months, an event's tags… see `MAX_ITEMS` in `worker/src/check.ts`),
+an object with more than 100 fields, or more than 100,000 list entries and fields in the whole timeline (`MAX_ENTRIES`;
+a full 2 MB timeline has about 60,000) is refused with one short message and no `schemaErrors`, so a hostile body
+can't make the schema list millions of errors.
 
 Bindings and settings (`worker/wrangler.toml`): `REPO`, `BRANCH`, `OWNER_ID`, `SITE_URLS` (vars); `APP_ID`,
 `APP_CLIENT_ID`, `APP_PRIVATE_KEY`, `APP_CLIENT_SECRET` (the GitHub App); `SESSION_KEY` (32+ characters; changing it
