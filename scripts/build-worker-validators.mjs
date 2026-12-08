@@ -11,7 +11,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import standaloneCode from "ajv/dist/standalone/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const VALIDATORS_FILE =path.join(ROOT, "worker/src/generated/validators.js");
+const VALIDATORS_FILE = path.join(ROOT, "worker/src/generated/validators.js");
 
 export function generateValidators() {
   // Formats are left out (the generated code would need ajv-formats at run time). The one the schemas use, "uri" on
