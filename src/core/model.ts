@@ -68,6 +68,66 @@ function duplicates(ids: string[]): string[] {
   return [...dup];
 }
 
+/** An event or era with its dates worked out. `end` is undefined for a single date. */
+interface Dated<T> {
+  item: T;
+  startP: ParsedDate;
+  endP?: ParsedDate;
+  start: number;
+  end?: number;
+  approx: boolean;
+}
+
+/** Works out the dates of an event or era, or reports why it cannot be placed. */
+function dateItem<T extends { id: string; start: TimelineEvent["start"]; end?: TimelineEvent["end"] }>(
+  item: T,
+  kind: "event" | "era",
+  set: CalendarSet,
+  issues: Issue[],
+): Dated<T> | null {
+  try {
+    const startP = parseDate(item.start, set);
+    const s = spanOf(startP);
+    if (item.end === undefined) return { item, startP, start: s.start, end: undefined, approx: s.approx, endP: undefined };
+    const endP = parseDate(item.end, set);
+    const e = spanOf(endP);
+    if (e.end < s.start) throw new DateError("It ends before it starts.");
+    return { item, startP, endP, start: s.start, end: e.end, approx: s.approx || e.approx };
+  } catch (e) {
+    issues.push({ severity: "error", kind, id: item.id, message: message(e) });
+    return null;
+  }
+}
+
+function placeEvents(dated: Dated<TimelineEvent>[], now: number): REvent[] {
+  return dated.map((d) => {
+    const ev = d.item;
+    const periodEnd = spanOf(d.startP).end;
+    if (d.end !== undefined) return { ev, start: d.start, end: d.end, point: false, approx: d.approx, startP: d.startP, endP: d.endP };
+    if (ev.ongoing) return { ev, start: d.start, end: Math.max(now, periodEnd), point: false, approx: d.approx, startP: d.startP };
+    return { ev, start: d.start, end: periodEnd, point: true, approx: d.approx, startP: d.startP };
+  });
+}
+
+function placeEras(dated: Dated<Era>[], now: number): { eras: REra[]; bands: string[] } {
+  const bands: string[] = [];
+  const eras = dated.map((d): REra => {
+    const band = d.item.band ?? DEFAULT_BAND;
+    if (!bands.includes(band)) bands.push(band);
+    return {
+      era: d.item,
+      start: d.start,
+      end: d.end ?? Math.max(now, spanOf(d.startP).end),
+      open: d.end === undefined,
+      approx: d.approx,
+      band,
+      startP: d.startP,
+      endP: d.endP,
+    };
+  });
+  return { eras, bands };
+}
+
 export function resolveDoc(doc: TimelineDoc): Resolved {
   const issues: Issue[] = [];
   let set: CalendarSet;
@@ -77,42 +137,11 @@ export function resolveDoc(doc: TimelineDoc): Resolved {
     return emptyResolved(doc, message(e));
   }
   for (const p of set.problems) issues.push({ severity: "error", kind: "calendar", message: p });
-
-  const trackIds = new Set((doc.tracks ?? []).map((t) => t.id));
-  const categoryIds = new Set((doc.categories ?? []).map((c) => c.id));
-  const eventIds = new Set(doc.events.map((e) => e.id));
-
-  for (const id of duplicates((doc.tracks ?? []).map((t) => t.id))) issues.push({ severity: "error", kind: "timeline", message: `Two tracks share the id "${id}".` });
-  for (const id of duplicates((doc.categories ?? []).map((c) => c.id))) issues.push({ severity: "error", kind: "timeline", message: `Two categories share the id "${id}".` });
-  for (const id of duplicates(doc.events.map((e) => e.id))) issues.push({ severity: "error", kind: "event", id, message: `Two events share the id "${id}".` });
-  for (const id of duplicates((doc.eras ?? []).map((e) => e.id))) issues.push({ severity: "error", kind: "era", id, message: `Two eras share the id "${id}".` });
+  checkDuplicateIds(doc, issues);
 
   // Everything dated, first without `now` so that `now` can default to the latest date.
-  interface Dated<T> {
-    item: T;
-    startP: ParsedDate;
-    endP?: ParsedDate;
-    start: number;
-    end?: number;
-    approx: boolean;
-  }
-  const date = <T extends { id: string; start: TimelineEvent["start"]; end?: TimelineEvent["end"] }>(item: T, kind: "event" | "era"): Dated<T> | null => {
-    try {
-      const startP = parseDate(item.start, set);
-      const s = spanOf(startP);
-      if (item.end === undefined) return { item, startP, start: s.start, end: undefined, approx: s.approx, endP: undefined };
-      const endP = parseDate(item.end, set);
-      const e = spanOf(endP);
-      if (e.end < s.start) throw new DateError("It ends before it starts.");
-      return { item, startP, endP, start: s.start, end: e.end, approx: s.approx || e.approx };
-    } catch (e) {
-      issues.push({ severity: "error", kind, id: item.id, message: message(e) });
-      return null;
-    }
-  };
-
-  const datedEvents = doc.events.map((ev) => date(ev, "event")).filter((d): d is Dated<TimelineEvent> => !!d);
-  const datedEras = (doc.eras ?? []).map((era) => date(era, "era")).filter((d): d is Dated<Era> => !!d);
+  const datedEvents = doc.events.map((ev) => dateItem(ev, "event", set, issues)).filter((d): d is Dated<TimelineEvent> => !!d);
+  const datedEras = (doc.eras ?? []).map((era) => dateItem(era, "era", set, issues)).filter((d): d is Dated<Era> => !!d);
 
   let latest = -Infinity;
   let earliest = Infinity;
@@ -134,39 +163,9 @@ export function resolveDoc(doc: TimelineDoc): Resolved {
     }
   }
 
-  const events: REvent[] = [];
-  for (const d of datedEvents) {
-    const ev = d.item;
-    if (ev.track && !trackIds.has(ev.track)) issues.push({ severity: "error", kind: "event", id: ev.id, message: `Its track "${ev.track}" does not exist.` });
-    if (ev.category && !categoryIds.has(ev.category)) issues.push({ severity: "error", kind: "event", id: ev.id, message: `Its category "${ev.category}" does not exist.` });
-    if (ev.parent && (!eventIds.has(ev.parent) || ev.parent === ev.id)) issues.push({ severity: "error", kind: "event", id: ev.id, message: `Its parent "${ev.parent}" does not exist.` });
-    if (ev.ongoing && ev.end !== undefined) issues.push({ severity: "error", kind: "event", id: ev.id, message: "It has both an end and “ongoing”." });
-    const periodEnd = spanOf(d.startP).end;
-    if (d.end !== undefined) {
-      events.push({ ev, start: d.start, end: d.end, point: false, approx: d.approx, startP: d.startP, endP: d.endP });
-    } else if (ev.ongoing) {
-      events.push({ ev, start: d.start, end: Math.max(now, periodEnd), point: false, approx: d.approx, startP: d.startP });
-    } else {
-      events.push({ ev, start: d.start, end: periodEnd, point: true, approx: d.approx, startP: d.startP });
-    }
-  }
-
-  const eras: REra[] = [];
-  const bands: string[] = [];
-  for (const d of datedEras) {
-    const band = d.item.band ?? DEFAULT_BAND;
-    if (!bands.includes(band)) bands.push(band);
-    eras.push({
-      era: d.item,
-      start: d.start,
-      end: d.end ?? Math.max(now, spanOf(d.startP).end),
-      open: d.end === undefined,
-      approx: d.approx,
-      band,
-      startP: d.startP,
-      endP: d.endP,
-    });
-  }
+  checkRefs(doc, datedEvents.map((d) => d.item), issues);
+  const events = placeEvents(datedEvents, now);
+  const { eras, bands } = placeEras(datedEras, now);
 
   const min = Number.isFinite(earliest) ? earliest : now - 400;
   const max = Math.max(now, Number.isFinite(latest) ? latest : now);
@@ -179,7 +178,7 @@ export function resolveDoc(doc: TimelineDoc): Resolved {
     else issues.push({ severity: "error", kind: "timeline", message: `The axis calendar "${axisId}" does not exist.` });
   }
 
-  checkReferences(doc, set, bands, issues);
+  checkViewRefs(doc, set, bands, issues);
   checkEraOverlaps(eras, issues);
   checkParentLoops(doc, issues);
 
@@ -188,8 +187,29 @@ export function resolveDoc(doc: TimelineDoc): Resolved {
 
 const warn = (issues: Issue[], issue: Omit<Issue, "severity">): void => void issues.push({ severity: "warning", ...issue });
 
+function checkDuplicateIds(doc: TimelineDoc, issues: Issue[]): void {
+  for (const id of duplicates((doc.tracks ?? []).map((t) => t.id))) issues.push({ severity: "error", kind: "timeline", message: `Two tracks share the id "${id}".` });
+  for (const id of duplicates((doc.categories ?? []).map((c) => c.id))) issues.push({ severity: "error", kind: "timeline", message: `Two categories share the id "${id}".` });
+  for (const id of duplicates(doc.events.map((e) => e.id))) issues.push({ severity: "error", kind: "event", id, message: `Two events share the id "${id}".` });
+  for (const id of duplicates((doc.eras ?? []).map((e) => e.id))) issues.push({ severity: "error", kind: "era", id, message: `Two eras share the id "${id}".` });
+}
+
+/** The tracks, categories and parents the placed events name, and the end/ongoing clash. */
+function checkRefs(doc: TimelineDoc, events: TimelineEvent[], issues: Issue[]): void {
+  const trackIds = new Set((doc.tracks ?? []).map((t) => t.id));
+  const categoryIds = new Set((doc.categories ?? []).map((c) => c.id));
+  const eventIds = new Set(doc.events.map((e) => e.id));
+  const bad = (ev: TimelineEvent, text: string) => issues.push({ severity: "error", kind: "event", id: ev.id, message: text });
+  for (const ev of events) {
+    if (ev.track && !trackIds.has(ev.track)) bad(ev, `Its track "${ev.track}" does not exist.`);
+    if (ev.category && !categoryIds.has(ev.category)) bad(ev, `Its category "${ev.category}" does not exist.`);
+    if (ev.parent && (!eventIds.has(ev.parent) || ev.parent === ev.id)) bad(ev, `Its parent "${ev.parent}" does not exist.`);
+    if (ev.ongoing && ev.end !== undefined) bad(ev, "It has both an end and “ongoing”.");
+  }
+}
+
 /** The calendar and band names the view settings refer to (the schema promises they exist). */
-function checkReferences(doc: TimelineDoc, set: CalendarSet, bands: string[], issues: Issue[]): void {
+function checkViewRefs(doc: TimelineDoc, set: CalendarSet, bands: string[], issues: Issue[]): void {
   for (const id of doc.view?.infoBox?.calendars ?? []) {
     if (!set.cals.has(id)) warn(issues, { kind: "timeline", message: `The info box lists the calendar "${id}", which does not exist.` });
   }

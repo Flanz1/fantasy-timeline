@@ -29,7 +29,7 @@ export interface DaySpan {
   approx: boolean;
 }
 
-export interface MonthRt {
+interface MonthRt {
   index: number;
   id?: string;
   name: string;
@@ -62,7 +62,8 @@ export class CalendarRt {
   zero = 0;
   /** True when the zero point itself is only approximately known. */
   approx = false;
-  resolved = false;
+  /** True once buildCalendars has worked out where this calendar sits in time. */
+  placed = false;
 
   private baseMonths: BaseMonth[] = [];
   private leaps: { month: number; days: number; tokens: { n: number; off: boolean }[] }[] = [];
@@ -317,6 +318,16 @@ export class CalendarRt {
     return this.monthIndexByToken(String(token));
   }
 
+  /** Days in year y. */
+  yearLength(y: number): number {
+    return this.yearStart(y + 1) - this.yearStart(y);
+  }
+
+  /** Days in an average month of year y. Only for calendars with months. */
+  avgMonthDays(y: number): number {
+    return this.yearLength(y) / this.monthsIn(y).length;
+  }
+
   /** Year, month and day of the month that contain an absolute day. */
   partsOf(day: number): { y: number; month?: MonthRt; dayOfMonth?: number } {
     const y = this.yearOf(day);
@@ -376,44 +387,9 @@ export function buildCalendars(defs: Calendar[], defaultId: string): CalendarSet
   set.defaultCal = fallback;
 
   const visiting = new Set<string>();
-  const settle = (cal: CalendarRt): void => {
-    if (cal.resolved) return;
-    if (visiting.has(cal.id)) throw new DateError(`Calendar epochs refer to each other in a loop (${[...visiting].join(" → ")} → ${cal.id}).`);
-    visiting.add(cal.id);
-    try {
-      if (cal.def.epoch !== undefined) {
-        const p = parseDate(cal.def.epoch, set);
-        if (p.cal === cal) throw new DateError(`The epoch of "${cal.id}" must be a date in another calendar (add @calendar).`);
-        settle(p.cal);
-        cal.zero = spanOf(p).start;
-        cal.approx = p.circa || p.cal.approx;
-      }
-      if (cal.kind === "observed") {
-        const points = [{ y: 0, day: cal.zero }];
-        for (const a of cal.def.anchors ?? []) {
-          const side = a.suffix ? cal.sideOfSuffix(a.suffix) : a.year < 0 ? "before" : "after";
-          const y = cal.yearIndex(Math.abs(a.year), side);
-          const at = parseDate(a.at, set);
-          if (at.cal === cal) throw new DateError(`An anchor of "${cal.id}" must be dated in another calendar.`);
-          settle(at.cal);
-          if (y !== 0) points.push({ y, day: spanOf(at).start });
-        }
-        points.sort((p, q) => p.y - q.y);
-        for (let i = 1; i < points.length; i++) {
-          if (points[i].y === points[i - 1].y) throw new DateError(`Calendar "${cal.id}" anchors the same year twice.`);
-          if (points[i].day <= points[i - 1].day) throw new DateError(`Calendar "${cal.id}": anchors must run forward in time.`);
-        }
-        cal.anchorPoints = points;
-      }
-      cal.resolved = true;
-    } finally {
-      visiting.delete(cal.id);
-    }
-  };
-
   for (const cal of [...cals.values()]) {
     try {
-      settle(cal);
+      settleCalendar(cal, set, visiting);
     } catch (e) {
       problems.push(e instanceof Error ? e.message : String(e));
       cals.delete(cal.id);
@@ -422,6 +398,45 @@ export function buildCalendars(defs: Calendar[], defaultId: string): CalendarSet
   if (!cals.size) throw new DateError(problems[0] ?? "The timeline has no usable calendar.");
   if (!cals.has(set.defaultCal.id)) set.defaultCal = [...cals.values()][0];
   return set;
+}
+
+/**
+ * Works out where a calendar's zero point falls (and, for an observed calendar, its anchor years), settling the
+ * calendars it is dated in first. `visiting` is the chain being settled, to catch epochs that loop.
+ */
+function settleCalendar(cal: CalendarRt, set: CalendarSet, visiting: Set<string>): void {
+  if (cal.placed) return;
+  if (visiting.has(cal.id)) throw new DateError(`Calendar epochs refer to each other in a loop (${[...visiting].join(" → ")} → ${cal.id}).`);
+  visiting.add(cal.id);
+  try {
+    if (cal.def.epoch !== undefined) {
+      const p = parseDate(cal.def.epoch, set);
+      if (p.cal === cal) throw new DateError(`The epoch of "${cal.id}" must be a date in another calendar (add @calendar).`);
+      settleCalendar(p.cal, set, visiting);
+      cal.zero = spanOf(p).start;
+      cal.approx = p.circa || p.cal.approx;
+    }
+    if (cal.kind === "observed") {
+      const points = [{ y: 0, day: cal.zero }];
+      for (const a of cal.def.anchors ?? []) {
+        const side = a.suffix ? cal.sideOfSuffix(a.suffix) : a.year < 0 ? "before" : "after";
+        const y = cal.yearIndex(Math.abs(a.year), side);
+        const at = parseDate(a.at, set);
+        if (at.cal === cal) throw new DateError(`An anchor of "${cal.id}" must be dated in another calendar.`);
+        settleCalendar(at.cal, set, visiting);
+        if (y !== 0) points.push({ y, day: spanOf(at).start });
+      }
+      points.sort((p, q) => p.y - q.y);
+      for (let i = 1; i < points.length; i++) {
+        if (points[i].y === points[i - 1].y) throw new DateError(`Calendar "${cal.id}" anchors the same year twice.`);
+        if (points[i].day <= points[i - 1].day) throw new DateError(`Calendar "${cal.id}": anchors must run forward in time.`);
+      }
+      cal.anchorPoints = points;
+    }
+    cal.placed = true;
+  } finally {
+    visiting.delete(cal.id);
+  }
 }
 
 // ---- parsing ----------------------------------------------------------------
@@ -488,7 +503,7 @@ function finishParse(
 /** The days a parsed date covers. Needs the date's calendar to be settled. */
 export function spanOf(p: ParsedDate): DaySpan {
   const { cal } = p;
-  if (!cal.resolved) throw new DateError(`Calendar "${cal.id}" could not be placed in time.`);
+  if (!cal.placed) throw new DateError(`Calendar "${cal.id}" could not be placed in time.`);
   const approx = p.circa || cal.approx || !cal.isAnchored(p.y);
   const ys = cal.yearStart(p.y);
   if (p.month === undefined) return { start: ys, end: cal.yearStart(p.y + 1) - 1, approx };
@@ -498,87 +513,4 @@ export function spanOf(p: ParsedDate): DaySpan {
   if (p.day > m.days) throw new DateError(`${m.name} has ${m.days} days; there is no day ${p.day}.`);
   const d = ms + p.day - 1;
   return { start: d, end: d, approx };
-}
-
-// ---- formatting -------------------------------------------------------------
-
-function bigNumber(n: number): string {
-  if (n >= 1_000_000 && n % 100_000 === 0) return `${n / 1_000_000}M`;
-  return String(n);
-}
-
-/** "644PA", "2.8M BA", "1551". */
-export function formatYear(cal: CalendarRt, y: number): string {
-  const { n, side } = cal.yearNumber(y);
-  const num = bigNumber(n);
-  const suffix = side === "after" ? cal.after : cal.before;
-  if (!suffix) return side === "before" ? `−${num}` : num;
-  return /[a-zA-Z]$/.test(num) ? `${num} ${suffix}` : `${num}${suffix}`;
-}
-
-/** Shorter year for axis labels: "2.8M BA", "50k BA", "910 PA". */
-export function formatYearCompact(cal: CalendarRt, y: number): string {
-  const { n, side } = cal.yearNumber(y);
-  let num: string;
-  if (n >= 1_000_000) num = `${+(n / 1_000_000).toFixed(2)}M`;
-  else if (n >= 10_000 && n % 1_000 === 0) num = `${n / 1_000}k`;
-  else num = String(n);
-  const suffix = side === "after" ? cal.after : cal.before;
-  if (!suffix) return side === "before" ? `−${num}` : num;
-  return `${num} ${suffix}`;
-}
-
-/** A date for reading, at the given precision. */
-export function formatDay(cal: CalendarRt, day: number, precision: Precision): string {
-  const parts = cal.partsOf(day);
-  const year = formatYear(cal, parts.y);
-  if (precision === "year" || !parts.month) return year;
-  if (precision === "month") return `${parts.month.name}, ${year}`;
-  return `${parts.dayOfMonth} ${parts.month.name}, ${year}`;
-}
-
-/** A period for reading, in any calendar: "644PA – 652PA", "1551". */
-export function formatRange(cal: CalendarRt, start: number, end: number, precision: Precision): string {
-  const p: Precision = cal.hasMonths ? precision : "year";
-  const a = formatDay(cal, start, p);
-  const b = formatDay(cal, end, p);
-  return a === b ? a : `${a} – ${b}`;
-}
-
-/** A date string that parses back to the same period: "927-3-14PA". */
-export function toDateString(
-  cal: CalendarRt,
-  day: number,
-  precision: Precision,
-  opts: { circa?: boolean; defaultCal?: CalendarRt } = {},
-): string {
-  const parts = cal.partsOf(day);
-  const { n, side } = cal.yearNumber(parts.y);
-  const suffix = side === "after" ? cal.after : cal.before;
-  let s = opts.circa ? "~" : "";
-  if (side === "before" && !suffix) s += "-";
-  s += n >= 1_000_000 && n % 100_000 === 0 ? `${n / 1_000_000}M` : String(n);
-  if (precision !== "year" && parts.month) {
-    s += `-${parts.month.id ?? parts.month.index + 1}`;
-    if (precision === "day") s += `-${parts.dayOfMonth}`;
-  }
-  if (suffix) s += /M$/.test(s) ? ` ${suffix}` : suffix;
-  if (opts.defaultCal && opts.defaultCal !== cal) s += `@${cal.id}`;
-  return s;
-}
-
-/** How long a period is, in the given calendar's own units. */
-export function formatDuration(cal: CalendarRt, start: number, end: number): string {
-  const days = end - start + 1;
-  const y = cal.yearOf(start);
-  const yearLen = cal.yearStart(y + 1) - cal.yearStart(y);
-  const years = days / yearLen;
-  if (years >= 1.95) return `${Math.round(years).toLocaleString("en")} years`;
-  if (years >= 0.95) return "1 year";
-  if (cal.hasMonths) {
-    const monthLen = yearLen / cal.monthsIn(y).length;
-    const months = Math.round(days / monthLen);
-    if (months >= 2) return `${months} ${cal.monthTerm.toLowerCase()}s`;
-  }
-  return days === 1 ? "1 day" : `${days} days`;
 }

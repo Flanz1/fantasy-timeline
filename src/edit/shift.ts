@@ -1,6 +1,7 @@
 // Moving a date by a number of days while an item is dragged. No DOM, so it can be tested alone.
 
-import { toDateString, type CalendarRt, type DaySpan, type ParsedDate, type Precision } from "../core/calendar";
+import type { CalendarRt, DaySpan, ParsedDate, Precision } from "../core/calendar";
+import { toDateString } from "../core/format";
 import type { DateValue } from "../core/types";
 
 const RANK: Record<Precision, number> = { year: 0, month: 1, day: 2 };
@@ -9,7 +10,7 @@ const RANK: Record<Precision, number> = { year: 0, month: 1, day: 2 };
 export function shiftDate(value: DateValue, p: ParsedDate, span: DaySpan, delta: number, unit: Precision, defaultCal: CalendarRt): DateValue {
   const cal = p.cal;
   const opts = { circa: p.circa, defaultCal };
-  const yearLen = cal.yearStart(p.y + 1) - cal.yearStart(p.y);
+  const yearLen = cal.yearLength(p.y);
   let day: number;
   let precision = p.precision;
   if (unit === "year" || !cal.hasMonths) {

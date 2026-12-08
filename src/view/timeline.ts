@@ -2,7 +2,8 @@
 // the axis, with pan, zoom, selection and hit-testing. Editing plugs in
 // through `delegate`; this file knows nothing about how documents change.
 
-import { parseDate, spanOf, toDateString, type Precision } from "../core/calendar";
+import { parseDate, spanOf, type Precision } from "../core/calendar";
+import { toDateString } from "../core/format";
 import { filterKeys, isFiltering, matcher, NONE, NO_FILTER, prune, toggleOnly, type Filter } from "../core/filter";
 import { resolveDoc, type REra, type REvent, type Resolved } from "../core/model";
 import type { TimelineDoc } from "../core/types";
@@ -281,7 +282,7 @@ export class TimelineView {
     const dayPx = this.dayToX(day + 1) - this.dayToX(day);
     if (!cal.hasMonths) return "year";
     const y = cal.yearOf(day);
-    const monthLen = (cal.yearStart(y + 1) - cal.yearStart(y)) / cal.monthsIn(y).length;
+    const monthLen = cal.avgMonthDays(y);
     if (dayPx >= 9) return "day";
     if (dayPx * monthLen >= 34) return "month";
     return "year";
