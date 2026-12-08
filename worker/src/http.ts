@@ -77,13 +77,13 @@ export async function readJson<T>(r: Response): Promise<T> {
 /** A saved timeline, as JSON. The sample is 9 KB; a thousand events are about 300 KB. */
 export const MAX_TIMELINE_BODY = 2 * 1024 * 1024;
 /** The largest JSON body the other routes take. */
-export const MAX_SMALL_BODY = 64 * 1024;
+const MAX_SMALL_BODY = 64 * 1024;
 
 /**
  * The request body as UTF-8 text, refused with 413 once it is over `maxBytes`: by its Content-Length header first, then
  * while it streams in, so a body that lies about (or leaves out) its length is never held in memory whole.
  */
-export async function readBodyText(req: Request, maxBytes: number): Promise<string> {
+async function readBodyText(req: Request, maxBytes: number): Promise<string> {
   const tooBig = "That request is too big.";
   if (Number(req.headers.get("Content-Length") ?? NaN) > maxBytes) throw new HttpError(413, tooBig);
   if (!req.body) return "";

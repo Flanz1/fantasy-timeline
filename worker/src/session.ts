@@ -40,18 +40,19 @@ export async function loadAccess(env: Env, up: Upstream): Promise<{ access: Acce
 }
 
 /** The access list, cached for 30 s. Anything that writes reads it fresh instead. */
-export async function cachedAccess(env: Env, up: Upstream): Promise<AccessFile | null> {
+async function cachedAccess(env: Env, up: Upstream): Promise<AccessFile | null> {
   const key = `${env.REPO}@${branchOf(env)}`;
   if (accessCache && accessCache.key === key && Date.now() - accessCache.at < 30_000) return accessCache.access;
   return (await loadAccess(env, up)).access;
 }
 
-export function actorOf(s: Session, access: AccessFile | null, env: Env): Actor | null {
+function actorOf(s: Session, access: AccessFile | null, env: Env): Actor | null {
   const perms = permissionsOf(access, s.id, ownerId(env));
   return perms ? { id: s.id, login: s.login, permissions: perms, owner: s.id === ownerId(env) } : null;
 }
 
-export async function session(req: Request, env: Env): Promise<Session> {
+/** The caller's session from the Bearer token; throws a 401 when it is missing, expired or not ours. */
+export async function requireSession(req: Request, env: Env): Promise<Session> {
   const m = /^Bearer (\S+)$/.exec(req.headers.get("Authorization") ?? "");
   const s = m ? await verify<Session>(m[1], env.SESSION_KEY) : null;
   if (!s || !Number.isSafeInteger(s.id) || typeof s.login !== "string") throw new HttpError(401, "You're signed out (the session expired). Sign in again.");
@@ -74,7 +75,7 @@ async function noteWaiting(env: Env, s: { id: number; login: string }): Promise<
  * read fresh so that someone taken off it loses the ability to write at once.
  */
 export async function listedActor(req: Request, env: Env, up: Upstream, opts: { need?: Permission; noteWaiting?: boolean } = {}): Promise<Actor> {
-  const s = await session(req, env);
+  const s = await requireSession(req, env);
   const actor = actorOf(s, opts.need ? (await loadAccess(env, up)).access : await cachedAccess(env, up), env);
   if (!actor) {
     // Only the page's own sign-in check (/session) puts someone on the waiting list, not every refused request.
