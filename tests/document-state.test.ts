@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TimelineDoc } from "../src/core/types";
-import { DocumentState } from "../src/app/document";
+import { DocumentState } from "../src/page/document";
 
 const fixture = (id: string): TimelineDoc => ({ id, title: id, calendars: [], events: [] }) as unknown as TimelineDoc;
 

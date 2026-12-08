@@ -45,10 +45,10 @@ The diagrams that go with this review are indexed in [README.md](README.md).
 | # | ID | Sev | Check | Evidence | Finding | Proposed fix | Size | Risk | Call |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | V1 (T1) | H | 1 | `src/view/timeline.ts:92-1088` | One class holds state, viewport, layout, painting, hit-testing and input. | A move-only split into `view/types.ts`, `layout.ts`, `draw.ts`, `hit.ts` and `input.ts`. The moved functions take `this: TimelineView`, so their bodies stay unchanged, and the class keeps one-line methods. | M | Low | **Fix** |
-| 2 | M1 (T2) | H | 1, 3 | `src/main.ts:122-137, 586` | 12 module `let`s are shared by about 15 functions across five concerns. `doc`, `base` and `dirty` are written from several places, and none of it can be tested without a DOM. | Named state objects in `src/app/`: `session` (`api`, `me`, `who`, `renewTimer`) and `document` (`doc`, `pageId`, `base`, `baseId`, `dirty`, `saving`, `missingShown`). Each object sits beside the functions that change it and gets a unit test. | L | Med | **Fix** |
+| 2 | M1 (T2) | H | 1, 3 | `src/main.ts:122-137, 586` | 12 module `let`s are shared by about 15 functions across five concerns. `doc`, `base` and `dirty` are written from several places, and none of it can be tested without a DOM. | Named state objects in `src/page/`: `session` (`api`, `me`, `who`, `renewTimer`) and `document` (`doc`, `pageId`, `base`, `baseId`, `dirty`, `saving`, `missingShown`). Each object sits beside the functions that change it and gets a unit test. | L | Med | **Fix** |
 | 3 | V2 (T3) | H | 8 | `tests/` | Nothing tests `src/view` or `src/edit`. A blank or crashing built page passes CI. | A permanent headless browser check in CI (decision 6) that covers reading and edit mode. | M | Low | **Fix** |
-| 4 | M2 (T2) | M | 1 | `src/main.ts:1-710` | 710 lines, and the top-level `await` (102) blocks importing it in tests. | Move-only: pure helpers, drafts, theme and corner buttons go to `src/app/`. `main.ts` keeps boot and wiring. | M | Low | **Fix** |
-| 5 | V3 (T4) | M | 2 | `view/timeline.ts:10`; `ui/*.ts` imports of `view/dom` | Imports run against the folder layering. | Add a neutral `src/lib/` with `dom.ts` (moved from `view/`) and `colour.ts` (the colour helpers from `ui/embed-theme.ts`). A layer-rules test enforces diagram 4. | S | Low | **Fix** |
+| 4 | M2 (T2) | M | 1 | `src/main.ts:1-710` | 710 lines, and the top-level `await` (102) blocks importing it in tests. | Move-only: pure helpers, drafts, theme and corner buttons go to `src/page/`. `main.ts` keeps boot and wiring. | M | Low | **Fix** |
+| 5 | V3 (T4) | M | 2 | `view/timeline.ts:10`; `ui/*.ts` imports of `view/dom` | Imports run against the folder layering. | Add a neutral `src/shared/` with `dom.ts` (moved from `view/`) and `colour.ts` (the colour helpers from `ui/embed-theme.ts`). A layer-rules test enforces diagram 4. | S | Low | **Fix** |
 | 6 | S1, W12 | L | 9 | `worker/src/crypto.ts:1`, `worker/src/ratelimit.ts:1`, `src/ui/embed-theme.ts:1`, `worker/src/handler.ts:107,131,389,418` | The copies don't say they are copies. `ratelimit.ts` `GENERAL` was 300 here and 900 in the globe. **Decided: drift, matched to 900** (#27, stacked on #21). | Add a header naming the source file in world-globe-embed. Note the intended differences. | S | None | **Fix** |
 | 7 | E3 | M | 3 | `main.ts:467-471, 499-513, 526`; `edit/editor.ts:99-103` | Online "Discard my changes" swaps `doc`, but the undo history is cleared only when `openLatest` succeeds. After an early return, Undo brings the discarded work back. | Add one `replaceDoc(next)` that resets the editor and `dirty` together. | S | Low | Later (bug fix) |
 | 8 | E1 | M | 3, 7 | `edit/editor.ts:266-271`; `view/timeline.ts:997` | A resize drag with no valid date (or a pointer-cancel) calls `setDoc(base, false)`. That marks the page "Unsaved" although nothing changed. | Call `setDoc(base, true)` instead. | S | Low | Later (bug fix) |
@@ -162,9 +162,9 @@ Each fix is its own PR, in this order. The order decides which PRs stack (see th
 1. **Browser check** (V2, B6): Playwright smoke tests of reading and edit mode against the demo build, as a new
    `e2e` job in `ci.yml`.
 2. **Split `view/timeline.ts`** (V1): move-only, stacked on 1.
-3. **Split `main.ts`** (M2): move-only. The state-free parts (page helpers, drafts, theme, corner buttons) go to `src/app/`.
-4. **State ownership** (M1): `session` and `document` state objects in `src/app/`, each with a unit test.
-5. **Import direction** (V3): `src/lib/dom.ts` and `src/lib/colour.ts`, plus a layer-rules test (stage 4).
+3. **Split `main.ts`** (M2): move-only. The state-free parts (page helpers, drafts, theme, corner buttons) go to `src/page/`.
+4. **State ownership** (M1): `session` and `document` state objects in `src/page/`, each with a unit test.
+5. **Import direction** (V3): `src/shared/dom.ts` and `src/shared/colour.ts`, plus a layer-rules test (stage 4).
 6. **Copy headers** (S1).
 7. **Rate limit** (question 12): `GENERAL` and the `RATE_LIMITER` binding back to the globe's 900 a minute, stacked on 6.
 8. **Split `worker/src/handler.ts`** (W1, question 1): move-only, with the globe's module names, stacked on 7.
@@ -207,8 +207,9 @@ These are open decisions. In each case the safest reversible option was taken, a
    only the playbook wording changes.
 10. **Deploys that skip quietly** (B2): should a missing secret fail the `master` run once the site is live?
     And should the browser check also gate `deploy.yml`, or is running it on the PR enough?
-11. **New folders**: `src/lib/` (neutral DOM and colour helpers) and `src/app/` (page state and wiring below `main.ts`)
-    are introduced by fixes 3-5. Are you happy with the names?
+11. **New folders**: `src/shared/` (neutral DOM and colour helpers) and `src/page/` (page state and wiring below `main.ts`)
+    are introduced by fixes 3-5. **Decided: rename them** to `src/shared/` (the name the globe uses for its shared
+    helpers) and `src/page/`. Done move-only in its own PR; the rest of this review uses the new names.
 12. **Rate limit, 300 vs 900 a minute.** **Decided: drift, matched to 900.** The globe has allowed 900 a minute since
     its first rate-limit commit (`fd13066`, 2026-11-15). The timeline's copy took 300 when it was made (`ad23712`,
     2026-12-07). `GENERAL` and the `RATE_LIMITER` binding are now 900 on `arch/ratelimit-900`. The auth limit stays at 20.
@@ -222,6 +223,6 @@ The "After" column was measured on `arch/closeout`, which merges every fix PR (#
 | Largest hand-written file | `src/view/timeline.ts`, 1,088 lines | `src/core/calendar.ts`, 584 lines (Leave), then `edit/editor.ts` 579 (Leave), `main.ts` 513 and `view/timeline.ts` 431. `worker/src/handler.ts` is split (W1): the router is 76 lines and the largest Worker file is `http.ts`, 122. |
 | Hand-written files over 600 lines | 3 (`view/timeline.ts` 1,088, `main.ts` 710, `worker/src/handler.ts` 629) | 0 |
 | Imports against the layering (diagram 4) | 6 (`view/timeline.ts:10`, plus five `ui/*` → `view/dom`) | 0, enforced by `tests/layers.test.ts` |
-| Module-level `let`s in `main.ts` | 12 | 0. They are now `Session` (`src/app/session.ts`) and `DocumentState` (`src/app/document.ts`), each with a unit test. |
+| Module-level `let`s in `main.ts` | 12 | 0. They are now `Session` (`src/page/session.ts`) and `DocumentState` (`src/page/document.ts`), each with a unit test. |
 | Checks that exercise `src/view` and `src/edit` | none | The Playwright browser check (`e2e/`, 13 tests: reading and edit mode) in CI's `e2e` job. Unit tests of view and edit logic are still Later (V2, E8). |
 | Unit tests | 74 | 101 (plus 13 browser tests) |
