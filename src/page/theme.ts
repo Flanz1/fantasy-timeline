@@ -54,7 +54,7 @@ export function setupTheme() {
         // Without storage the choice lasts for this visit.
       }
       refreshThemeButton();
-      view.readTheme();
+      view.refreshTheme();
       tellGlobes();
     };
   }
@@ -101,14 +101,14 @@ export function setupTheme() {
         const vars = themeVars({ ...m.colours, ...urlTheme.colours });
         for (const name of ["--wge-bg", "--wge-on", "--wge-accent", "--wge-on-accent"]) if (!(name in vars)) root.style.removeProperty(name);
         setVars(vars);
-        view.readTheme();
+        view.refreshTheme();
         tellGlobes();
       });
       window.parent.postMessage({ type: "wge-theme-request" }, "*");
     }
     systemDark.addEventListener("change", () => {
       if (!embedded) refreshThemeButton();
-      view.readTheme();
+      view.refreshTheme();
       tellGlobes();
     });
   }
