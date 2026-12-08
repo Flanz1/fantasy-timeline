@@ -5028,7 +5028,27 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1,
-      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Medlan"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#Accession and the war with Medlan"
+    },
+    {
+      "id": "ardol-iii-of-gisvale-bests-a-host-of-medlan-at-the",
+      "name": "Ardol III of Gisvale bests a host of Medlan at the Battle of Garingen and enters a truce with Toskar",
+      "start": "348PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#Accession and the war with Medlan",
+      "summary": "The victory was not great enough to win back the Highlands, which were left to their lord while Ardol turned east."
+    },
+    {
+      "id": "ardol-iii-marries-ulvina-of-barland-lady-of-the-lands",
+      "name": "Ardol III marries Ulvina of Barland, lady of the lands of the Bend",
+      "start": "348PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#Ulvina of Barland",
+      "summary": "The wealth of Barland helped Ardol pay for his wars, and Ulvina became one of the most beloved queens of Gisvale."
     },
     {
       "id": "niedrest-grows-around-pale-rock-castle",
@@ -5044,7 +5064,7 @@
       "start": "352PA",
       "track": "ilrakhan",
       "importance": 1,
-      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#The Ironbelly wars"
     },
     {
       "id": "siegmar-iii-becomes-king-of-korsfall",
@@ -5055,6 +5075,16 @@
       "importance": 1,
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar III",
       "summary": "The sixth ruler of the House von Weide, he reigned until his death in 382PA."
+    },
+    {
+      "id": "ardol-iii-takes-gitrad-the-last-stronghold-of-the",
+      "name": "Ardol III takes Gitrad, the last stronghold of the Ironbelly Overclan, and wins the Amulet of the Vale",
+      "start": "355PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#The Ironbelly wars",
+      "summary": "The siege ended the war with the Ironbelly; every descendant of Ardol wore the Amulet as a sign of righteous rule."
     },
     {
       "id": "the-maelzad-of-tintarol-lands-on-the-north-western",
@@ -5128,6 +5158,16 @@
       "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
     },
     {
+      "id": "gisdol-the-blue-prince-rebels-against-his-father-ardol",
+      "name": "Gisdol \"the Blue Prince\" rebels against his father Ardol III of Gisvale and dies a captive of the Kranmen in the moors",
+      "start": "374PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#The rebellions of his sons",
+      "summary": "The eldest of Ardol's sons fled into the moors after his host was beaten."
+    },
+    {
       "id": "the-kingdom-of-korsfall-declares-war-on-the-king-of",
       "name": "The Kingdom of Korsfall declares war on the King of Rulais over the du Garam inheritance",
       "start": "375PA",
@@ -5135,6 +5175,16 @@
       "category": "war",
       "importance": 1,
       "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
+    },
+    {
+      "id": "gisling-and-eorming-the-princes-of-gisvale-rise",
+      "name": "Gisling and Eorming, the Princes of Gisvale, rise against their father Ardol III and are held at the Bald Tower in the Trinmo",
+      "start": "376PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#The rebellions of his sons",
+      "summary": "Only the pleas of Queen Ulvina moved the king to release them in his last years."
     },
     {
       "id": "vihri-league-of-lords-is-formed",
@@ -5152,6 +5202,16 @@
       "track": "ilrakhan",
       "importance": 1,
       "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
+    },
+    {
+      "id": "death-of-ardol-iii-gisling-ii-becomes-king-of-gisvale",
+      "name": "Death of Ardol III, Gisling II becomes King of Gisvale",
+      "start": "378PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#Death, Succession and Legacy",
+      "summary": "Gisling II was the last of the Warrior Kings; Ardol III left Gisvale the largest and richest realm of Meadland."
     },
     {
       "id": "the-ancient-cult-of-volok-has-fully-merged-with-local",
