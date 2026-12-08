@@ -4,19 +4,19 @@
 top to pure logic at the bottom, so every import points **down**. The rules are enforced:
 [`tests/layers.test.ts`](../../tests/layers.test.ts) reads every import in `src/` and `worker/src/` and fails the build
 when one crosses a boundary this diagram forbids. `tests/` and `e2e/` may import anything and are left out. This
-diagram is drawn as built after the architecture fixes. Today there are no exceptions. A PR that moves a boundary updates
+diagram is drawn as built after the round-2 fixes. Today there are no exceptions. A PR that moves a boundary updates
 this diagram and the test's `ALLOWED` table in the same change.
 
 ```mermaid
 flowchart TB
   main["src/main.ts<br/>boot and wiring"]
-  page["src/page/<br/>env, page, draft, theme, corner<br/>Session, DocumentState"]
+  page["src/page/<br/>env, page, draft, theme, corner,<br/>renew, swap, conflict<br/>Session, DocumentState"]
   ui["src/ui/<br/>dialog, menu, snackbar, filter, legend, people, icons"]
-  api["src/api/<br/>client, session"]
-  edit["src/edit/<br/>editor"]
+  api["src/api/<br/>client, errors, session"]
+  edit["src/edit/<br/>editor, form, history, shift, names"]
   view["src/view/<br/>timeline, layout, draw, hit, input, infobox, links, ticks, scale"]
-  shared["src/shared/<br/>dom, embed-theme"]
-  core["src/core/<br/>types, calendar, model, filter, access"]
+  shared["src/shared/<br/>dom, embed-theme, theme-forward"]
+  core["src/core/<br/>types, calendar, format, model, filter,<br/>access, paths, storage"]
   worker["worker/src/<br/>handler, auth, account, timelines, people,<br/>session, github, http, types, check, crypto, ratelimit"]
   gen["worker/src/generated/<br/>validators.js"]
   schema[("schema/*.schema.json")]
@@ -54,13 +54,13 @@ complete.
 
 | Folder | May import |
 |---|---|
-| `src/core/` | nothing outside itself, and no DOM: it also runs in the Worker |
+| `src/core/` | nothing outside itself, and no DOM: it also runs in the Worker. `storage.ts` (`tryStorage`) takes the storage call as a function, so it touches no browser object and the API client may use it; `paths.ts` holds the slug and file-path helpers the page and the Worker share |
 | `src/shared/` | nothing outside itself. It holds small neutral helpers: the `h()` element builder, and the theme and colour helpers copied from world-globe-embed |
 | `src/view/` | `core`, `shared` |
-| `src/edit/` | `core`, `shared`, `view` |
-| `src/api/` | `core` |
+| `src/edit/` | `core`, `shared`, `view`. `form.ts` (the event and era forms), `history.ts` (undo and redo), `shift.ts` (moving a date) and `names.ts` (the blank-name check) are split out of `editor.ts`; the last three have no DOM |
+| `src/api/` | `core`. `errors.ts` (`handleApiError`) lives here, not in `ui`, so `ui` and `page` can both use it |
 | `src/ui/` | `core`, `shared`, `api` |
-| `src/page/` | `core`, `shared`, `view`, `edit`, `api`, `ui` |
+| `src/page/` | `core`, `shared`, `view`, `edit`, `api`, `ui`. Holds `renew.ts` (keeps the session fresh), `swap.ts` (`replaceDoc`, the one way to swap the whole document) and `conflict.ts` (the "what Replace theirs would overwrite" lines) beside the state objects |
 | `src/main.ts` | everything in `src/`, and the bundled `content/` sample |
 | `worker/src/` | `src/core/` and its own `generated/` |
 
@@ -72,6 +72,10 @@ complete.
 | `src/ui/{dialog,filter,legend,people,snackbar}.ts` imported `h` from `src/view/dom.ts` | `dom.ts` moved to `src/shared/` |
 | no check | `tests/layers.test.ts`, which runs in CI through `npm run check` |
 | `src/main.ts` held everything above `ui` | `src/page/` holds the page's constants, helpers and state objects, and `main.ts` wires them |
+| `src/core/calendar.ts` held the date formatting; `access.ts` held the slug and path helpers; `main.ts` wrapped each storage call in its own try/catch | `format.ts`, `paths.ts` and `storage.ts` (`tryStorage`) in `core` |
+| each call in `main.ts` checked for a 401 on its own | `handleApiError` in `src/api/errors.ts`, so every caller treats a 401 the same way |
+| `src/edit/editor.ts` held the forms, the undo stacks and the date shifting | `form.ts`, `history.ts`, `shift.ts` and `names.ts` |
+| the whole-document swaps (Discard, open newest, load draft, Reset) each did their own steps | one `replaceDoc` in `src/page/swap.ts` |
 
 ## Files
 
