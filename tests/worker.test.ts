@@ -181,14 +181,28 @@ describe("sign-in", () => {
     for (const secret of ["good", env.APP_CLIENT_SECRET, `user-${ANN}`, env.SESSION_KEY]) expect(args).not.toContain(secret);
   });
 
-  it("renews only a remembered session", async () => {
+  it("renews a remembered session for 30 days and a tab-only one for 12 hours, keeping each kind", async () => {
+    const payload = (token: string) => JSON.parse(atob(token.split(".")[0].replace(/-/g, "+").replace(/_/g, "/"))) as Session;
+    const now = () => Math.floor(Date.now() / 1000);
     gh.codes.set("good", ANN);
-    const short = /^#session=([^&]+)/.exec((await signIn("good")).hash)![1];
-    expect((await call("POST", "/session/refresh", { token: short })).body.session).toBe(short);
     const long = /^#session=([^&]+)/.exec((await signIn("good", true)).hash)![1];
     const renewed = await call("POST", "/session/refresh", { token: long });
-    expect(renewed.body.exp).toBeGreaterThan(Date.now() / 1000 + 29 * 86400);
+    expect(renewed.body.exp).toBeGreaterThan(now() + 29 * 86400);
+    expect(payload(renewed.body.session)).toMatchObject({ id: ANN, login: "ann", m: 1, exp: renewed.body.exp });
     expect((await call("GET", "/session", { token: renewed.body.session })).status).toBe(200);
+    // A tab-only session an hour from its end gets 12 hours from now, and still no tick.
+    const short = await tokenFor(ANN, "ann", { exp: now() + 3600 });
+    const again = await call("POST", "/session/refresh", { token: short });
+    expect(again.status).toBe(200);
+    expect(again.body.session).not.toBe(short);
+    expect(again.body.exp).toBeGreaterThanOrEqual(now() + 12 * 3600 - 5);
+    expect(again.body.exp).toBeLessThanOrEqual(now() + 12 * 3600);
+    const p = payload(again.body.session);
+    expect(p).toEqual({ id: ANN, login: "ann", exp: again.body.exp });
+    expect((await call("GET", "/session", { token: again.body.session })).status).toBe(200);
+    // An expired session isn't renewed.
+    expect((await call("POST", "/session/refresh", { token: await tokenFor(ANN, "ann", { exp: now() - 5 }) })).status).toBe(401);
+    expect((await call("POST", "/session/refresh", { token: await tokenFor(ANN, "ann", { m: 1, exp: now() - 5 }) })).status).toBe(401);
   });
 });
 
