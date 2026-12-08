@@ -56,11 +56,11 @@ complete.
 |---|---|
 | `src/core/` | nothing outside itself, and no DOM: it also runs in the Worker |
 | `src/shared/` | nothing outside itself. It holds small neutral helpers: the `h()` element builder, and the theme and colour helpers copied from world-globe-embed |
-| `src/view/` | `core`, `lib` |
-| `src/edit/` | `core`, `lib`, `view` |
+| `src/view/` | `core`, `shared` |
+| `src/edit/` | `core`, `shared`, `view` |
 | `src/api/` | `core` |
-| `src/ui/` | `core`, `lib`, `api` |
-| `src/page/` | `core`, `lib`, `view`, `edit`, `api`, `ui` |
+| `src/ui/` | `core`, `shared`, `api` |
+| `src/page/` | `core`, `shared`, `view`, `edit`, `api`, `ui` |
 | `src/main.ts` | everything in `src/`, and the bundled `content/` sample |
 | `worker/src/` | `src/core/` and its own `generated/` |
 
