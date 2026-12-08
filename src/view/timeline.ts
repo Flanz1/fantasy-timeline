@@ -151,7 +151,7 @@ export class TimelineView {
     this.docVersion++;
     this.trackKeys = filterKeys(doc).tracks;
     this.filter = prune(this.filter, doc);
-    const kind: ScaleKind = this.scale?.kind ?? doc.view?.scale ?? "linear";
+    const kind: ScaleKind = this.scale?.kind ?? doc.view?.scale ?? "log";
     this.scale = makeScale(kind, this.resolved.now);
     if (range && opts.keepView !== false) this.showDays(range.start, range.end, false);
     else this.resetView();
