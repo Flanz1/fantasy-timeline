@@ -1,3 +1,7 @@
+// Copy of world-globe-embed worker/src/ratelimit.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/ratelimit.ts), kept by hand; last compared
+// at 03ce325. Known difference: GENERAL is 300 requests a minute here vs 900 in the globe (whether that is meant is
+// an open question in docs/architecture/review.md). Changes go in paired PRs, one in each repo; every copy and its
+// differences are listed in docs/architecture/02-embed-contract.md.
 /**
  * Rate limits for the public timeline API, kept apart from the handler so the endpoints other features add
  * only have to be listed in `bucketFor`.
