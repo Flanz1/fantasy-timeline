@@ -31,8 +31,8 @@ export async function authLogin(req: Request, env: Env): Promise<Response> {
   return new Response(null, { status: 302, headers: { Location: to.href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
 }
 
-// Copy of authCallback in world-globe-embed worker/src/auth.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/auth.ts), kept by hand.
-// Intended differences: the User-Agent, the copy text and the text() helper.
+// Copy of authCallback in world-globe-embed worker/src/auth.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/auth.ts), kept by hand; last compared at 0e1ae53 (world-globe-embed#297).
+// Intended differences: the User-Agent, the copy text (and one comment word) and the text() helper.
 export async function authCallback(req: Request, env: Env, up: Upstream): Promise<Response> {
   const url = new URL(req.url);
   const st = await verify<{ r: string; c?: string; m?: 1; exp: number }>(url.searchParams.get("state") ?? "", env.SESSION_KEY);
@@ -57,7 +57,7 @@ export async function authCallback(req: Request, env: Env, up: Upstream): Promis
   return back(`session=${await sign(s, env.SESSION_KEY)}`);
 }
 
-// Copy of refreshSession in world-globe-embed worker/src/auth.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/auth.ts), kept by hand.
+// Copy of refreshSession in world-globe-embed worker/src/auth.ts (https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/auth.ts), kept by hand; last compared at 0e1ae53 (world-globe-embed#297).
 /**
  * Renews a "Keep me signed in" session for another 30 days. It is stateless (nothing stored) and only works while the
  * old session is still valid; sessions without the tick are returned unchanged and never grow. Access is still
