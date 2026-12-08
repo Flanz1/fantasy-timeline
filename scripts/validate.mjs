@@ -1,5 +1,7 @@
 // Checks every timeline in content/timelines/ against schema/timeline.schema.json, and
-// content/access.json against schema/access.schema.json.
+// content/access.json against schema/access.schema.json. The rules a schema cannot state (a timeline's id is its file
+// name, each account is listed once, the model's rules) run on the same files in tests/model-rules.test.ts, with the
+// code the page and the API use.
 // Run with: npm run validate
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -15,8 +17,7 @@ const access = ajv.compile(read(at("schema/access.schema.json")));
 
 let failed = 0;
 
-/** Checks one file; `also` adds a rule the schema cannot state and returns what is wrong, if anything. */
-function check(rel, validate, also) {
+function check(rel, validate) {
   let doc;
   try {
     doc = read(at(rel));
@@ -26,8 +27,6 @@ function check(rel, validate, also) {
     return;
   }
   const errors = validate(doc) ? [] : (validate.errors ?? []).map((err) => `${err.instancePath || "/"} ${err.message}`);
-  const extra = errors.length ? null : also?.(doc);
-  if (extra) errors.push(extra);
   if (!errors.length) return void console.log(`✓ ${rel}`);
   failed++;
   console.error(`✗ ${rel}`);
@@ -36,19 +35,13 @@ function check(rel, validate, also) {
 
 const timelinesIn = (dir) => (existsSync(at(dir)) ? readdirSync(at(dir)).filter((f) => f.endsWith(".timeline.json")) : []);
 
-// A saved timeline is found by its file name, so the two must agree (the timeline API saves them that way).
 const saved = timelinesIn("content/timelines");
 if (!saved.length) {
   console.error("No content/timelines/*.timeline.json to check.");
   failed++;
 }
-for (const file of saved) {
-  const id = file.slice(0, -".timeline.json".length);
-  check(`content/timelines/${file}`, timeline, (doc) => (doc.id === id ? null : `/id must be "${id}", the name of the file`));
-}
+for (const file of saved) check(`content/timelines/${file}`, timeline);
 
-if (existsSync(at("content/access.json"))) {
-  check("content/access.json", access, (doc) => (new Set(doc.users.map((u) => u.id)).size === doc.users.length ? null : "/users lists the same account id twice"));
-}
+if (existsSync(at("content/access.json"))) check("content/access.json", access);
 
 process.exit(failed ? 1 : 0);

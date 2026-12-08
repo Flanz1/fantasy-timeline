@@ -1,5 +1,5 @@
 /** The timeline routes: list, read, save and delete content/timelines/<id>.timeline.json on the branch. */
-import { SLUG, TIMELINES_DIR, timelineIdOf, timelinePath } from "../../src/core/access";
+import { SLUG, TIMELINES_DIR, timelineIdOf, timelinePath } from "../../src/core/paths";
 import { timelineProblems } from "./check";
 import { CONFLICT, gh, readFile, writeFile } from "./github";
 import { MAX_TIMELINE_BODY, baseOf, branchOf, decodeParam, json, readJson, readObject, repoPath } from "./http";

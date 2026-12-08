@@ -1,5 +1,6 @@
 /** The People dialog's access-list routes: read and replace content/access.json (the rules are in src/core/access.ts). */
-import { ACCESS_PATH, PERMISSIONS, checkAccessChange, type AccessFile, type AccessRequest, type AccessUser } from "../../src/core/access";
+import { PERMISSIONS, checkAccessChange, type AccessFile, type AccessRequest, type AccessUser } from "../../src/core/access";
+import { ACCESS_PATH } from "../../src/core/paths";
 import { schemaError } from "./check";
 import { validateAccess } from "./generated/validators.js";
 import { CONFLICT, gh, writeFile } from "./github";

@@ -2,6 +2,7 @@
  * Everything a timeline must pass before the API writes it to the repository: its schema, the rules the schema cannot
  * express (src/core/model.ts) and a few limits that keep one save from tying up the Worker or the page.
  */
+import { leapCycle, leapTokens } from "../../src/core/calendar";
 import { resolveDoc } from "../../src/core/model";
 import type { TimelineDoc } from "../../src/core/types";
 import { validateTimeline, type ValidateFn } from "./generated/validators.js";
@@ -13,7 +14,11 @@ const MAX_CALENDARS = 50;
 const MAX_MONTHS = 1_000;
 const MAX_ANCHORS = 1_000;
 const MAX_LEAP_RULES = 20;
-/** Years before a calendar's leap rules repeat. The calendar engine builds a table this long (the Gregorian rule is 400). */
+/**
+ * Years before a calendar's leap rules repeat (the Gregorian rule is 400). The calendar engine builds a table this long
+ * whenever the timeline opens. It accepts up to MAX_LEAP_CYCLE (src/core/calendar.ts) so any copy still opens; a save
+ * is held to this much shorter cycle so a shared timeline opens quickly for everyone.
+ */
 const MAX_LEAP_YEARS = 10_000;
 /** How many problems are sent back; a broken file can have thousands. */
 const MAX_PROBLEMS = 20;
@@ -34,21 +39,9 @@ function webAddress(value: string): boolean {
   }
 }
 
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
-
 /** How many years pass before the calendar's leap rules repeat, stopping once it is over the limit. */
-function leapYears(rules: readonly { rule: string }[]): number {
-  let cycle = 1;
-  for (const r of rules) {
-    for (const t of r.rule.split(",")) {
-      const n = Number(t.replace("!", ""));
-      if (!Number.isInteger(n) || n < 1) continue; // The calendar engine reports a rule it cannot read.
-      cycle = (cycle * n) / gcd(cycle, n);
-      if (cycle > MAX_LEAP_YEARS) return cycle;
-    }
-  }
-  return cycle;
-}
+const leapYears = (rules: readonly { rule: string }[]): number =>
+  leapCycle(rules.flatMap((r) => leapTokens(r.rule).map((t) => t.n)), MAX_LEAP_YEARS);
 
 function limitProblems(doc: TimelineDoc): string[] {
   const out: string[] = [];
