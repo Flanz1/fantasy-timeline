@@ -1,0 +1,20 @@
+# Keeps the pinned GitHub Actions (commit SHAs) and npm packages up to date with weekly PRs.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    # / covers .github/workflows; the composite actions in .github/actions pin actions too.
+    directories: ["/", "/.github/actions/*"]
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev:
+        dependency-type: development
+        update-types: [minor, patch]
