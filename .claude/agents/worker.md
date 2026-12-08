@@ -12,6 +12,7 @@ Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook win
 - Implement the server side of `schema/` as specified; never edit `schema/*.schema.json` directly—report needed schema changes to the user.
 
 ## Security & correctness
+- Architecture: `docs/architecture/` has the diagrams for this area (see its `README.md`). A PR that moves a boundary here updates its diagram in the same change.
 - Validate every incoming timeline against `schema/timeline.schema.json` and the rules in `src/core/model.ts`; never trust unvalidated client input.
 - Enforce auth, role permissions, session token verification, and rate limits server-side. Never log or expose tokens, cookies, or Cloudflare secrets.
 - The API writes only `content/timelines/<id>.timeline.json` and `content/access.json`, only on the configured branch, and only as a commit credited to the signed-in person. Sign-in returns only to addresses under `SITE_URLS`.

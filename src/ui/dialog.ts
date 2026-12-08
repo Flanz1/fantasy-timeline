@@ -1,7 +1,7 @@
 // Small modal dialogs: a title and Close in the header, the main action in the footer on the right. Escape closes,
 // and the browser returns the focus to whatever opened the dialog.
 
-import { h } from "../view/dom";
+import { h } from "../lib/dom";
 import { icon } from "./icons";
 
 let count = 0;
