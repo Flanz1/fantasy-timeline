@@ -32,7 +32,22 @@ describe("listChanges", () => {
   });
 });
 
+describe("speed", () => {
+  it("diffs 20,000 events quickly", () => {
+    const many = (n: string) => Array.from({ length: 20000 }, (_, i) => ev(`e${i}`, `${n}${i}`, { tags: ["a", "b"], start: { year: i, nested: { x: i } } }));
+    const t0 = performance.now();
+    const c = listChanges(many("n"), many("n").map((e, i) => (i % 100 ? e : { ...e, name: "changed" })), many("n"));
+    expect(c.changed).toHaveLength(200);
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
+});
+
 describe("lossLines", () => {
+  it("with the start version known, an untouched theirs says nothing of theirs is lost", () => {
+    const started = doc([ev("a")]);
+    expect(lossLines(started, started, doc([ev("a"), ev("mine")]))).toEqual(["Nothing they changed would be overwritten."]);
+    expect(lossLines(null, started, started)).toEqual(["Nothing in their copy differs from yours."]);
+  });
   it("counts and names events and eras, singular and plural", () => {
     const started = doc([ev("a")], [{ id: "e1", name: "Age" }]);
     const theirs = doc([ev("a"), ev("b"), ev("c")], [{ id: "e1", name: "Age II" }]);
@@ -49,7 +64,7 @@ describe("lossLines", () => {
     const started = doc([ev("a")]);
     expect(lossLines(started, doc([ev("a")], [], { title: "New" }), started)).toEqual(["Other settings of the timeline (title, tracks, calendars…) differ"]);
     // You changed the title, they didn't: nothing of theirs is lost.
-    expect(lossLines(started, started, doc([ev("a")], [], { title: "Mine" }))).toEqual(["Nothing in their copy differs from yours."]);
+    expect(lossLines(started, started, doc([ev("a")], [], { title: "Mine" }))).toEqual(["Nothing they changed would be overwritten."]);
   });
 
   it("caps the lines", () => {
@@ -71,6 +86,10 @@ describe("conflictDetails", () => {
     let loaded = false;
     const lines = await conflictDetails({ body: { conflict: true }, load: async () => ((loaded = true), theirs), started, yours: started });
     expect([lines, loaded]).toEqual([[NO_THEIRS], false]);
+  });
+  it("gives up on a load that never answers, and says so", async () => {
+    const lines = await conflictDetails({ body: { current: "abc" }, load: () => new Promise<never>(() => {}), started, yours: started, timeoutMs: 20 });
+    expect(lines).toEqual([NO_THEIRS]);
   });
   it("a null `current` (file gone) counts as missing", async () => {
     expect(await conflictDetails({ body: { current: null }, load: async () => theirs, started, yours: started })).toEqual([NO_THEIRS]);

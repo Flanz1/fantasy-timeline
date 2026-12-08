@@ -7,6 +7,8 @@ export const NO_THEIRS = "Couldn't load their version.";
 
 /** How many names a line spells out. */
 const NAMES = 3;
+/** How long to wait for their version. */
+const LOAD_MS = 5000;
 /** How many lines the dialog shows. */
 const LINES = 5;
 
@@ -15,18 +17,25 @@ interface Item {
   name?: string;
 }
 
-/** The same JSON whatever the order of the keys. */
-function stable(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(stable).join(",")}]`;
-  if (v && typeof v === "object") {
-    const o = v as Record<string, unknown>;
-    return `{${Object.keys(o)
-      .filter((k) => o[k] !== undefined)
-      .sort()
-      .map((k) => `${JSON.stringify(k)}:${stable(o[k])}`)
-      .join(",")}}`;
+/** Deep equality that stops at the first difference. A property that is undefined counts as absent. */
+function deepEqual(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!deepEqual(a[i], b[i])) return false;
+    return true;
   }
-  return JSON.stringify(v) ?? "null";
+  const x = a as Record<string, unknown>;
+  const y = b as Record<string, unknown>;
+  let n = 0;
+  for (const k in x) {
+    if (x[k] === undefined) continue;
+    n++;
+    if (!deepEqual(x[k], y[k])) return false;
+  }
+  for (const k in y) if (y[k] !== undefined) n--;
+  return n === 0;
 }
 
 const byId = (items: Item[] | undefined): Map<string, Item> => new Map((items ?? []).map((x) => [x.id, x]));
@@ -51,9 +60,9 @@ export function listChanges(started: Item[] | undefined | null, theirs: Item[] |
   for (const [id, item] of t) {
     const mine = y.get(id);
     const before = s ? s.get(id) : mine;
-    if (mine && stable(mine) === stable(item)) continue;
+    if (mine && deepEqual(mine, item)) continue;
     if (s ? !before : !mine) out.added.push(label(item));
-    else if (!s || stable(before) !== stable(item)) out.changed.push(label(item));
+    else if (!s || !deepEqual(before, item)) out.changed.push(label(item));
   }
   if (s) {
     for (const [id, item] of s) if (!t.has(id) && y.has(id)) out.removed.push(label(item));
@@ -68,7 +77,7 @@ function line(n: number, noun: string, verb: string, names: string[]): string {
 }
 
 /** Everything in the document except the two lists, which are compared by item. */
-const rest = (d: TimelineDoc): string => stable({ ...d, events: undefined, eras: undefined });
+const rest = (d: TimelineDoc): Omit<TimelineDoc, "events" | "eras"> => ({ ...d, events: undefined, eras: undefined }) as never;
 
 /** The few lines that say what their copy has that yours would overwrite. `started`: the version your changes build on, if known. */
 export function lossLines(started: TimelineDoc | null, theirs: TimelineDoc, yours: TimelineDoc): string[] {
@@ -82,9 +91,9 @@ export function lossLines(started: TimelineDoc | null, theirs: TimelineDoc, your
     if (c.changed.length) lines.push(line(c.changed.length, noun, "changed", c.changed));
     if (c.removed.length) lines.push(line(c.removed.length, noun, "removed", c.removed));
   }
-  const other = started ? rest(started) !== rest(theirs) && rest(theirs) !== rest(yours) : rest(theirs) !== rest(yours);
+  const other = started ? !deepEqual(rest(started), rest(theirs)) && !deepEqual(rest(theirs), rest(yours)) : !deepEqual(rest(theirs), rest(yours));
   if (other) lines.push("Other settings of the timeline (title, tracks, calendars…) differ");
-  if (!lines.length) return ["Nothing in their copy differs from yours."];
+  if (!lines.length) return [started ? "Nothing they changed would be overwritten." : "Nothing in their copy differs from yours."];
   return lines.length > LINES ? [...lines.slice(0, LINES - 1), `…and ${lines.length - LINES + 1} more kinds of change`] : lines;
 }
 
@@ -97,12 +106,17 @@ export async function conflictDetails(opts: {
   load: () => Promise<TimelineDoc | null>;
   started: TimelineDoc | null;
   yours: TimelineDoc;
+  timeoutMs?: number;
 }): Promise<string[]> {
   if (typeof opts.body.current !== "string" || !opts.body.current) return [NO_THEIRS];
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const theirs = await opts.load();
+    const wait = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), opts.timeoutMs ?? LOAD_MS)));
+    const theirs = await Promise.race([opts.load(), wait]);
     return theirs ? lossLines(opts.started, theirs, opts.yours) : [NO_THEIRS];
   } catch {
     return [NO_THEIRS];
+  } finally {
+    clearTimeout(timer);
   }
 }

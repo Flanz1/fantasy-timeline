@@ -21,7 +21,7 @@ import { DocumentState } from "./page/document";
 import { $, API_URL, embedded, online, params, root } from "./page/env";
 import { pageTimelineId, published, type SaveState } from "./page/page";
 import { Session } from "./page/session";
-import { conflictDetails } from "./page/conflict";
+import { conflictDetails, NO_THEIRS } from "./page/conflict";
 import { replaceDoc, type SwapOptions } from "./page/swap";
 import { setupTheme } from "./page/theme";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
@@ -399,15 +399,21 @@ async function publish(over = false): Promise<void> {
       const other = sent.id !== docState.baseId;
       // Show what Replace would overwrite: their version, read by the sha the API named.
       const api = session.api;
-      const details = await conflictDetails({
-        body: e.body,
-        load: async () => (await api.timeline(sent.id))?.doc ?? null,
-        started: other ? null : docState.started,
-        yours: sent,
-      });
-      setSaveState("unsaved");
-      docState.endSave();
-      refreshTools();
+      let details: string[];
+      try {
+        details = await conflictDetails({
+          body: e.body,
+          load: async () => (await api.timeline(sent.id))?.doc ?? null,
+          started: other ? null : docState.started,
+          yours: sent,
+        });
+      } catch {
+        details = [NO_THEIRS];
+      } finally {
+        setSaveState("unsaved");
+        docState.endSave();
+        refreshTools();
+      }
       const yes = await confirmDialog({
         title: other ? `A timeline called “${sent.id}” already exists` : "Someone else saved this timeline",
         message: other
