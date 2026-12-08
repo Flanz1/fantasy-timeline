@@ -6,15 +6,15 @@ import { resolveDoc } from "../../src/core/model";
 import type { TimelineDoc } from "../../src/core/types";
 import { validateTimeline, type ValidateFn } from "./generated/validators.js";
 
-export const MAX_EVENTS = 20_000;
-export const MAX_ERAS = 2_000;
-export const MAX_CALENDARS = 50;
+const MAX_EVENTS = 20_000;
+const MAX_ERAS = 2_000;
+const MAX_CALENDARS = 50;
 /** Months in one year of a calendar, counting every `repeat`. */
-export const MAX_MONTHS = 1_000;
-export const MAX_ANCHORS = 1_000;
-export const MAX_LEAP_RULES = 20;
+const MAX_MONTHS = 1_000;
+const MAX_ANCHORS = 1_000;
+const MAX_LEAP_RULES = 20;
 /** Years before a calendar's leap rules repeat. The calendar engine builds a table this long (the Gregorian rule is 400). */
-export const MAX_LEAP_YEARS = 10_000;
+const MAX_LEAP_YEARS = 10_000;
 /** How many problems are sent back; a broken file can have thousands. */
 const MAX_PROBLEMS = 20;
 

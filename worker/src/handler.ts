@@ -18,8 +18,8 @@
  * App), session.ts (who is calling).
  */
 import { dismissWaiting, lookupUser, sessionInfo, waitingList } from "./account";
-import { authCallback, authLogin, refreshSession } from "./auth";
-import { corsHeaders, decodeParam, json, text } from "./http";
+import { authCallback, authLogin, authRateLimited, refreshSession } from "./auth";
+import { corsHeaders, decodeParam, json, logError, text } from "./http";
 import { readAccess, saveAccess } from "./people";
 import { rateLimited } from "./ratelimit";
 import { deleteTimeline, listTimelines, readTimeline, saveTimeline, timelineId } from "./timelines";
@@ -47,7 +47,7 @@ export async function handle(req: Request, env: Env, up: Upstream): Promise<Resp
   const url = new URL(req.url);
   const p = url.pathname;
   if (await rateLimited(req.headers.get("CF-Connecting-IP"), p, env.RATE_LIMITER, env.AUTH_RATE_LIMITER))
-    return withCors(json(429, { message: "Too many requests. Wait a minute and try again." }, { "Retry-After": "60" }));
+    return (p.startsWith("/auth/") && (await authRateLimited(req, env))) || withCors(json(429, { message: "Too many requests. Wait a minute and try again." }, { "Retry-After": "60" }));
   try {
     if (!env.SESSION_KEY || env.SESSION_KEY.length < 32) throw new HttpError(500, "The timeline API isn't set up yet (SESSION_KEY is missing or too short).");
     const method = req.method;
@@ -71,6 +71,7 @@ export async function handle(req: Request, env: Env, up: Upstream): Promise<Resp
     throw new HttpError(404, "Not found.");
   } catch (e) {
     if (e instanceof HttpError) return withCors(json(e.status, { message: e.message, ...e.extra }));
+    logError("unexpected error", e);
     return withCors(json(500, { message: "The timeline API hit an unexpected error." }));
   }
 }

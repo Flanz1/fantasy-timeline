@@ -1,7 +1,7 @@
 // The timeline API (worker/src/handler.ts), run in Node against an in-memory GitHub: sign-in, sessions, who may do
 // what, and what a save must pass before it reaches the repository.
 
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import sample from "../content/timelines/inara.timeline.json";
 import type { AccessFile, Permission } from "../src/core/access";
 import type { TimelineDoc } from "../src/core/types";
@@ -38,6 +38,9 @@ class MemoryKV implements KV {
 let gh: MockGitHub;
 let waiting: MemoryKV;
 let env: Env;
+let logged: MockInstance<typeof console.error>;
+
+afterEach(() => vi.restoreAllMocks());
 
 const doc = (over: Partial<TimelineDoc> = {}): TimelineDoc => ({ ...(structuredClone(sample) as unknown as TimelineDoc), ...over });
 const access = (users: [number, string, Permission[]][]): string => JSON.stringify({ users: users.map(([id, login, permissions]) => ({ id, login, permissions })) } satisfies AccessFile);
@@ -49,6 +52,7 @@ beforeEach(() => {
   gh.accounts.push({ id: OWNER, login: "owner" }, { id: ANN, login: "ann" }, { id: BEN, login: "ben" }, { id: CAT, login: "cat" }, { id: NEW, login: "newcomer" }, { id: 90, login: "some-org", type: "Organization" });
   gh.put("content/access.json", access([[ANN, "ann", ["edit"]], [BEN, "ben", []], [CAT, "cat", ["edit", "users"]]]));
   waiting = new MemoryKV();
+  logged = vi.spyOn(console, "error").mockImplementation(() => {});
   env = { REPO, BRANCH: "master", OWNER_ID: String(OWNER), SITE_URLS: SITE, APP_ID: "123", APP_PRIVATE_KEY: "unused", APP_CLIENT_ID: "client", APP_CLIENT_SECRET: "secret", SESSION_KEY: "k".repeat(40), WAITING: waiting };
 });
 
@@ -98,9 +102,17 @@ describe("sign-in", () => {
     expect(returnAllowed("https://pages.example/timeline-other/", { ...env, SITE_URLS: "https://pages.example/timeline" })).toBe(false);
   });
 
-  it("refuses a link that names another site or has no tab value", async () => {
-    expect((await call("GET", `/auth/login?return=${encodeURIComponent("https://evil.test/")}&nonce=${nonce}`)).status).toBe(400);
-    expect((await call("GET", `/auth/login?return=${encodeURIComponent(SITE)}`)).status).toBe(400);
+  it("refuses a link that names another site, and sends one without a tab value back to the site", async () => {
+    const other = await call("GET", `/auth/login?return=${encodeURIComponent("https://evil.test/")}&nonce=${nonce}`);
+    expect(other.status).toBe(400);
+    expect(other.headers.get("Content-Type")).toMatch(/^text\/plain/);
+    expect(other.headers.get("Location")).toBeNull();
+    // No tab value: back to the page, which ignores an error that doesn't carry its own value.
+    for (const bad of ["", "&nonce=short", `&nonce=${"!".repeat(20)}`]) {
+      const r = await call("GET", `/auth/login?return=${encodeURIComponent(`${SITE}?t=inara#x`)}${bad}`);
+      expect(r.status, bad).toBe(302);
+      expect(r.headers.get("Location"), bad).toBe(`${SITE}?t=inara#signin-error=${encodeURIComponent("This sign-in didn't start on the timeline page. Sign in again.")}&nonce=`);
+    }
   });
 
   async function signIn(code: string | null, remember = false): Promise<URL> {
@@ -131,20 +143,89 @@ describe("sign-in", () => {
     expect((await signIn("wrong")).hash).toContain("#signin-error=");
   });
 
-  it("refuses a made-up or expired state", async () => {
+  it("refuses a made-up state, and sends an expired one back to the site", async () => {
     expect((await call("GET", "/auth/callback?state=abc&code=good")).status).toBe(400);
-    const old = await sign({ r: SITE, c: nonce, exp: Math.floor(Date.now() / 1000) - 1 }, env.SESSION_KEY);
-    expect((await call("GET", `/auth/callback?state=${old}&code=good`)).status).toBe(400);
+    const forged = await sign({ r: SITE, c: nonce, exp: Math.floor(Date.now() / 1000) + 600 }, "x".repeat(40));
+    expect((await call("GET", `/auth/callback?state=${forged}&code=good`)).status).toBe(400);
+    // Signed here but naming somewhere else (SITE_URLS changed since): never followed.
+    const elsewhere = await sign({ r: "https://evil.test/", c: nonce, exp: Math.floor(Date.now() / 1000) - 1 }, env.SESSION_KEY);
+    expect((await call("GET", `/auth/callback?state=${elsewhere}&code=good`)).status).toBe(400);
+    gh.codes.set("good", ANN);
+    const old = await sign({ r: `${SITE}?t=inara`, c: nonce, exp: Math.floor(Date.now() / 1000) - 1 }, env.SESSION_KEY);
+    const r = await call("GET", `/auth/callback?state=${old}&code=good`);
+    expect(r.status).toBe(302);
+    expect(r.headers.get("Location")).toBe(`${SITE}?t=inara#signin-error=${encodeURIComponent("The sign-in took too long. Sign in again.")}&nonce=${nonce}`);
+    expect(gh.calls).toEqual([]);
   });
 
-  it("renews only a remembered session", async () => {
+  it("sends the API version and its name with every GitHub API request, the sign-in's too", async () => {
+    const seen: [string, Headers][] = [];
+    const fetch = gh.fetch;
     gh.codes.set("good", ANN);
-    const short = /^#session=([^&]+)/.exec((await signIn("good")).hash)![1];
-    expect((await call("POST", "/session/refresh", { token: short })).body.session).toBe(short);
+    const login = await call("GET", `/auth/login?return=${encodeURIComponent(SITE)}&nonce=${nonce}`);
+    const state = new URL(login.headers.get("Location")!).searchParams.get("state")!;
+    const up = (url: string, init?: RequestInit) => {
+      seen.push([url, new Headers(init?.headers)]);
+      return fetch(url, init);
+    };
+    const back = await handle(new Request(`${API}/auth/callback?state=${encodeURIComponent(state)}&code=good`), env, up);
+    const token = /#session=([^&]+)/.exec(back.headers.get("Location")!)![1];
+    await handle(new Request(`${API}/timelines/inara`, { method: "PUT", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ doc: doc(), base: null }) }), env, up);
+    const api = seen.filter(([url]) => url.startsWith("https://api.github.com/"));
+    expect(api.map(([url]) => new URL(url).pathname)).toEqual(expect.arrayContaining(["/user", `/repos/${REPO}/installation`, "/app/installations/7/access_tokens", `/repos/${REPO}/contents/content/timelines/inara.timeline.json`]));
+    for (const [url, h] of api) {
+      expect(h.get("X-GitHub-Api-Version"), url).toBe("2022-11-28");
+      expect(h.get("User-Agent"), url).toBe("fantasy-timeline-api");
+      expect(h.get("Accept"), url).toBe("application/vnd.github+json");
+      expect(h.get("Authorization"), url).toMatch(/^Bearer \S+$/);
+    }
+  });
+
+  it("sends the person back when GitHub can't be reached, and logs only the error", async () => {
+    const fetch = gh.fetch;
+    let failAt = "/login/oauth/access_token";
+    gh.codes.set("good", ANN);
+    const up = async (url: string, init?: RequestInit) => {
+      if (new URL(url).pathname === failAt) throw new TypeError("network connection lost");
+      return fetch(url, init);
+    };
+    for (const where of ["/login/oauth/access_token", "/user"]) {
+      failAt = where;
+      const login = await call("GET", `/auth/login?return=${encodeURIComponent(SITE)}&nonce=${nonce}`);
+      const state = new URL(login.headers.get("Location")!).searchParams.get("state")!;
+      const r = await handle(new Request(`${API}/auth/callback?state=${encodeURIComponent(state)}&code=good`), env, up);
+      expect(r.status, where).toBe(302);
+      expect(r.headers.get("Location"), where).toBe(`${SITE}#signin-error=${encodeURIComponent("Couldn't reach GitHub to finish the sign-in. Try again.")}&nonce=${nonce}`);
+    }
+    expect(logged).toHaveBeenCalledTimes(2);
+    const args = logged.mock.calls.flat().map(String).join(" ");
+    expect(args).toContain("network connection lost");
+    // Not the code, the client secret, the person's GitHub token (the mock's is "user-<id>") or the signing key.
+    for (const secret of ["good", env.APP_CLIENT_SECRET, `user-${ANN}`, env.SESSION_KEY]) expect(args).not.toContain(secret);
+  });
+
+  it("renews a remembered session for 30 days and a tab-only one for 12 hours, keeping each kind", async () => {
+    const payload = (token: string) => JSON.parse(atob(token.split(".")[0].replace(/-/g, "+").replace(/_/g, "/"))) as Session;
+    const now = () => Math.floor(Date.now() / 1000);
+    gh.codes.set("good", ANN);
     const long = /^#session=([^&]+)/.exec((await signIn("good", true)).hash)![1];
     const renewed = await call("POST", "/session/refresh", { token: long });
-    expect(renewed.body.exp).toBeGreaterThan(Date.now() / 1000 + 29 * 86400);
+    expect(renewed.body.exp).toBeGreaterThan(now() + 29 * 86400);
+    expect(payload(renewed.body.session)).toMatchObject({ id: ANN, login: "ann", m: 1, exp: renewed.body.exp });
     expect((await call("GET", "/session", { token: renewed.body.session })).status).toBe(200);
+    // A tab-only session an hour from its end gets 12 hours from now, and still no tick.
+    const short = await tokenFor(ANN, "ann", { exp: now() + 3600 });
+    const again = await call("POST", "/session/refresh", { token: short });
+    expect(again.status).toBe(200);
+    expect(again.body.session).not.toBe(short);
+    expect(again.body.exp).toBeGreaterThanOrEqual(now() + 12 * 3600 - 5);
+    expect(again.body.exp).toBeLessThanOrEqual(now() + 12 * 3600);
+    const p = payload(again.body.session);
+    expect(p).toEqual({ id: ANN, login: "ann", exp: again.body.exp });
+    expect((await call("GET", "/session", { token: again.body.session })).status).toBe(200);
+    // An expired session isn't renewed.
+    expect((await call("POST", "/session/refresh", { token: await tokenFor(ANN, "ann", { exp: now() - 5 }) })).status).toBe(401);
+    expect((await call("POST", "/session/refresh", { token: await tokenFor(ANN, "ann", { m: 1, exp: now() - 5 }) })).status).toBe(401);
   });
 });
 
@@ -181,6 +262,23 @@ describe("sessions", () => {
     expect((await call("GET", "/waiting", { as: ann })).status).toBe(403);
     expect((await call("DELETE", `/waiting/${NEW}`, { as: cat })).status).toBe(204);
     expect(waiting.data.size).toBe(0);
+  });
+
+  it("logs an unexpected error by its name, message and stack only, and answers 500", async () => {
+    env.APP_PRIVATE_KEY = await keyPem;
+    const token = await tokenFor(ANN, "ann");
+    const up = async () => {
+      throw new RangeError("upstream exploded");
+    };
+    const r = await handle(new Request(`${API}/timelines`, { headers: { Authorization: `Bearer ${token}` } }), env, up);
+    expect(r.status).toBe(500);
+    expect(await r.json()).toEqual({ message: "The timeline API hit an unexpected error." });
+    expect(logged).toHaveBeenCalledTimes(1);
+    const [, name, message, stack] = logged.mock.calls[0];
+    expect([name, message]).toEqual(["RangeError", "upstream exploded"]);
+    expect(String(stack)).toContain("upstream exploded");
+    const args = logged.mock.calls[0].map(String).join(" ");
+    for (const secret of [token, env.SESSION_KEY, `${API}/timelines`, "Bearer"]) expect(args).not.toContain(secret);
   });
 
   it("won't run without a proper signing key", async () => {
@@ -319,6 +417,7 @@ describe("deleting a timeline", () => {
   it("needs its own permission and the current version", async () => {
     const sha = gh.put(path, JSON.stringify(doc()));
     expect((await call("DELETE", "/timelines/inara", { as: ann, body: { base: sha } })).status).toBe(403);
+    for (const body of [{}, { base: null }, { base: "abc" }]) expect((await call("DELETE", "/timelines/inara", { as: owner, body })).body, JSON.stringify(body)).toEqual({ message: "Bad base." });
     expect((await call("DELETE", "/timelines/inara", { as: owner, body: { base: "0".repeat(40) } })).status).toBe(409);
     expect((await call("DELETE", "/timelines/nowhere", { as: owner, body: { base: sha } })).status).toBe(404);
     expect(gh.files.has(path)).toBe(true);
@@ -383,6 +482,11 @@ describe("the people list", () => {
     expect((await put([{ id: 4242, permissions: [] }])).status).toBe(422);
     expect((await put([{ id: 90, permissions: [] }])).status).toBe(422);
     expect((await put("everyone" as unknown as unknown[])).status).toBe(400);
+    for (const bad of ["abc", "F".repeat(40), "f".repeat(41), 42]) {
+      const r = await call("PUT", "/access", { as: owner, body: { users: current(), base: bad } });
+      expect(r.status, String(bad)).toBe(400);
+      expect(r.body.message).toBe("Bad base.");
+    }
     expect(gh.commits).toHaveLength(0);
   });
 
@@ -402,5 +506,46 @@ describe("rate limits", () => {
     expect(over.status).toBe(429);
     expect(over.headers.get("Retry-After")).toBe("60");
     expect((await call("GET", "/", { headers: { "CF-Connecting-IP": "203.0.113.9" } })).status).toBe(200);
+  });
+
+  it("allow 900 requests a minute on the rest of the API, counted apart from sign-in", async () => {
+    const ip = { "CF-Connecting-IP": "203.0.113.11" };
+    for (let i = 0; i < 900; i++) {
+      const r = await call("GET", "/", { headers: ip });
+      if (r.status !== 200) expect.fail(`request ${i + 1} got ${r.status}`);
+    }
+    const over = await call("GET", "/", { headers: ip });
+    expect(over.status).toBe(429);
+    expect(over.headers.get("Retry-After")).toBe("60");
+    expect(over.body).toEqual({ message: "Too many requests. Wait a minute and try again." });
+    // Sign-in has its own count, and another address its own.
+    expect((await call("GET", `/auth/login?return=${encodeURIComponent(SITE)}&nonce=${"n".repeat(24)}`, { headers: ip })).status).toBe(302);
+    expect((await call("GET", "/", { headers: { "CF-Connecting-IP": "203.0.113.12" } })).status).toBe(200);
+  });
+
+  it("send a sign-in over the limit back to the site when its address is known", async () => {
+    const ip = { "CF-Connecting-IP": "203.0.113.10" };
+    const nonce = "n".repeat(24);
+    const login = `/auth/login?return=${encodeURIComponent(`${SITE}?t=inara`)}&nonce=${nonce}`;
+    let state = "";
+    for (let i = 0; i < 20; i++) {
+      const r = await call("GET", login, { headers: ip });
+      expect(r.status).toBe(302);
+      state = new URL(r.headers.get("Location")!).searchParams.get("state")!;
+    }
+    const tooMany = `#signin-error=${encodeURIComponent("Too many sign-in attempts. Wait a minute and try again.")}`;
+    const over = await call("GET", login, { headers: ip });
+    expect(over.status).toBe(302);
+    expect(over.headers.get("Location")).toBe(`${SITE}?t=inara${tooMany}&nonce=${nonce}`);
+    expect(over.headers.get("Retry-After")).toBe("60");
+    const cb = await call("GET", `/auth/callback?state=${encodeURIComponent(state)}&code=good`, { headers: ip });
+    expect(cb.headers.get("Location")).toBe(`${SITE}?t=inara${tooMany}&nonce=${nonce}`);
+    // Unknown or foreign return address, or a state not signed here: the plain 429.
+    for (const path of [`/auth/login?return=${encodeURIComponent("https://evil.test/")}&nonce=${nonce}`, "/auth/callback?state=abc", "/auth/login"]) {
+      const r = await call("GET", path, { headers: ip });
+      expect(r.status, path).toBe(429);
+      expect(r.headers.get("Location"), path).toBeNull();
+    }
+    expect(gh.calls).toEqual([]);
   });
 });
