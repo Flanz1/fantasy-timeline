@@ -110,3 +110,35 @@ export function filterFromLists(doc: TimelineDoc, tracks: string | null, categor
   };
   return { tracks: pick(keys.tracks, tracks), categories: pick(keys.categories, categories) };
 }
+
+/** One entry of the colour legend: a track or category whose colour some event is drawn in. */
+export interface LegendEntry {
+  group: "tracks" | "categories";
+  key: string;
+  name: string;
+  color: string;
+}
+
+/**
+ * What the colours on the timeline stand for, in the document's order: categories first, then tracks. An event takes
+ * its own colour, else its category's, else its track's (as the timeline draws it), so an entry is listed only when
+ * some event really is drawn in its colour.
+ */
+export function legendEntries(doc: TimelineDoc): LegendEntry[] {
+  const key = keyer(doc);
+  const categories = new Map((doc.categories ?? []).map((c) => [c.id, c]));
+  const tracks = new Map((doc.tracks ?? []).map((t) => [t.id, t]));
+  const used = { tracks: new Set<string>(), categories: new Set<string>() };
+  for (const ev of doc.events) {
+    if (ev.color) continue;
+    const c = key.category(ev);
+    if (c !== NONE && categories.get(c)?.color) used.categories.add(c);
+    else {
+      const t = key.track(ev);
+      if (t !== NONE && tracks.get(t)?.color) used.tracks.add(t);
+    }
+  }
+  const entries = (group: LegendEntry["group"], all: Map<string, { name: string; color?: string }>): LegendEntry[] =>
+    [...all].filter(([id]) => used[group].has(id)).map(([id, x]) => ({ group, key: id, name: x.name, color: x.color! }));
+  return [...entries("categories", categories), ...entries("tracks", tracks)];
+}

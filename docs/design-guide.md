@@ -87,6 +87,10 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
   shows, never the timeline, and is not saved; `?tracks=` and `?categories=` open the page with one. While a filter is
   on, the button has the tonal fill and a dot, and its label says how many events show; *Fit everything* fits what
   shows. The selected event always shows, so an event being edited never drops out of sight.
+- The **colour legend** is one line between the axis and the info box: a swatch and the name of every category (then
+  track) some event is drawn in, in the document's order. It scrolls sideways inside itself. Clicking an entry does the
+  same as its **Only** in the filter; a hidden entry is struck through with a hollow swatch, never colour alone. It is
+  not shown when no event takes a category or track colour, nor in an embed.
 - The info box is docked under the timeline (beside nothing: the globe frame sits inside it on the right, under the
   text at 720 px and below). It keeps one height whatever it shows (208 px, less on a short page), so the timeline
   never jumps, and scrolls inside itself. The arrow at its top right (*Expand the info box* / *Collapse the info box*,
