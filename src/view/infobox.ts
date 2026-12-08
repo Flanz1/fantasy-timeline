@@ -1,7 +1,7 @@
 // The info box: what is known about the selected event or era.
 
 import { formatDuration, formatRange, type CalendarRt, type Precision } from "../core/calendar";
-import type { REra, REvent, Resolved } from "../core/model";
+import type { Issue, REra, REvent, Resolved } from "../core/model";
 import { h } from "../shared/dom";
 import { globeUrl, wikiExcerpt, wikiUrl } from "./links";
 import type { Selection } from "./timeline";
@@ -48,10 +48,22 @@ function swatch(color: string | undefined): HTMLElement | null {
   return el;
 }
 
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function issueList(list: Issue[], cls: string, noun: string, what: string): HTMLElement | null {
+  if (!list.length) return null;
+  return h(
+    "div",
+    { class: cls, role: cls.startsWith("error") ? "alert" : "status" },
+    `${count(list.length, noun)} ${what}`,
+    h("ul", { class: "issues" }, ...list.slice(0, 6).map((p) => h("li", null, `${p.id ? `${p.id}: ` : ""}${p.message}`))),
+    list.length > 6 ? `…and ${list.length - 6} more.` : null,
+  );
+}
+
 /** What the box shows with nothing selected: the timeline itself, what could not be placed, and how to start. */
 function overview(r: Resolved, onAdd?: () => void): HTMLElement {
   const none = r.events.length === 0 && r.eras.length === 0;
-  const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
   return h(
     "div",
     { class: "info-empty" },
@@ -65,15 +77,8 @@ function overview(r: Resolved, onAdd?: () => void): HTMLElement {
           onAdd ? h("button", { type: "button", class: "ghost", onclick: onAdd }, "+ Event") : null,
         )
       : h("p", { class: "muted" }, `${count(r.events.length, "event")}, ${count(r.eras.length, "era")}. ${onAdd ? "Select one to change it." : "Select one to read about it."}`),
-    r.issues.length
-      ? h(
-          "div",
-          { class: "error small", role: "alert" },
-          `${count(r.issues.length, "thing")} could not be placed on the timeline:`,
-          h("ul", { class: "issues" }, ...r.issues.slice(0, 6).map((p) => h("li", null, `${p.id ? `${p.id}: ` : ""}${p.message}`))),
-          r.issues.length > 6 ? `…and ${r.issues.length - 6} more.` : null,
-        )
-      : null,
+    issueList(r.issues.filter((i) => i.severity === "error"), "error small", "thing", "could not be placed on the timeline:"),
+    issueList(r.issues.filter((i) => i.severity === "warning"), "warnings small", "note", "worth a look (saving is still fine):"),
   );
 }
 
