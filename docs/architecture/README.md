@@ -8,7 +8,7 @@ is Mermaid in Markdown, so GitHub renders it in place; each file opens with a sh
 | 1 | [System context](01-system-context.md) | the timeline, the globe, the wiki and GitHub/Cloudflare, and who talks to whom | [world-globe-embed](https://github.com/Flanz1/world-globe-embed/tree/main/docs/architecture) (mirrored here) |
 | 2 | [Embed contract](02-embed-contract.md) | URL parameters, `wge-theme`, `wge-theme-request`, `ft-select`, the hand-kept copies | [world-globe-embed](https://github.com/Flanz1/world-globe-embed/tree/main/docs/architecture) (mirrored here) |
 | 3 | [Runtimes and deploys](03-runtimes-and-deploys.md) | browser, GitHub Pages, the Cloudflare Worker, GitHub, and the three workflows | this repo |
-| 4 | [Folder dependencies](04-folder-dependencies.md) | which folder may import which, and today's exceptions | this repo |
+| 4 | [Folder dependencies](04-folder-dependencies.md) | which folder may import which (there are no exceptions) | this repo |
 | 5 | [Content data flow](05-content-data-flow.md) | schema → validate → build → fetch → save | this repo |
 | 6 | [Sign-in](06-sign-in.md) | GitHub sign-in through the Worker, session token and renewal | this repo |
 | 7 | [Save](07-save.md) | draft → save → commit → deploy, including the conflict case | this repo |
@@ -28,4 +28,4 @@ timeline's side of the seam, with line numbers, is also in
 
 - The diagrams draw the code as it is. A PR that moves a boundary (a folder, a route, a message, a state owner) updates
   the diagram that shows it in the same change.
-- Diagram 4's rules are enforced by a unit test once the layering fixes land (see review.md).
+- Diagram 4's rules are enforced by `tests/layers.test.ts`, which runs in CI; a PR that moves a boundary changes the test's `ALLOWED` table in the same change.

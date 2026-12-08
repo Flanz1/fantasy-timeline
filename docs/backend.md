@@ -45,7 +45,8 @@ The rules live in `src/core/access.ts` and are enforced in the API; the page onl
 **Save** (edit mode) sends the whole timeline in one request. The API refuses it unless the person has `edit`, it
 matches `schema/timeline.schema.json`, it passes the rules in `src/core/model.ts` (unique ids, references that
 resolve, an end not before its start, calendars that work out) and the limits in `worker/src/check.ts` (sizes, and
-leap rules that repeat within 10,000 years). Then it
+leap rules that repeat within 10,000 years). Only the model's errors refuse a save; its warnings (an era overlapping
+another, a calendar named in a setting that doesn't exist) never do. Then it
 commits the file. Each save names the version it was made on; if someone else saved in between, the answer is `409`
 and the page asks before replacing their version. Unsaved changes are kept as a draft in the browser.
 
