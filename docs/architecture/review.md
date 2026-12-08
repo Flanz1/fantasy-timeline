@@ -49,7 +49,7 @@ The diagrams that go with this review are indexed in [README.md](README.md).
 | 3 | V2 (T3) | H | 8 | `tests/` | Nothing tests `src/view` or `src/edit`. A blank or crashing built page passes CI. | A permanent headless browser check in CI (decision 6) that covers reading and edit mode. | M | Low | **Fix** |
 | 4 | M2 (T2) | M | 1 | `src/main.ts:1-710` | 710 lines, and the top-level `await` (102) blocks importing it in tests. | Move-only: pure helpers, drafts, theme and corner buttons go to `src/app/`. `main.ts` keeps boot and wiring. | M | Low | **Fix** |
 | 5 | V3 (T4) | M | 2 | `view/timeline.ts:10`; `ui/*.ts` imports of `view/dom` | Imports run against the folder layering. | Add a neutral `src/lib/` with `dom.ts` (moved from `view/`) and `colour.ts` (the colour helpers from `ui/embed-theme.ts`). A layer-rules test enforces diagram 4. | S | Low | **Fix** |
-| 6 | S1, W12 | L | 9 | `worker/src/crypto.ts:1`, `worker/src/ratelimit.ts:1`, `src/ui/embed-theme.ts:1`, `worker/src/handler.ts:107,131,389,418` | The copies don't say they are copies. `ratelimit.ts` `GENERAL` was 300 here and 900 in the globe. **Decided: drift, matched to 900** (`arch/ratelimit-900`, stacked on #21). | Add a header naming the source file in world-globe-embed. Note the intended differences. | S | None | **Fix** |
+| 6 | S1, W12 | L | 9 | `worker/src/crypto.ts:1`, `worker/src/ratelimit.ts:1`, `src/ui/embed-theme.ts:1`, `worker/src/handler.ts:107,131,389,418` | The copies don't say they are copies. `ratelimit.ts` `GENERAL` was 300 here and 900 in the globe. **Decided: drift, matched to 900** (#27, stacked on #21). | Add a header naming the source file in world-globe-embed. Note the intended differences. | S | None | **Fix** |
 | 7 | E3 | M | 3 | `main.ts:467-471, 499-513, 526`; `edit/editor.ts:99-103` | Online "Discard my changes" swaps `doc`, but the undo history is cleared only when `openLatest` succeeds. After an early return, Undo brings the discarded work back. | Add one `replaceDoc(next)` that resets the editor and `dirty` together. | S | Low | Later (bug fix) |
 | 8 | E1 | M | 3, 7 | `edit/editor.ts:266-271`; `view/timeline.ts:997` | A resize drag with no valid date (or a pointer-cancel) calls `setDoc(base, false)`. That marks the page "Unsaved" although nothing changed. | Call `setDoc(base, true)` instead. | S | Low | Later (bug fix) |
 | 9 | E2 | M | 1, 3 | `main.ts:188-193, 240-247`; `edit/editor.ts:310-321` | Every pointer-move during a drag rebuilds the whole inspector form, which is DOM work on every frame. | On transient changes, refresh only the hints. | S | Low | Later (behaviour) |
@@ -80,7 +80,7 @@ The diagrams that go with this review are indexed in [README.md](README.md).
 | 34 | Seam-2 | L | 6 | `src/main.ts:332` | `ft-select` is posted to any parent (`"*"`), but nothing in either repo listens. | Keep it as a documented outbound hook, or drop it. | S | Low | Later + question |
 | 35 | Seam-3 | L | 7 | `src/view/links.ts:84-86`; globe `src/shared/timeline.ts:59-60` | The globe accepts years in ±1,000,000. A deep-past event (for example ~2.8M BA) gives a `year` the globe silently ignores. | Clamp the year or leave it out, and document it in diagram 2. | S | Low | Later |
 | 36 | M7 | L | 6, 9 | `src/main.ts:710` | `window.__ft` ships in production, and its comment says "the demo". The browser check uses it. | Guard it, or keep it as a documented test hook. | S | Low | Leave + question |
-| 37 | W1 | M | 1 | `worker/src/handler.ts:1-629` | 629 lines: HTTP plumbing, GitHub, sign-in, access cache, timelines and people in one file. No function is over 80 lines. | Leave it whole for now. Four of its functions are copies of the globe's `handler.ts`, which is not split, and keeping the two files parallel makes syncing them easier (decision 2). It is only just over the limit, its sections are cohesive, and every change to it needs the mandatory worker review plus a live check. A split along the lines of `http.ts`, `github.ts`, `auth.ts`, `people.ts` and `timelines.ts` is written up in the area notes. | M | Low | Leave + question |
+| 37 | W1 | M | 1 | `worker/src/handler.ts:1-629` | 629 lines: HTTP plumbing, GitHub, sign-in, access cache, timelines and people in one file. No function is over 80 lines. | **Decided: split it** (question 1). Move-only, mirroring the module names of the globe's split (world-globe-embed#297): `types`, `http`, `github`, `session`, `auth`, `account`, plus `timelines` and `people` for the timeline-only routes. `handler.ts` keeps the router (76 lines) and re-exports what the tests import; the copied functions sit in same-named files on both sides (`arch/handler-split`, stacked on #27). | M | Low | **Fix** |
 | 38 | C2 | L | 1 | `src/core/calendar.ts` (584 lines) | Large but readable: one concept, with section banners. A split would expose `CalendarRt` internals. | Leave it. If it passes about 650 lines, move the formatting block (503-584) to `format.ts`. | – | – | Leave |
 | 39 | E6 | L | 1 | `src/edit/editor.ts` (579 lines; `eventForm` 410-523) | Large but readable. | Leave it. If E8 extracts the history and patch logic, move the form to `edit/form.ts` with it. | – | – | Leave |
 | 40 | W13 | L | 7 | `worker/src/handler.ts:375, 392, 602-603` | `/auth/login` and `/auth/callback` are full-page visits. A refused return address, an expired `state` or a 429 there shows a bare text or JSON page instead of the site's `#signin-error=`. Found while drawing diagram 6. | Redirect those refusals with `back("signin-error=…")` wherever the return address is known. | S | Low | Later (behaviour) |
@@ -95,7 +95,7 @@ The diagrams that go with this review are indexed in [README.md](README.md).
 | `content/timelines/inara.timeline.json` | 12,537 | Content data, synced from the wiki. Nobody reads it end to end, and changing content is a non-goal. |
 | `worker/src/generated/validators.js` | 3,898 | Generated by `npm run worker:validators`. Never edited by hand, and `tests/validators.test.ts` checks that it is fresh. |
 | `package-lock.json` | 1,603 | Generated. |
-| `worker/src/handler.ts` | 629 | See W1 (#37): it mirrors the globe's `handler.ts`, which keeps the copies easy to sync. The split is waiting on Marko's answer. |
+| `worker/src/handler.ts` | 629 | W1 (#37): split on `arch/handler-split` (question 1). It is now the 76-line router; the largest new piece is `http.ts` at 122 lines. |
 
 ## What already works and must stay
 
@@ -152,7 +152,7 @@ preview) and never reach the timeline.
 |---|---|---|---|
 | `worker/src/crypto.ts` | `worker/src/crypto.ts` | `1327f7b` | Header wording only. |
 | `worker/src/ratelimit.ts` | `worker/src/ratelimit.ts` | `03ce325` | Comments only. `GENERAL` was 300 per minute here and 900 there. **Decided: drift, matched to 900** (question 12). |
-| `worker/src/handler.ts`: `returnAllowed` (107), `corsHeaders` (131), `authCallback` (389), `refreshSession` (418) | `worker/src/handler.ts` (128, 152, 386, 415) | `03ce325` | User-Agent, wording, the `text()` helper. |
+| `worker/src/handler.ts`: `returnAllowed` (107), `corsHeaders` (131), `authCallback` (389), `refreshSession` (418). After the split: `worker/src/http.ts` (`returnAllowed` 18, `corsHeaders` 43) and `worker/src/auth.ts` (`authCallback` 36, `refreshSession` 66) | `worker/src/handler.ts` (128, 152, 386, 415). After globe #297: `worker/src/http.ts` and `worker/src/auth.ts` | `03ce325`; after the split `0e1ae53` (#297) | User-Agent, wording, the `text()` helper. |
 | `src/ui/embed-theme.ts` (108 lines) | `src/shared/embed-theme.ts` (133 lines) | `6a1d967` | Lines 1-108 are the same code. The globe's `DARK`, `LIGHT` and `THEME_CSS` base-token block is not copied, because `src/css/tokens.css` carries those values. |
 
 ## Plan for the fixes
@@ -166,6 +166,8 @@ Each fix is its own PR, in this order. The order decides which PRs stack (see th
 4. **State ownership** (M1): `session` and `document` state objects in `src/app/`, each with a unit test.
 5. **Import direction** (V3): `src/lib/dom.ts` and `src/lib/colour.ts`, plus a layer-rules test (stage 4).
 6. **Copy headers** (S1).
+7. **Rate limit** (question 12): `GENERAL` and the `RATE_LIMITER` binding back to the globe's 900 a minute, stacked on 6.
+8. **Split `worker/src/handler.ts`** (W1, question 1): move-only, with the globe's module names, stacked on 7.
 
 The PRs, with the order they merge in (each one is retargeted to `master` once its base has merged):
 
@@ -179,7 +181,9 @@ The PRs, with the order they merge in (each one is retargeted to `master` once i
 | 4b. `DocumentState` state | #24 | #23 |
 | 5. Import direction and layer test | #22 | #20 |
 | 6. Copy headers | #21 | `master` |
-| Close-out (diagrams 4 and 10 as built, the before and after table, the AGENTS.md and playbook lines) | this branch, `arch/closeout` | #24, with #22, #17 and #21 merged in |
+| 7. Rate limit 900 | #27 | #21 |
+| 8. Split `handler.ts` | `arch/handler-split` | #27 |
+| Close-out (diagrams 4 and 10 as built, the before and after table, the AGENTS.md and playbook lines) | this branch, `arch/closeout` | #24, with #22, #17, #21, #27 and the `handler.ts` split merged in |
 
 ## Questions for Marko
 
@@ -211,12 +215,12 @@ These are open decisions. In each case the safest reversible option was taken, a
 
 ## Before and after
 
-The "After" column was measured on `arch/closeout`, which merges every fix PR (#18-#24) with this review (#17).
+The "After" column was measured on `arch/closeout`, which merges every fix PR (#18-#24, #27 and the `handler.ts` split) with this review (#17).
 
 | Measure | Before (`c8904f3`) | After |
 |---|---|---|
-| Largest hand-written file | `src/view/timeline.ts`, 1,088 lines | `worker/src/handler.ts`, 635 lines (629, plus the S1 copy markers). It stays whole; see W1. Next largest: `core/calendar.ts` 584 and `edit/editor.ts` 579, both Leave, then `main.ts` 513 and `view/timeline.ts` 431. |
-| Hand-written files over 600 lines | 3 (`view/timeline.ts` 1,088, `main.ts` 710, `worker/src/handler.ts` 629) | 1 (`worker/src/handler.ts`, kept whole on purpose: W1, question 1) |
+| Largest hand-written file | `src/view/timeline.ts`, 1,088 lines | `src/core/calendar.ts`, 584 lines (Leave), then `edit/editor.ts` 579 (Leave), `main.ts` 513 and `view/timeline.ts` 431. `worker/src/handler.ts` is split (W1): the router is 76 lines and the largest Worker file is `http.ts`, 122. |
+| Hand-written files over 600 lines | 3 (`view/timeline.ts` 1,088, `main.ts` 710, `worker/src/handler.ts` 629) | 0 |
 | Imports against the layering (diagram 4) | 6 (`view/timeline.ts:10`, plus five `ui/*` → `view/dom`) | 0, enforced by `tests/layers.test.ts` |
 | Module-level `let`s in `main.ts` | 12 | 0. They are now `Session` (`src/app/session.ts`) and `DocumentState` (`src/app/document.ts`), each with a unit test. |
 | Checks that exercise `src/view` and `src/edit` | none | The Playwright browser check (`e2e/`, 13 tests: reading and edit mode) in CI's `e2e` job. Unit tests of view and edit logic are still Later (V2, E8). |
