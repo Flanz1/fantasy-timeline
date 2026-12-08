@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildCalendars, formatDuration } from "../src/core/calendar";
+import { buildCalendars } from "../src/core/calendar";
+import { formatDuration } from "../src/core/format";
 import { resolveDoc, uniqueId } from "../src/core/model";
 import type { Calendar, TimelineDoc } from "../src/core/types";
 import { timelineProblems } from "../worker/src/check";

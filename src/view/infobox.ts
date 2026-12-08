@@ -1,6 +1,7 @@
 // The info box: what is known about the selected event or era.
 
-import { formatDuration, formatRange, type CalendarRt, type Precision } from "../core/calendar";
+import type { CalendarRt, Precision } from "../core/calendar";
+import { formatDuration, formatRange, formatYearSpan } from "../core/format";
 import type { Issue, REra, REvent, Resolved } from "../core/model";
 import { h } from "../shared/dom";
 import { globeUrl, wikiExcerpt, wikiUrl } from "./links";
@@ -18,8 +19,7 @@ function precisionOf(item: REvent | REra): Precision {
 function durationOf(item: REvent | REra): string {
   const cal = item.startP.cal;
   if (precisionOf(item) !== "year") return formatDuration(cal, item.start, item.end);
-  const years = cal.yearOf(item.end) - cal.yearOf(item.start);
-  return years === 1 ? "1 year" : `${years.toLocaleString("en")} years`;
+  return formatYearSpan(cal, item.start, item.end);
 }
 
 /** The item's dates in its own calendar, then in each calendar `view.infoBox.calendars` names (none unless listed). */
