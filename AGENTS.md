@@ -6,7 +6,7 @@ Canonical instructions for `Flanz1/fantasy-timeline` in vanilla T3 Code (Claude 
 - Work directly on the user's request in the current thread and worktree—do **not** launch extra top-level threads via `t3_thread_launch` unless the user explicitly asks for a new thread, **except** when offloading a worktree-isolated task to a linked remote host (see below, since `delegate_task` does not support `isolation: "worktree"` on linked environments).
 - Before editing files in an area, read its matching playbook in `.claude/agents/` for domain invariants, security constraints, verification steps, and approval gates:
   - `schema/`, `src/core/types.ts` data types, `content/timelines/`, `scripts/validate.mjs` → `.claude/agents/schema.md`
-  - `worker/` API, auth/session tokens, rate limiting, `src/core/access.ts` permission rules, `tests/worker.test.ts` → `.claude/agents/worker.md` and `docs/backend.md`
+  - `worker/` API, auth/session tokens, rate limiting, `src/core/access.ts` permission rules, `tests/worker-*.test.ts` and `tests/worker-harness.ts` → `.claude/agents/worker.md` and `docs/backend.md`
   - `src/core/` calendar engine and model, `src/view/` timeline canvas and info box, `src/edit/` edit mode, `src/api/` API client and sign-in, logic in `src/ui/` (e.g. `src/ui/people.ts`), `src/page/` page state and wiring, `src/shared/` neutral helpers, `src/main.ts`, `tests/` → `.claude/agents/frontend.md`
   - Stylesheets (`src/css/`), Material You (M3) theme tokens, layout, presentational markup (`index.html`, non-logic markup/copy in `src/ui/`), icons/assets, UI copy, UX flows, accessibility → `.claude/agents/ui-ux.md` and `docs/design-guide.md`
   - `.github/workflows/`, `scripts/`, builds, deploys, dependencies/lockfiles → `.claude/agents/devops.md`
