@@ -3,7 +3,7 @@ import { ACCESS_PATH, PERMISSIONS, checkAccessChange, type AccessFile, type Acce
 import { schemaError } from "./check";
 import { validateAccess } from "./generated/validators.js";
 import { CONFLICT, gh, writeFile } from "./github";
-import { json, ownerId, readJson, readObject } from "./http";
+import { baseOf, json, ownerId, readJson, readObject } from "./http";
 import { clearAccessCache, listedActor, loadAccess } from "./session";
 import { HttpError, type Env, type Upstream } from "./types";
 
@@ -31,8 +31,7 @@ async function accountById(env: Env, up: Upstream, id: number): Promise<{ id: nu
 export async function saveAccess(req: Request, env: Env, up: Upstream): Promise<Response> {
   const actor = await listedActor(req, env, up, { need: "users" });
   const body = await readObject(req);
-  const base = body.base ?? null;
-  if (base !== null && typeof base !== "string") throw new HttpError(400, "Bad base.");
+  const base = baseOf(body.base, { orNull: true });
   if (!Array.isArray(body.users) || body.users.some((u) => !u || typeof u !== "object" || Array.isArray(u))) throw new HttpError(400, "Bad people list.");
   const wanted = (body.users as Record<string, unknown>[]).map((u) => ({ id: u.id, permissions: u.permissions }) as AccessRequest);
   const { access: before, sha } = await loadAccess(env, up);
