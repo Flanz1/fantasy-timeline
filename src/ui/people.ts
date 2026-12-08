@@ -2,7 +2,7 @@
 // to the timeline API, which checks it again (src/core/access.ts) and writes content/access.json.
 
 import { ApiError, type Api, type Me, type People, type Waiting } from "../api/client";
-import { handleApiError } from "../app/api-errors";
+import { handleApiError } from "../page/api-errors";
 import { PERMISSIONS, type Permission } from "../core/access";
 import { h } from "../shared/dom";
 import { buildDialog, openDialog } from "./dialog";
