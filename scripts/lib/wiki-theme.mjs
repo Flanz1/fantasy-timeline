@@ -1,6 +1,6 @@
 // Hand-kept copy of world-globe-embed scripts/lib/wiki-theme.mjs; last compared at 79487c7 (world-globe-embed#373).
 // Known differences: none in the code. Here the colours go to src/css/wiki-theme.gen.css, written by
-// scripts/lib/wiki-theme-css.mjs (this repository's own), so renderModule and parseModule below are unused.
+// scripts/lib/wiki-theme-css.mjs (this repository's own), so renderModule and parseModule below are unused outside the tests.
 
 /**
  * Reads the wiki's theme stylesheet (a Quartz `custom.scss`) and works out the four colours the embed's UI is built
