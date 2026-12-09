@@ -93,10 +93,11 @@ A date is as precise as it is written. As a `start` it means the first day of th
 
 ## Wiki (wiki.garmeley.com)
 
-The wiki is a static Quartz site on GitHub Pages (`integrations.wiki.type: "quartz"`), and that shapes three things:
+The wiki is a static Quartz site on GitHub Pages (`integrations.wiki.type: "quartz"`), built from the public repository [LoopSimon/Garmeley](https://github.com/LoopSimon/Garmeley) (not ours: we only read it). That shapes four things:
 
 - **Linking out.** `event.wiki` is the note's full vault path, optionally with `#Heading`. The page URL is `baseUrl` + `/` + the path as Quartz writes it: every folder and the name lower-cased, spaces as `-`, `&` as `-and-` (`Cities, Locations & Wonders/…` → `cities,-locations--and--wonders/…`). A folder note (`The World/Behera/Behera`) is the folder's index page (`the-world/behera/`). A bare note name does not work in a URL. Headings on the wiki have no anchors yet, so `#Heading` links open the top of the page.
 - **Reading in.** GitHub Pages allows cross-origin reads, so the info box loads the note's page itself and takes the opening paragraph from its `<article>`, as text only.
+- **Colours.** The embedded timeline's default colours are the wiki's own: a daily workflow reads its theme, `quartz/styles/custom.scss`, and opens a pull request when they change ([`docs/wiki-theme.md`](docs/wiki-theme.md)). The one gap: a reader who flips Quartz's light/dark toggle against their system setting sees the embed in the other mode.
 - **Existing dates.** The date strings accept the wiki's own notation unchanged. All 849 `data-date` values in the Complete Timeline note parse, so that note can be imported as a starting set of events.
 
 ## Globe (editor.garmeley.com)
@@ -123,6 +124,6 @@ The page can be dropped into a wiki note the same way the globe is, as an iframe
 | `embed` | `1` shows the embedded layout outside an iframe |
 | `edit` | `1` opens in edit mode (on the deployed site: once signed in) |
 
-The embedded page takes its colours the way the globe embed does, from the same four tokens (`--wge-bg`, `--wge-on`, `--wge-accent`, `--wge-on-accent`), so a wiki theme that styles the globe styles the timeline too. It posts `{ type: "wge-theme-request" }` to its parent on load and accepts a `{ type: "wge-theme", theme, panel, text, accent }` reply; colours in the URL win over the page's. It also posts `{ type: "ft-select", event }` to its parent when the selection changes: an intended hook for any page that frames the timeline. It goes to `"*"` (the parent is unknown) and carries only the selected event's id, or `null` when nothing or an era is selected.
+The embedded page takes its colours the way the globe embed does, from the same four tokens (`--wge-bg`, `--wge-on`, `--wge-accent`, `--wge-on-accent`), so a host page that styles the globe styles the timeline too; by default they are the wiki's own colours ([`docs/wiki-theme.md`](docs/wiki-theme.md)). It posts `{ type: "wge-theme-request" }` to its parent on load and accepts a `{ type: "wge-theme", theme, panel, text, accent }` reply; colours in the URL win over the page's. It also posts `{ type: "ft-select", event }` to its parent when the selection changes: an intended hook for any page that frames the timeline. It goes to `"*"` (the parent is unknown) and carries only the selected event's id, or `null` when nothing or an era is selected.
 
 Still to come: `tracks`, `categories` and `calendar` parameters.

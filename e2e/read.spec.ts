@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { eventsOnScreen, open, settle } from "./helpers";
+import { wikiColours } from "./wiki-colours.mjs";
 
 // Reading: what a visitor sees, with no backend and nothing saved in the browser.
 
@@ -69,3 +70,20 @@ test("zoom and fit buttons change the visible span", async ({ page }) => {
   expect(fitted.shown.end).toBeGreaterThanOrEqual(fitted.all.max);
   expect(errors).toEqual([]);
 });
+
+// The embedded page's four base tokens come from src/css/wiki-theme.gen.css (generated from the wiki's theme), which
+// tokens.css imports: the built page must still carry them, dark or light as the reader's system is set. The expected
+// values are read from that file, so a bot pull request with the wiki's new colours passes too.
+for (const scheme of ["dark", "light"] as const) {
+  const colours = wikiColours[scheme];
+  test(`embedded, the page takes the wiki's ${scheme} colours`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    const errors = await open(page, "./?embed=1");
+    const tokens = await page.evaluate(() => {
+      const s = getComputedStyle(document.documentElement);
+      return ["--wge-bg", "--wge-on", "--wge-accent", "--wge-on-accent"].map((n) => s.getPropertyValue(n).trim());
+    });
+    expect(tokens).toEqual(colours);
+    expect(errors).toEqual([]);
+  });
+}

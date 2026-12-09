@@ -8,7 +8,7 @@ import yml from "../.github/workflows/copies.yml?raw";
 /** Every file a copy can be in, by its path from the repository root. */
 const files = Object.fromEntries(
   Object.entries(
-    import.meta.glob<string>(["../scripts/*.mjs", "../src/**/*.ts", "../worker/src/**/*.ts", "!../worker/src/generated/**"], {
+    import.meta.glob<string>(["../scripts/*.mjs", "../scripts/lib/*.mjs", "../scripts/lib/*.d.mts", "../src/**/*.ts", "../worker/src/**/*.ts", "!../worker/src/generated/**"], {
       query: "?raw",
       import: "default",
       eager: true,

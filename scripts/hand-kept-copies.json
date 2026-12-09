@@ -4,6 +4,9 @@
   "copies": [
     { "path": "scripts/check-copies.mjs" },
     { "path": "scripts/playwright-version.mjs" },
+    { "path": "scripts/lib/wiki-theme.mjs" },
+    { "path": "scripts/lib/wiki-theme.d.mts" },
+    { "path": "scripts/sync-wiki-theme.mjs" },
     { "path": "worker/src/crypto.ts" },
     { "path": "worker/src/ratelimit.ts" },
     { "path": "src/shared/embed-theme.ts" },

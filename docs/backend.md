@@ -159,6 +159,9 @@ Either reuse the globe editor's App or make a new one (**GitHub → Settings →
 | `API_DEPLOY_REQUIRED` | `true` once the API is live: `api.yml` then fails on `master` when a secret or variable is missing, instead of skipping with a notice. Optional |
 | `PAGES_DEPLOY_REQUIRED` | `true` once Pages is switched on: `deploy.yml` then fails on `master` when Pages is off. Optional |
 
+**fantasy-timeline → Settings → Actions → General → Workflow permissions:** tick **Allow GitHub Actions to create and
+approve pull requests**, so the wiki-theme workflow can open its sync pull request ([wiki-theme.md](wiki-theme.md)).
+
 The KV namespace for the waiting list (`fantasy-timeline-waiting`) already exists and is set in
 `worker/wrangler.toml`. The API's DNS record and certificate are created by its first deploy.
 
