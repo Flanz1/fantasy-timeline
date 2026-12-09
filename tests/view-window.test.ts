@@ -1,5 +1,6 @@
 // The view's window onto time: where it opens, zoom, pan and their limits, bringing an item into sight, stepping
-// through events, snapping, filters and the scale switch. On a view with no page (tests/view-harness.ts).
+// through events, snapping, filters and the scale switch. On a view with no page (tests/view-harness.ts), where every
+// window change is instant; the animated path is left to the browser check (e2e/).
 
 import { describe, expect, it } from "vitest";
 import type { TimelineEvent } from "../src/core/types";

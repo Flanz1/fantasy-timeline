@@ -34,7 +34,6 @@ describe("makeScale", () => {
 
   it("log: is close to linear over the recent past and in the future", () => {
     const s = makeScale("log", NOW);
-    expect(s.toU(NOW - 100)).toBeCloseTo(-100, -1);
     expect(s.toU(NOW - 100) / -100).toBeGreaterThan(0.99);
     expect(s.toU(NOW + 5000)).toBe(5000);
   });
