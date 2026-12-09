@@ -1,4 +1,4 @@
-// Hand-kept copy of world-globe-embed scripts/lib/wiki-theme.mjs; last compared at 79487c7 (world-globe-embed#373).
+// Hand-kept copy of world-globe-embed scripts/lib/wiki-theme.mjs; last compared at decdf66 (world-globe-embed#375).
 // Known differences: none in the code. Here the colours go to src/css/wiki-theme.gen.css, written by
 // scripts/lib/wiki-theme-css.mjs (this repository's own), so renderModule and parseModule below are unused outside the tests.
 
