@@ -348,9 +348,9 @@
       "additionalProperties": false,
       "required": ["type", "baseUrl"],
       "properties": {
-        "type": { "const": "obsidian-publish" },
-        "baseUrl": { "type": "string", "format": "uri", "description": "Page link = baseUrl + '/' + path, spaces written as '+'." },
-        "contentHost": { "type": "string", "description": "Host that serves the notes themselves, e.g. 'publish-01.obsidian.md'. With siteId, lets the info box load a note: https://{contentHost}/access/{siteId}/{path}.md" },
+        "type": { "enum": ["quartz", "obsidian-publish"], "description": "The software that publishes the wiki. 'quartz': a static Quartz site; a note's page is baseUrl + '/' + its slug (each folder and the name lower-cased, spaces as '-', '&' as '-and-'; a folder note 'Folder/Folder' is the folder's index, 'folder/'), and the info box reads the note's opening text from that page. 'obsidian-publish': page link = baseUrl + '/' + path, spaces written as '+'." },
+        "baseUrl": { "type": "string", "format": "uri", "description": "The wiki's address, e.g. 'https://wiki.garmeley.com'. How a note's path becomes a page address depends on `type`." },
+        "contentHost": { "type": "string", "description": "Obsidian Publish only: host that serves the notes themselves, e.g. 'publish-01.obsidian.md'. With siteId, lets the info box load a note: https://{contentHost}/access/{siteId}/{path}.md" },
         "siteId": { "type": "string" }
       },
       "dependentRequired": { "contentHost": ["siteId"], "siteId": ["contentHost"] }

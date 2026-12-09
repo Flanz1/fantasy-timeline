@@ -117,8 +117,10 @@ export interface TimelineEvent {
 }
 
 export interface WikiIntegration {
-  type: "obsidian-publish";
+  /** "quartz": a static Quartz site (pages at lower-cased slugs). "obsidian-publish": an Obsidian Publish site. */
+  type: "quartz" | "obsidian-publish";
   baseUrl: string;
+  /** Obsidian Publish only, with siteId: where the raw notes are served. */
   contentHost?: string;
   siteId?: string;
 }
