@@ -1,4 +1,4 @@
-// Hand-kept copy of world-globe-embed scripts/lib/wiki-theme.d.mts; last compared at 79487c7 (world-globe-embed#373).
+// Hand-kept copy of world-globe-embed scripts/lib/wiki-theme.d.mts; last compared at decdf66 (world-globe-embed#375).
 // Known difference: none.
 /** Types for wiki-theme.mjs (the wiki's theme, read for the embed's default colours). */
 export interface Colours {

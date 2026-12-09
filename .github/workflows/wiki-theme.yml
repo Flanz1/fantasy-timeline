@@ -8,7 +8,7 @@ name: Wiki theme
 #    "Wiki theme sync failed" issue; the next run that reads them closes it, as for the Deploy failure issue (B6).
 #  - Pull requests that change the sync check it against the live wiki (no pull request or issue).
 #
-# Hand-kept copy of world-globe-embed .github/workflows/wiki-theme.yml, last compared at 79487c7 (world-globe-embed#373).
+# Hand-kept copy of world-globe-embed .github/workflows/wiki-theme.yml, last compared at decdf66 (world-globe-embed#375).
 # Known differences: the output (src/css/wiki-theme.gen.css, and scripts/lib/wiki-theme-css.mjs among the paths),
 # master for main, and only ci.yml started on the bot branch (a manual run of it includes the browser check, e2e.yml).
 on:

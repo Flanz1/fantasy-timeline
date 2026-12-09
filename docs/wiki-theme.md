@@ -57,9 +57,9 @@ different output:
 To run it by hand: `node scripts/sync-wiki-theme.mjs` (it needs no dependencies), or `--scss <file>` with a local copy
 of the stylesheet, and `--check` to compare without writing.
 
-The parser, the generator and the workflow are hand-kept copies of the globe's (`scripts/hand-kept-copies.json` lists
-the two scripts and the parser's types for the drift check; the workflow names its source commit in its header, as the
-check reads only JavaScript comments). The page's own Material You roles (the top of `tokens.css`, outside the embed)
+The parser, the generator and the workflow are hand-kept copies of the globe's, each with a header naming the globe
+commit it was last compared at; `scripts/hand-kept-copies.json` lists them for the drift check (`check-copies.mjs`
+reads a workflow's `#` comments too, since globe #375). The page's own Material You roles (the top of `tokens.css`, outside the embed)
 are a hand-mapped Rosé Pine palette, not generated, like the globe editor's `DEFAULT_SCHEME`.
 
 **The one gap.** An embed follows the reader's system light/dark setting. Quartz's own toggle can override that for
