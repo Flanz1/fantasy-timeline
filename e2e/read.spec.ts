@@ -69,3 +69,21 @@ test("zoom and fit buttons change the visible span", async ({ page }) => {
   expect(fitted.shown.end).toBeGreaterThanOrEqual(fitted.all.max);
   expect(errors).toEqual([]);
 });
+
+// The embedded page's four base tokens come from src/css/wiki-theme.gen.css (generated from the wiki's theme), which
+// tokens.css imports: the built page must still carry them, dark or light as the reader's system is set.
+for (const [scheme, colours] of [
+  ["dark", ["#1f1d2e", "#e0def4", "#e6aaa8", "#191724"]],
+  ["light", ["#fffaf3", "#575279", "#d06c67", "#191724"]],
+] as const) {
+  test(`embedded, the page takes the wiki's ${scheme} colours`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    const errors = await open(page, "./?embed=1");
+    const tokens = await page.evaluate(() => {
+      const s = getComputedStyle(document.documentElement);
+      return ["--wge-bg", "--wge-on", "--wge-accent", "--wge-on-accent"].map((n) => s.getPropertyValue(n).trim());
+    });
+    expect(tokens).toEqual(colours);
+    expect(errors).toEqual([]);
+  });
+}

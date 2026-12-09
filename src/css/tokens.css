@@ -1,7 +1,10 @@
+/* The embed's four base tokens, generated from the wiki's theme (see "Embed" below). An @import has to come first. */
+@import "./wiki-theme.gen.css";
+
 /* ── Theme: Material You (M3) colour roles ──
    Every UI colour comes from these roles. The values are the globe editor's default scheme (DEFAULT_SCHEME in world-globe-embed src/shared/hct.ts): the Rosé Pine palette of the wiki's
-   publish.css / grid.css (light: Rosé Pine Dawn, dark: Rosé Pine), with text, accent and status colours darkened
-   (light) or lightened (dark) only as far as WCAG AA needs. Light and dark follow the system, and
+   theme (light: Rosé Pine Dawn, dark: Rosé Pine), hand-mapped and not generated, with text, accent and status colours
+   darkened (light) or lightened (dark) only as far as WCAG AA needs. Light and dark follow the system, and
    [data-theme=light|dark] on <html> overrides it. Event, era, track and category colours are data and never use
    these roles. */
 /* theme:light */
@@ -61,9 +64,10 @@
 
 /* ── Embed: the --wge-* tokens of the globe embed ──
    Inside another page the timeline uses the same four base tokens as the globe (--wge-bg, --wge-on, --wge-accent,
-   --wge-on-accent) and mixes the rest from them, so a `wge-theme` message restyles both alike. */
+   --wge-on-accent) and mixes the rest from them, so a `wge-theme` message restyles both alike. Their defaults, dark and
+   light, are the wiki's own colours: wiki-theme.gen.css, imported at the top of this file, is generated from the wiki's
+   stylesheet by scripts/sync-wiki-theme.mjs (docs/wiki-theme.md). */
 :root {
-  --wge-bg: #1f1d2e; --wge-on: #e0def4; --wge-accent: #e6aaa8; --wge-on-accent: #191724;
   --wge-panel: color-mix(in srgb, var(--wge-bg) 80%, transparent);
   --wge-solid: color-mix(in srgb, var(--wge-bg) 92%, transparent);
   --wge-chip: color-mix(in srgb, var(--wge-bg) 66%, transparent);
@@ -73,10 +77,6 @@
   --wge-line: color-mix(in srgb, var(--wge-on) 18%, transparent);
   --wge-pressed: color-mix(in srgb, var(--wge-accent) 24%, transparent);
   --wge-blur: blur(6px);
-}
-:root[data-wge-theme="light"] { --wge-bg: #fffaf3; --wge-on: #575279; --wge-accent: #d06c67; --wge-on-accent: #191724; }
-@media (prefers-color-scheme: light) {
-  :root[data-wge-theme="auto"] { --wge-bg: #fffaf3; --wge-on: #575279; --wge-accent: #d06c67; --wge-on-accent: #191724; }
 }
 /* Embedded, every role is mixed from those four tokens, so the whole page (canvas, info box, corner buttons) follows the
    host page. Later in the file than the theme blocks and equally specific, so it wins over them. */

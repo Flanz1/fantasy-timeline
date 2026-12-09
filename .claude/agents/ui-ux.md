@@ -13,7 +13,7 @@ Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook win
 
 ## Design & accessibility (required)
 - Architecture: `docs/architecture/` has the diagrams for this area (see its `README.md`). A PR that moves a boundary here updates its diagram in the same change.
-- Use existing design tokens and components; don't hardcode token values. Check all usages when editing shared components.
+- Use existing design tokens and components; don't hardcode token values. The embed's four `--wge-*` defaults are generated from the wiki's theme into `src/css/wiki-theme.gen.css` (never edit it by hand; see `docs/wiki-theme.md`). Check all usages when editing shared components.
 - WCAG AA contrast (4.5:1 normal text, 3:1 large text/UI). Keyboard-reachable with visible focus. Semantic HTML first (ARIA only as needed). Meaningful alt text (or empty for decorative). Never convey state by color alone.
 
 ## Verification
