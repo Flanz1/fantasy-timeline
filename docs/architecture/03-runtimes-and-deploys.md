@@ -30,7 +30,7 @@ flowchart LR
     ci["Actions<br/>ci.yml · e2e.yml · deploy.yml · api.yml"]
   end
 
-  wiki["Obsidian Publish<br/>publish-01.obsidian.md"]
+  wiki["Quartz wiki (GitHub Pages)<br/>wiki.garmeley.com"]
   globe["world-globe-embed<br/>editor.garmeley.com"]
 
   page -->|"GET page, timelines/ID.json"| dist
