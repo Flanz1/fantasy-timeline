@@ -11,7 +11,7 @@ flowchart LR
   schema[("schema/timeline.schema.json<br/>schema/access.schema.json")]
   types["src/core/types.ts<br/>TypeScript mirror, kept by hand"]
   content[("content/timelines/ID.timeline.json<br/>content/access.json")]
-  wikisync["wiki sync task (VPS)<br/>opens PRs for inara.timeline.json"]
+  wikisync["wiki sync task (remote host)<br/>opens PRs for inara.timeline.json"]
 
   subgraph checks["Checks"]
     validate["scripts/validate.mjs<br/>npm run validate: schemas only"]
