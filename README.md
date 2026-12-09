@@ -93,10 +93,10 @@ A date is as precise as it is written. As a `start` it means the first day of th
 
 ## Wiki (wiki.garmeley.com)
 
-The wiki is an Obsidian Publish site, and that shapes three things:
+The wiki is a static Quartz site on GitHub Pages (`integrations.wiki.type: "quartz"`), and that shapes three things:
 
-- **Linking out.** `event.wiki` is the note's full vault path, optionally with `#Heading`. The page URL is `baseUrl` + `/` + path with spaces as `+`. A bare note name does not work in a URL.
-- **Reading in.** Notes are served as raw files, with cross-origin requests allowed, at `https://{contentHost}/access/{siteId}/{path}.md`. The info box can load a note's opening text straight from the browser.
+- **Linking out.** `event.wiki` is the note's full vault path, optionally with `#Heading`. The page URL is `baseUrl` + `/` + the path as Quartz writes it: every folder and the name lower-cased, spaces as `-`, `&` as `-and-` (`Cities, Locations & Wonders/…` → `cities,-locations--and--wonders/…`). A folder note (`The World/Behera/Behera`) is the folder's index page (`the-world/behera/`). A bare note name does not work in a URL. Headings on the wiki have no anchors yet, so `#Heading` links open the top of the page.
+- **Reading in.** GitHub Pages allows cross-origin reads, so the info box loads the note's page itself and takes the opening paragraph from its `<article>`, as text only.
 - **Existing dates.** The date strings accept the wiki's own notation unchanged. All 849 `data-date` values in the Complete Timeline note parse, so that note can be imported as a starting set of events.
 
 ## Globe (editor.garmeley.com)
