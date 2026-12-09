@@ -6,6 +6,10 @@
 //
 // Needs no npm ci: it only reads package-lock.json. Fails with an error annotation when the version can't be read, or
 // when @playwright/test, playwright and playwright-core disagree (the image matches one release, so all three must).
+//
+// Hand-kept copy, and the source of world-globe-embed's scripts/playwright-version.mjs; last compared at 43f3b99
+// (world-globe-embed#355). Known differences: PACKAGES and the plain-release message. The globe installs playwright
+// (its e2e suites drive Chromium through it), not @playwright/test, which this repository's test runner needs.
 
 import { appendFileSync, readFileSync } from "node:fs";
 import path from "node:path";
