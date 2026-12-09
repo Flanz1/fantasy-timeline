@@ -24,10 +24,11 @@ function quartzSegment(name: string): string {
     .toLowerCase();
 }
 
-/** "Folder/Note name" → the page's path under a Quartz wiki. A folder note ("Folder/Folder") is the folder's index page. */
+/** "Folder/Note name" → the page's path under a Quartz wiki. A folder note ("Folder/Folder") or "Folder/index" is the folder's index page. */
 export function quartzPage(path: string): string {
   const segs = path.split("/").map(quartzSegment);
-  const folderNote = segs.length > 1 && segs[segs.length - 1] === segs[segs.length - 2];
+  const last = segs[segs.length - 1];
+  const folderNote = segs.length > 1 && (last === segs[segs.length - 2] || last === "index");
   if (folderNote) segs.pop();
   return segs.map(encodeURIComponent).join("/") + (folderNote ? "/" : "");
 }

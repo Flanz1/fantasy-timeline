@@ -46,7 +46,15 @@ describe("Quartz wiki", () => {
   });
   it("links a folder note to the folder's index page", () => {
     expect(wikiUrl(wiki, "The World/Behera/Behera")).toBe("https://wiki.example.com/the-world/behera/");
+    expect(wikiUrl(wiki, "The World/Behera/index")).toBe("https://wiki.example.com/the-world/behera/");
     expect(wikiUrl(wiki, "Behera")).toBe("https://wiki.example.com/behera");
+  });
+  it("drops '?' and writes '%' as '-percent'", () => {
+    expect(wikiUrl(wiki, "A/Why? 100% Sure")).toBe("https://wiki.example.com/a/why-100-percent-sure");
+  });
+  it("leaves Obsidian Publish links as they were", () => {
+    const pub = { type: "obsidian-publish", baseUrl: "https://wiki.example.com" } as const;
+    expect(wikiUrl(pub, "Politics/Eight Years War#The War")).toBe("https://wiki.example.com/Politics/Eight+Years+War#The+War");
   });
   it("never links outside http(s)", () => {
     expect(wikiUrl({ type: "quartz", baseUrl: "javascript:alert(1)" }, "A")).toBeNull();

@@ -19,7 +19,7 @@ flowchart LR
   reader(["Reader<br/>(no sign-in)"])
   editor(["Contributor<br/>(GitHub sign-in)"])
 
-  subgraph wiki["wiki.garmeley.com - Obsidian Publish"]
+  subgraph wiki["wiki.garmeley.com - Quartz on GitHub Pages"]
     note["Wiki note<br/>+ publish.js theme script"]
   end
 
@@ -65,7 +65,7 @@ flowchart LR
 | Timeline site | Static files on GitHub Pages, target `timeline.garmeley.com` | [`fantasy-timeline/.github/workflows/deploy.yml`](https://github.com/Flanz1/fantasy-timeline/blob/master/.github/workflows/deploy.yml), [`fantasy-timeline/README.md`](https://github.com/Flanz1/fantasy-timeline/blob/master/README.md) |
 | Timeline API | Cloudflare Worker `fantasy-timeline-api` on `timeline-api.garmeley.com`. Deployed by `api.yml` | [`fantasy-timeline/worker/wrangler.toml`](https://github.com/Flanz1/fantasy-timeline/blob/master/worker/wrangler.toml), [`fantasy-timeline/.github/workflows/api.yml`](https://github.com/Flanz1/fantasy-timeline/blob/master/.github/workflows/api.yml) |
 | Timeline repo | `Flanz1/fantasy-timeline`, branch `master` | `REPO` / `BRANCH` in the timeline's `wrangler.toml` |
-| Wiki | Obsidian Publish at `wiki.garmeley.com`; embeds both sites by `<iframe>` and can send them a theme from its `publish.js` | [`docs/obsidian-theme.md`](https://github.com/Flanz1/world-globe-embed/blob/main/docs/obsidian-theme.md), [`fantasy-timeline/README.md`](https://github.com/Flanz1/fantasy-timeline/blob/master/README.md) ("Wiki", "Embedding the timeline") |
+| Wiki | Static Quartz site on GitHub Pages at `wiki.garmeley.com` (was Obsidian Publish); embeds both sites by `<iframe>` and can send them a theme from its `publish.js` | [`docs/obsidian-theme.md`](https://github.com/Flanz1/world-globe-embed/blob/main/docs/obsidian-theme.md), [`fantasy-timeline/README.md`](https://github.com/Flanz1/fantasy-timeline/blob/master/README.md) ("Wiki", "Embedding the timeline") |
 
 ## Arrows worth knowing
 
