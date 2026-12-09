@@ -13,6 +13,8 @@ on:
       - "scripts/lib/wiki-theme.d.mts"
       - "scripts/sync-wiki-theme.mjs"
       - "scripts/hand-kept-copies.json"
+      - ".github/workflows/wiki-theme.yml"
+      - ".github/workflows/deploy.yml"
       - ".github/workflows/copies.yml"
       - "worker/src/**"
       - "src/shared/**"

@@ -1,4 +1,4 @@
-// world-globe-embed tests/wiki-theme.test.ts (at 79487c7, #373), for this repository's output: the embed's default
+// world-globe-embed tests/wiki-theme.test.ts (at decdf66, #375), for this repository's output: the embed's default
 // colours come from the wiki's stylesheet (docs/wiki-theme.md): scripts/lib/wiki-theme.mjs reads the roles,
 // scripts/sync-wiki-theme.mjs writes src/css/wiki-theme.gen.css (scripts/lib/wiki-theme-css.mjs), and tokens.css
 // imports it. Files are read through Vite (`?raw`) instead of node:fs: this repository's tests have no Node types.
@@ -51,7 +51,17 @@ describe("the wiki theme", () => {
   });
 
   it("is committed as generated, and tokens.css takes the embed's four tokens from it", () => {
-    expect(parseCss(generated)).not.toBeNull();
+    const theme = parseCss(generated);
+    expect(theme).not.toBeNull();
+    // Whatever the wiki's colours are: four #rrggbb per mode, and the text on the accent picked by the rule in
+    // scripts/lib/wiki-theme.mjs (it reads at 4.5:1, or reads better than the mode's panel and text would).
+    for (const mode of ["light", "dark"] as const) {
+      const c = theme![mode];
+      expect(Object.keys(c).sort(), mode).toEqual(["accent", "onAccent", "panel", "text"]);
+      for (const v of Object.values(c)) expect(v, mode).toMatch(/^#[0-9a-f]{6}$/);
+      const on = contrast(c.onAccent, c.accent);
+      expect(on >= 4.5 || on >= Math.max(contrast(c.panel, c.accent), contrast(c.text, c.accent)), `${mode} onAccent ${c.onAccent} on ${c.accent}`).toBe(true);
+    }
     const commit = /Commit: ([0-9a-f]{40}) \*\//.exec(generated)?.[1];
     expect(commit).toMatch(/^[0-9a-f]{40}$/);
     // Generated from the wiki as it was when the sync was added, it holds the declarations tokens.css had by hand

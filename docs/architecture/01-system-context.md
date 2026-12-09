@@ -1,5 +1,5 @@
-<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/01-system-context.md at commit 79487c7. The globe copy is the source: change it there and copy it here in a paired PR. -->
-> Mirrored from [world-globe-embed `docs/architecture/01-system-context.md`](https://github.com/Flanz1/world-globe-embed/blob/79487c7/docs/architecture/01-system-context.md) at `79487c7`. Do not edit here.
+<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/01-system-context.md at commit decdf66. The globe copy is the source: change it there and copy it here in a paired PR. -->
+> Mirrored from [world-globe-embed `docs/architecture/01-system-context.md`](https://github.com/Flanz1/world-globe-embed/blob/decdf66/docs/architecture/01-system-context.md) at `decdf66`. Do not edit here.
 
 # 1. System context
 
@@ -42,6 +42,7 @@ flowchart LR
   note -- "iframe /v/{slot}/?…" --> gsite
   note -- "iframe ?embed" --> tsite
   wrepo -. "theme colours: daily wiki-theme.yml<br/>sync pull request" .-> grepo
+  wrepo -. "theme colours: daily wiki-theme.yml<br/>sync pull request" .-> trepo
   tsite -- "info box iframe:<br/>baseUrl + globe params + year" --> gsite
   tsite -. "ft-select (postMessage to parent)" .-> note
 
@@ -65,7 +66,7 @@ flowchart LR
 | Timeline site | Static files on GitHub Pages, target `timeline.garmeley.com` | [`fantasy-timeline/.github/workflows/deploy.yml`](https://github.com/Flanz1/fantasy-timeline/blob/master/.github/workflows/deploy.yml), [`fantasy-timeline/README.md`](https://github.com/Flanz1/fantasy-timeline/blob/master/README.md) |
 | Timeline API | Cloudflare Worker `fantasy-timeline-api` on `timeline-api.garmeley.com`. Deployed by `api.yml` | [`fantasy-timeline/worker/wrangler.toml`](https://github.com/Flanz1/fantasy-timeline/blob/master/worker/wrangler.toml), [`fantasy-timeline/.github/workflows/api.yml`](https://github.com/Flanz1/fantasy-timeline/blob/master/.github/workflows/api.yml) |
 | Timeline repo | `Flanz1/fantasy-timeline`, branch `master` | `REPO` / `BRANCH` in the timeline's `wrangler.toml` |
-| Wiki | A Quartz site at `wiki.garmeley.com`, built from the public repository `LoopSimon/Garmeley` (not ours: we only read it); embeds both sites by `<iframe>`. Its theme, `quartz/styles/custom.scss`, is where the globe embed's default colours come from | [`docs/wiki-theme.md`](https://github.com/Flanz1/world-globe-embed/blob/main/docs/wiki-theme.md), [`fantasy-timeline/README.md`](https://github.com/Flanz1/fantasy-timeline/blob/master/README.md) ("Wiki", "Embedding the timeline") |
+| Wiki | A Quartz site at `wiki.garmeley.com`, built from the public repository `LoopSimon/Garmeley` (not ours: we only read it); embeds both sites by `<iframe>`. Its theme, `quartz/styles/custom.scss`, is where both embeds' default colours come from | [`docs/wiki-theme.md`](https://github.com/Flanz1/world-globe-embed/blob/main/docs/wiki-theme.md), [`fantasy-timeline/README.md`](https://github.com/Flanz1/fantasy-timeline/blob/master/README.md) ("Wiki", "Embedding the timeline") |
 
 ## Arrows worth knowing
 
@@ -76,7 +77,9 @@ flowchart LR
 - **Theme.** The wiki sends the embeds nothing. The globe embed's default colours are generated from the wiki's
   `custom.scss`: [`wiki-theme.yml`](https://github.com/Flanz1/world-globe-embed/blob/main/.github/workflows/wiki-theme.yml)
   reads it daily and opens a pull request when the colours change
-  ([`docs/wiki-theme.md`](https://github.com/Flanz1/world-globe-embed/blob/main/docs/wiki-theme.md)). The embeds follow
+  ([`docs/wiki-theme.md`](https://github.com/Flanz1/world-globe-embed/blob/main/docs/wiki-theme.md)). The timeline's
+  come from it the same way: its [`wiki-theme.yml`](https://github.com/Flanz1/fantasy-timeline/blob/master/.github/workflows/wiki-theme.yml)
+  and generator are hand-kept copies, ported in [fantasy-timeline#67](https://github.com/Flanz1/fantasy-timeline/pull/67). The embeds follow
   the reader's light/dark setting, so a reader who flips Quartz's own toggle against it sees embeds in the other mode;
   closing that needs a script on the wiki. The `wge-theme` message (diagram 2) still works for any page that sends it.
 - **`ft-select`** is posted by the embedded timeline to whatever page holds it; nothing in either repository listens.
