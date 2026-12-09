@@ -9,6 +9,9 @@ import generated from "../src/css/wiki-theme.gen.css?raw";
 import tokensCss from "../src/css/tokens.css?raw";
 import garmeley from "./fixtures/wiki-custom.scss?raw";
 
+/** The wiki's commit (LoopSimon/Garmeley) that src/css/wiki-theme.gen.css was first generated from. */
+const PORTED_AT = "6a0ea24f0abb3412bfca64985f252ec22c41a9f3";
+
 /** The wiki's colours when the sync was added: the Rosé Pine defaults the embed had by hand before. */
 const TODAY = {
   light: { panel: "#fffaf3", text: "#575279", accent: "#d06c67", onAccent: "#191724" },
@@ -47,13 +50,19 @@ describe("the wiki theme", () => {
     expect(wikiTheme(garmeley)).toEqual(TODAY);
   });
 
-  it("is committed with those colours, and tokens.css takes the embed's four tokens from it", () => {
-    expect(parseCss(generated)).toEqual(TODAY);
-    expect(generated).toMatch(/Commit: [0-9a-f]{40} \*\//);
-    // The declarations tokens.css had by hand before the sync, so this change moved no colour.
-    expect(generated).toContain(":root { --wge-bg: #1f1d2e; --wge-on: #e0def4; --wge-accent: #e6aaa8; --wge-on-accent: #191724; }\n");
-    expect(generated).toContain(':root[data-wge-theme="light"] { --wge-bg: #fffaf3; --wge-on: #575279; --wge-accent: #d06c67; --wge-on-accent: #191724; }\n');
-    expect(generated).toContain(
+  it("is committed as generated, and tokens.css takes the embed's four tokens from it", () => {
+    expect(parseCss(generated)).not.toBeNull();
+    const commit = /Commit: ([0-9a-f]{40}) \*\//.exec(generated)?.[1];
+    expect(commit).toMatch(/^[0-9a-f]{40}$/);
+    // Generated from the wiki as it was when the sync was added, it holds the declarations tokens.css had by hand
+    // before, so that change moved no colour. Once the bot's pull request takes a newer wiki commit, the colours may
+    // change, and the check above (it parses) is the one that stays.
+    if (commit === PORTED_AT) expect(parseCss(generated)).toEqual(TODAY);
+    // The renderer writes those values as the three rules tokens.css had by hand.
+    const rendered = renderCss(TODAY, { repo: "LoopSimon/Garmeley", path: "quartz/styles/custom.scss", commit: PORTED_AT });
+    expect(rendered).toContain(":root { --wge-bg: #1f1d2e; --wge-on: #e0def4; --wge-accent: #e6aaa8; --wge-on-accent: #191724; }\n");
+    expect(rendered).toContain(':root[data-wge-theme="light"] { --wge-bg: #fffaf3; --wge-on: #575279; --wge-accent: #d06c67; --wge-on-accent: #191724; }\n');
+    expect(rendered).toContain(
       '@media (prefers-color-scheme: light) {\n  :root[data-wge-theme="auto"] { --wge-bg: #fffaf3; --wge-on: #575279; --wge-accent: #d06c67; --wge-on-accent: #191724; }\n}\n',
     );
     // tokens.css imports it before any rule (an @import later on is ignored) and no longer sets the four tokens itself.
