@@ -26,6 +26,7 @@ Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook win
 
 ## Deployments
 - Deploy only from `master`, after CI passes, and never while a fast-track layout run is pending/failed.
+- A failed Deploy or Timeline API run on `master` opens an issue ("Deploy failed" / "Timeline API deploy failed") or comments on the open one, and the next run that goes through closes it, from a final `report` job with only `issues: write` and no checkout or npm. Both workflows run the same open/comment/close step, a hand-kept copy of the globe's (`tests/failure-issue.test.ts` keeps them identical); keep that job's `needs` listing every job it reports on.
 - Always have a rollback target. Verify post-deploy with health/smoke check; if it fails, roll back first, investigate after. Report what/where/verification/rollback.
 
 ## Requires user approval
