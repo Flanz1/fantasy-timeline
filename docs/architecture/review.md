@@ -245,5 +245,5 @@ The "After" column was measured on `arch/closeout`, which merges every fix PR (#
 | Hand-written files over 600 lines | 3 (`view/timeline.ts` 1,088, `main.ts` 710, `worker/src/handler.ts` 629) | 0 |
 | Imports against the layering (diagram 4) | 6 (`view/timeline.ts:10`, plus five `ui/*` → `view/dom`) | 0, enforced by `tests/layers.test.ts` |
 | Module-level `let`s in `main.ts` | 12 | 0. They are now `Session` (`src/page/session.ts`) and `DocumentState` (`src/page/document.ts`), each with a unit test. |
-| Checks that exercise `src/view` and `src/edit` | none | The Playwright browser check (`e2e/`, 13 tests: reading and edit mode) in CI's `e2e` job. Unit tests of view and edit logic are still Later (V2, E8). |
-| Unit tests | 74 | 101 (plus 13 browser tests) |
+| Checks that exercise `src/view` and `src/edit` | none | The Playwright browser check (`e2e/`, 13 tests: reading and edit mode) in CI's `e2e` job. **Done since:** unit tests of the view's maths (`tests/view-*.test.ts`: scales, axis ticks, lane packing and labels, hit-testing, zoom, pan, fit, reveal, stepping, snapping, filters, info-box dates) and of edit mode (`tests/edit-*.test.ts`: adding, moving, deleting, shortcuts, form patches, on top of the gestures, history and Save blocker tests). Drawing, the info box and form markup and the pointer wiring are DOM-bound and stay with the browser check. |
+| Unit tests | 74 | 101 at close-out; 386 after round 2 and the view and edit unit tests (plus 13 browser tests) |
