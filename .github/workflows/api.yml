@@ -60,6 +60,9 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      # True once the Worker was deployed (report closes the failure issue only then).
+      deployed: ${{ steps.ready.outputs.ready }}
     steps:
       - name: Check that the secrets are set
         id: ready
@@ -117,31 +120,31 @@ jobs:
             SESSION_KEY
 
   # A failed or timed-out test or deploy on master otherwise only shows as a red run, and nobody hears of it. Open an
-  # issue (or comment on the open one) so it is seen. Pull requests and runs on other branches never get here.
+  # issue (or comment on the open one) so it is seen, and close it when a later deploy goes through. Pull requests and
+  # runs on other branches never get here; a deploy skipped because the secrets aren't set leaves the issue as it is.
   # No checkout and no npm, so no third-party code runs next to a token that can write issues.
   report:
     needs: [test, deploy]
-    # A job that hits its timeout-minutes ends "cancelled", not "failure", so count those too; !cancelled() still
-    # keeps quiet when the whole run was cancelled.
-    if: >-
-      ${{ !cancelled() && github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && (failure() ||
-      needs.test.result == 'cancelled' || needs.deploy.result == 'cancelled') }}
+    # Every run on master that wasn't cancelled as a whole reports. A job that hits its timeout-minutes ends
+    # "cancelled", not "failure", so it counts as failed.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       issues: write
+    env:
+      TITLE: "Timeline API deploy failed"
+      SHA: ${{ github.sha }}
+      # What "went through" means for this workflow: the Worker was deployed, not only skipped for want of secrets.
+      PASSED: ${{ needs.deploy.result == 'success' && needs.deploy.outputs.deployed == 'true' }}
     steps:
-      - name: Open or comment on the API deploy failure issue
+      - name: Describe the failure
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
           EVENT: ${{ github.event_name }}
           TEST: ${{ needs.test.result }}
           DEPLOY: ${{ needs.deploy.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          TITLE="Timeline API deploy failed"
           {
             echo "The [Timeline API run]($RUN_URL) ($EVENT) for \`$SHA\` failed, so the API was not deployed."
             echo
@@ -150,8 +153,25 @@ jobs:
             echo "| test | $TEST |"
             echo "| deploy | $DEPLOY |"
             echo
-            echo "Fix it and push, or re-run the failed jobs. Close this issue once a deploy has gone through."
+            echo "Fix it and push, or re-run the failed jobs. This issue closes itself when a later deploy goes through."
           } > body.md
-          NUM=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n1)
-          if [ -n "$NUM" ]; then gh issue comment "$NUM" --body-file body.md; echo "Commented on #$NUM"
-          else gh issue create --title "$TITLE" --body-file body.md; fi
+      # Hand-kept copy of world-globe-embed's step of the same name in .github/workflows/deploy.yml and process-maps.yml,
+      # last compared at b0b6872 (world-globe-embed#360). The same step as in deploy.yml / api.yml here
+      # (tests/failure-issue.test.ts keeps them equal): a failed run opens the issue or comments on the open one; a run
+      # that went through closes it.
+      - name: Open, comment on or close the failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          NUM=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title --jq "[.[] | select(.title == \"$TITLE\") | .number][0] // empty")
+          if [ "$FAILED" = true ]; then
+            if [ -n "$NUM" ]; then gh issue comment "$NUM" --body-file body.md; echo "Commented on #$NUM"
+            else gh issue create --title "$TITLE" --body-file body.md; fi
+          elif [ "$PASSED" = true ] && [ -n "$NUM" ]; then
+            gh issue close "$NUM" --comment "Fixed: the [latest run]($RUN_URL) for \`$SHA\` went through."
+          else
+            echo "Nothing to report."
+          fi
