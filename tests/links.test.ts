@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { frameOrigin, themeMessage } from "../src/shared/theme-forward";
-import { GLOBE_MAX_YEAR, globeUrl, wikiExcerpt } from "../src/view/links";
+import { GLOBE_MAX_YEAR, globeUrl, wikiExcerpt, wikiUrl } from "../src/view/links";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -12,7 +12,7 @@ describe("wikiExcerpt content host", () => {
     const fetchMock = vi.fn(async () => new Response("---\n---\nA".padEnd(100, "a"), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     // The parse of the note is not under test (no DOM here).
-    vi.stubGlobal("DOMParser", class { parseFromString() { return { querySelectorAll: () => [], body: { textContent: "" } }; } });
+    vi.stubGlobal("DOMParser", class { parseFromString() { return { querySelectorAll: () => [], body: { querySelectorAll: () => [], textContent: "" } }; } });
     // Distinct refs: the excerpt cache is keyed by address.
     await wikiExcerpt(wiki("publish.example.com"), "N1");
     await wikiExcerpt(wiki("localhost:8080"), "N2");
@@ -31,6 +31,32 @@ describe("wikiExcerpt content host", () => {
       expect(await wikiExcerpt(wiki(h), "N")).toBeNull();
     }
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("Quartz wiki", () => {
+  const wiki = { type: "quartz", baseUrl: "https://wiki.example.com/" } as const;
+  it("links to the lower-cased slug, '&' as '-and-' and spaces as '-'", () => {
+    expect(wikiUrl(wiki, "Cities, Locations & Wonders/Cities/Bykmåli Cities/Alsebyn")).toBe(
+      "https://wiki.example.com/cities%2C-locations--and--wonders/cities/bykm%C3%A5li-cities/alsebyn",
+    );
+    expect(wikiUrl(wiki, "Politics/Wars and Conflicts/Eight Years War#The War")).toBe(
+      "https://wiki.example.com/politics/wars-and-conflicts/eight-years-war#the-war",
+    );
+  });
+  it("links a folder note to the folder's index page", () => {
+    expect(wikiUrl(wiki, "The World/Behera/Behera")).toBe("https://wiki.example.com/the-world/behera/");
+    expect(wikiUrl(wiki, "Behera")).toBe("https://wiki.example.com/behera");
+  });
+  it("never links outside http(s)", () => {
+    expect(wikiUrl({ type: "quartz", baseUrl: "javascript:alert(1)" }, "A")).toBeNull();
+  });
+  it("reads the excerpt from the page itself, without the heading", async () => {
+    const fetchMock = vi.fn(async () => new Response("<html></html>", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("DOMParser", class { parseFromString() { return { querySelector: () => null }; } });
+    expect(await wikiExcerpt(wiki, "Q/Some Note#Part")).toBeNull();
+    expect((fetchMock.mock.calls as unknown as [string][])[0][0]).toBe("https://wiki.example.com/q/some-note");
   });
 });
 
