@@ -2,14 +2,14 @@
   "$schema": "../schema/access.schema.json",
   "users": [
     {
-      "id": 103451098,
-      "login": "Loop4X",
+      "id": 138310181,
+      "login": "LoopSimon",
       "permissions": [
         "edit",
         "delete",
         "users"
       ],
-      "added": "2026-12-07T22:35:08.346Z",
+      "added": "2026-12-09T16:36:27.566Z",
       "addedBy": "Flanz1"
     }
   ]
