@@ -1,4 +1,4 @@
-// world-globe-embed tests/check-copies.test.ts (at be689d9), with files read through Vite (`?raw`, import.meta.glob)
+// world-globe-embed tests/check-copies.test.ts (at decdf66), with files read through Vite (`?raw`, import.meta.glob)
 // instead of node:fs: this repository's tests have no Node types.
 import { describe, expect, it } from "vitest";
 import { annotation, codeOnly, region, verdict } from "../scripts/check-copies.mjs";
@@ -8,7 +8,7 @@ import yml from "../.github/workflows/copies.yml?raw";
 /** Every file a copy can be in, by its path from the repository root. */
 const files = Object.fromEntries(
   Object.entries(
-    import.meta.glob<string>(["../scripts/*.mjs", "../scripts/lib/*.mjs", "../scripts/lib/*.d.mts", "../src/**/*.ts", "../worker/src/**/*.ts", "!../worker/src/generated/**"], {
+    import.meta.glob<string>(["../scripts/*.mjs", "../scripts/lib/*.mjs", "../scripts/lib/*.d.mts", "../.github/workflows/*.yml", "../src/**/*.ts", "../worker/src/**/*.ts", "!../worker/src/generated/**"], {
       query: "?raw",
       import: "default",
       eager: true,
@@ -69,6 +69,49 @@ describe("hand-kept copies: the code compared", () => {
     expect(region("const a = () => {\n};", "a.b(")).toBeNull();
   });
 
+  it("in a workflow, leaves out `#` lines (a run script's too) and nothing else", () => {
+    const ours = ["# Ours.", "name: X", "  # why", "jobs:", "  a:", "    steps:", "      - run: |", "          # a shell comment", '          echo "#1"  # kept'];
+    const theirs = ["name: X", "# Theirs,", "# two lines.", "jobs:", "  a:", "    steps:", "      - run: |", '          echo "#1"  # kept'];
+    expect(region(ours.join("\n"), undefined, "w.yml")?.code).toBe(region(theirs.join("\n"), undefined, "w.yml")?.code);
+    expect(codeOnly(["// a", "# b", "/* c */"], true)).toBe("// a\n/* c */");
+    // A JavaScript file keeps its `#` lines (a shebang, a private field).
+    expect(region("#!/usr/bin/env node\nconst a = 1;", undefined, "x.mjs")?.code).toBe("#!/usr/bin/env node\nconst a = 1;");
+  });
+
+  it("finds one workflow step by its name, up to the next step or job, with the header right above it", () => {
+    const yml = [
+      "jobs:",
+      "  report:",
+      "    steps:",
+      "      - name: Before",
+      "        run: echo before",
+      "      # The issue step.",
+      "      # Hand-kept copy; last compared at abc1234 (other#2).",
+      '      - name: "Open the issue"',
+      "        env:",
+      "          A: b",
+      "        run: |",
+      "          # why",
+      "          gh issue list",
+      "",
+      "          echo done",
+      "      # The next one.",
+      "      - name: After",
+      "        run: echo after",
+      "  other:",
+      "    steps: []",
+    ].join("\n");
+    expect(region(yml, "Open the issue", ".github/workflows/x.yml")).toEqual({
+      code: '      - name: "Open the issue"\n        env:\n          A: b\n        run: |\n          gh issue list\n          echo done',
+      compared: "abc1234",
+      line: 8,
+    });
+    // The last step of the last job runs to the end of the file.
+    expect(region(yml, "After", "x.yaml")?.code).toBe("      - name: After\n        run: echo after");
+    expect(region(yml.replace("  other:\n    steps: []", ""), "After", "x.yml")?.code).toBe("      - name: After\n        run: echo after");
+    expect(region(yml, "Open", "x.yml")).toBeNull();
+    expect(region(yml, "Open the issue", "x.mjs")).toBeNull();
+  });
   it("`/*/` opens a block and doesn't close it", () => {
     expect(codeOnly(["/*/ still a comment", "const x = 1;", "*/", "const y = 2;"])).toBe("const y = 2;");
   });
@@ -114,7 +157,7 @@ describe("hand-kept copies: the list", () => {
     for (const c of list.copies) {
       const text = files[c.path];
       expect(text, `${c.path} is not one of the files this test reads`).toBeTypeOf("string");
-      const r = region(text, c.name);
+      const r = region(text, c.name, c.path);
       expect(r, `${c.path} ${c.name ?? ""}`).not.toBeNull();
       expect(text, c.path).toMatch(/hand-kept copy|kept by hand/i);
     }

@@ -1,4 +1,4 @@
-// world-globe-embed tests/failure-issue.test.ts (at b0b6872, #360; wiki-theme.yml as at 79487c7, #373), for deploy.yml,
+// world-globe-embed tests/failure-issue.test.ts (at b0b6872, #360; wiki-theme.yml as at decdf66, #375), for deploy.yml,
 // api.yml and wiki-theme.yml here, on master. The failure issue (review finding B6): one step, the same text in every
 // workflow that reports, opens the issue when a run fails (or comments on the open one) and closes it when a later run
 // goes through. The script runs through tests/fake-gh.mjs instead of node: imports, because this repository's tests

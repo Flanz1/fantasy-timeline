@@ -17,7 +17,7 @@
  *
  * Dependency-free (Node 22's fetch), so the workflow runs it without npm, and fantasy-timeline ports it as it is.
  *
- * Hand-kept copy of world-globe-embed scripts/sync-wiki-theme.mjs; last compared at 79487c7 (world-globe-embed#373).
+ * Hand-kept copy of world-globe-embed scripts/sync-wiki-theme.mjs; last compared at decdf66 (world-globe-embed#375).
  * Known differences: the output target. OUT is src/css/wiki-theme.gen.css, and renderModule and parseModule are this
  * repository's renderCss and parseCss (scripts/lib/wiki-theme-css.mjs), imported under the globe's names so the code
  * below is the same.
