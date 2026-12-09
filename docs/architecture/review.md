@@ -37,7 +37,7 @@ The diagrams that go with this review are indexed in [README.md](README.md).
 | S1 | `worker/src/crypto.ts`, `worker/src/ratelimit.ts` and `src/ui/embed-theme.ts` are hand-kept copies of world-globe-embed files | **Confirmed.** None of them has drifted in logic (see "The seam"), but none of them names its source. The copies are bigger than first listed: `returnAllowed`, `corsHeaders`, `authCallback` and `refreshSession` in `worker/src/handler.ts` are copies too. |
 | S2 | The contract between the sites exists only as prose | **Confirmed.** It is documented below and in diagram 2, which the globe repo owns. |
 | S3 | The date models differ, and the conversion lives in `globeUrl` | **Confirmed.** See `src/view/links.ts:69-88`. Without an explicit `year`, the event's start day is read in `integrations.globe.year.calendar` (or the default calendar). The result is `n` after the epoch, `-n` before it, or `1-n` when `year.before` is `"astronomical"` (line 84). **Decided (S3): leave it as documented** in diagram 2; only the year crosses, and a "set year" message is not supported (S4). |
-| Open | The wiki's theme script answers only frames at editor.garmeley.com | **Confirmed.** In the globe repo's `docs/obsidian-theme.md`, line 20 sets `EMBED = "https://editor.garmeley.com"`, line 41 sends only to frames under `EMBED`, and line 48 answers only `e.origin === EMBED`. A timeline frame on the wiki never receives `wge-theme`. Its `wge-theme-request` (`src/main.ts:702`) goes unanswered. This is a fix in the globe repo's docs. It is not made here (see Questions). |
+| Open | The wiki's theme script answers only frames at editor.garmeley.com | **Confirmed.** In the globe repo's `docs/obsidian-theme.md`, line 20 sets `EMBED = "https://editor.garmeley.com"`, line 41 sends only to frames under `EMBED`, and line 48 answers only `e.origin === EMBED`. A timeline frame on the wiki never receives `wge-theme`. Its `wge-theme-request` (`src/main.ts:702`) goes unanswered. This is a fix in the globe repo's docs. It is not made here (see Questions). **Superseded:** the wiki moved from Obsidian Publish to Quartz (the public repository `LoopSimon/Garmeley`, which we only read) and runs no theme script, so `publish.js` and its snippet are gone. Instead the embed's default colours are generated from the wiki's `quartz/styles/custom.scss` (`scripts/sync-wiki-theme.mjs`, a daily pull request from `wiki-theme.yml`; ported from globe #373). The one gap: a reader who flips Quartz's own light/dark toggle against their system setting sees the embedded timeline in the other mode. |
 | Keep | `src/core/` imports nothing outside itself, and the worker reuses it | **Confirmed.** `src/core` imports only `./types` and `./calendar` and has no `document` or `window`. `worker/` imports only `src/core/{access,model,types}`. |
 
 ## Ranked findings
@@ -54,7 +54,7 @@ The diagrams that go with this review are indexed in [README.md](README.md).
 | 8 | E1 | M | 3, 7 | `edit/editor.ts:266-271`; `view/timeline.ts:997` | A resize drag with no valid date (or a pointer-cancel) calls `setDoc(base, false)`. That marks the page "Unsaved" although nothing changed. | Call `setDoc(base, true)` instead. | S | Low | **Fixed in #32** |
 | 9 | E2 | M | 1, 3 | `main.ts:188-193, 240-247`; `edit/editor.ts:310-321` | Every pointer-move during a drag rebuilds the whole inspector form, which is DOM work on every frame. | On transient changes, refresh only the hints. | S | Low | **Fixed in #32** |
 | 10 | E4 | M | 7 | `edit/editor.ts:346-348, 418, 535` | Clearing the required Name field deletes `name`. That invalid draft is saved and fails later as a server error. | Block it, or show an inline error like `dateField`. | S | Low | **Fixed in #32** (decided: inline error, Save blocked) |
-| 11 | Seam-1 | M | 7 | globe `docs/obsidian-theme.md:20,41,48`; `src/main.ts:702` | The timeline gets no theme on the wiki (see the open question above). | Let the wiki script also allow `https://timeline.garmeley.com`. The change belongs in the globe repo. | S | Low | **Decided:** the wiki script now answers `https://timeline.garmeley.com` too (globe #310). Marko pastes the snippet into Obsidian Publish. |
+| 11 | Seam-1 | M | 7 | globe `docs/obsidian-theme.md:20,41,48`; `src/main.ts:702` | The timeline gets no theme on the wiki (see the open question above). | Let the wiki script also allow `https://timeline.garmeley.com`. The change belongs in the globe repo. | S | Low | Decided at first: the wiki script answers `https://timeline.garmeley.com` too (globe #310). **Superseded:** the wiki moved from Obsidian Publish to Quartz (the public repository `LoopSimon/Garmeley`, which we only read) and runs no theme script, so `publish.js` and its snippet are gone. Instead the embed's default colours are generated from the wiki's `quartz/styles/custom.scss` (`scripts/sync-wiki-theme.mjs`, a daily pull request from `wiki-theme.yml`; ported from globe #373). The one gap: a reader who flips Quartz's own light/dark toggle against their system setting sees the embedded timeline in the other mode. |
 | 12 | W2 | M | 7 | `worker/src/handler.ts:625-628` | Unexpected errors become a bare 500 and are never logged. | Call `console.error(name, message, stack)`, never the request. | S | Low | **Fixed in #41** |
 | 13 | W3 | M | 7 | `worker/src/handler.ts:398-407` | A network failure during the sign-in callback leaves the tab on a raw JSON 500 instead of `#signin-error=`. | Wrap the call in try/catch and redirect with `back("signin-error=…")`. | S | Low | **Fixed in #41** |
 | 14 | SC8 | M | 9 | `schema/timeline.schema.json:5,249`; `src/core/model.ts:129-131,164-168`; `src/view/links.ts:82` | The schema promises reference and no-overlap checks that `model.ts` never makes: `infoBox.calendars`, `eraStrip.bands`, `globe.year.calendar`, era overlap in a band, and `parent` loops. | Add `Issue`s with tests. | M | Med (the API would refuse more saves) | **Fixed in #33** (decided: warnings, Save allowed) |
@@ -113,7 +113,7 @@ The diagrams that go with this review are indexed in [README.md](README.md).
 
 ## The seam with world-globe-embed
 
-Drawn in [diagram 2](02-embed-contract.md) (owned by world-globe-embed, mirrored here from `43f3b99`, globe #355); this section is the timeline side with line numbers. The globe thread checked the same facts independently against `c8904f3` (`ft-select` at `src/main.ts:332`, `wge-theme-request` at `:702`, `globeUrl` at `src/view/links.ts:69`, the sandboxed iframe at `src/view/infobox.ts:156`) and logged the wiki theme gap as a question on its side too.
+Drawn in [diagram 2](02-embed-contract.md) (owned by world-globe-embed, mirrored here from `79487c7`, globe #373); this section is the timeline side with line numbers. The globe thread checked the same facts independently against `c8904f3` (`ft-select` at `src/main.ts:332`, `wge-theme-request` at `:702`, `globeUrl` at `src/view/links.ts:69`, the sandboxed iframe at `src/view/infobox.ts:156`) and logged the wiki theme gap as a question on its side too.
 
 **Who embeds whom.** The timeline puts the globe in its info box as an iframe (`src/view/infobox.ts:149-157`, sandbox
 `allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox`). The README (`README.md:120`) expects
@@ -137,7 +137,7 @@ The globe reads every parameter the timeline sends.
 | Type | From → to | Sent at | Handled at | Origin checks |
 |---|---|---|---|---|
 | `wge-theme` `{theme?, panel?, text?, accent?}` | embedding page → timeline or globe | wiki `publish.js` (globe `docs/obsidian-theme.md:39-43`) | timeline `src/main.ts:690-701` (parsed by `src/ui/embed-theme.ts:98-108`); globe `src/viewer/boot.ts:41-52` | The receivers check `e.source === window.parent` only. Every field is validated, so any origin is accepted on purpose. |
-| `wge-theme-request` | timeline or globe → parent | timeline `src/main.ts:702` (`"*"`); globe `boot.ts:55` (`"*"`) | wiki `obsidian-theme.md:47-49` | Before globe #310 the wiki answered only `https://editor.garmeley.com` (Seam-1). Decided: it now answers `https://timeline.garmeley.com` too. The timeline does not answer the globe's request either, so the globe in the info box keeps its own default theme. |
+| `wge-theme-request` | timeline or globe → parent | timeline `src/main.ts:702` (`"*"`); globe `boot.ts:55` (`"*"`) | wiki `obsidian-theme.md:47-49` | Before globe #310 the wiki answered only `https://editor.garmeley.com` (Seam-1). Decided: it now answers `https://timeline.garmeley.com` too. The timeline does not answer the globe's request either, so the globe in the info box keeps its own default theme. Since the wiki moved to Quartz it neither sends `wge-theme` nor answers the request (the `publish.js` snippet is no longer deployed); any other host page may. |
 | `ft-select` `{event: id \| null}` | timeline → parent | `src/main.ts:332` (`"*"`, embedded only) | nothing, in either repo | – (Seam-2) |
 
 The globe's `wge-preview`, `wge-region`, `wge-pins` and `wge-pins-wanted` messages stay inside the globe (its admin
@@ -145,6 +145,7 @@ preview) and never reach the timeline.
 
 **Wiki excerpts.** `wikiExcerpt` (`src/view/links.ts:31-50`) fetches
 `https://{contentHost}/access/{siteId}/{path}.md` (Obsidian Publish, `publish-01.obsidian.md`) and keeps only text.
+Since #66 the wiki is a Quartz site: the info box reads the opening paragraph from the page's own `<article>`, as text only.
 
 **Hand-kept copies** (decision 2: they stay copies, and each gets a header naming its source):
 
@@ -218,8 +219,10 @@ Every question is now decided; each answer names the PR that carries it out.
 1. **`worker/src/handler.ts` (629 lines): split it or keep it whole?** **Decided: split it.** Marko finds many small
    modules easier to read. The split is move-only and mirrors the module names of the globe's split
    (world-globe-embed#297), so the copied functions sit in same-named files on both sides (`arch/handler-split`).
-2. **Wiki theme for the timeline.** **Decided:** the wiki script now answers `https://timeline.garmeley.com` too
-   (globe #310). Marko pastes the snippet into Obsidian Publish.
+2. **Wiki theme for the timeline.** Decided at first: the wiki script answers `https://timeline.garmeley.com` too
+   (globe #310). **Superseded:** the wiki moved to Quartz, which runs no theme script. The embed's default colours now
+   come from the wiki's `quartz/styles/custom.scss`, kept in step by a daily sync pull request (ported from globe #373;
+   `docs/wiki-theme.md`).
 3. **`ft-select`.** **Decided:** keep it as a documented outbound hook (#49; globe #316 notes it in diagram 2).
 4. **Unused schema fields** (`icon`, `tags`, `image`, `minImportance`, `infoBox.position`, `followCursor`): **Decided:** marked "Reserved" in the schema (#37).
 5. **Missing model checks** (SC8): **Decided:** warnings in the editor, Save still allowed (#33).

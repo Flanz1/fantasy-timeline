@@ -1,10 +1,12 @@
-// world-globe-embed tests/failure-issue.test.ts (at b0b6872, #360), for deploy.yml and api.yml here, on master. The
-// failure issue (review finding B6): one step, the same text in both workflows, opens the issue when a run fails (or
-// comments on the open one) and closes it when a later run goes through. The script runs through tests/fake-gh.mjs
-// instead of node: imports, because this repository's tests have no Node types.
+// world-globe-embed tests/failure-issue.test.ts (at b0b6872, #360; wiki-theme.yml as at 79487c7, #373), for deploy.yml,
+// api.yml and wiki-theme.yml here, on master. The failure issue (review finding B6): one step, the same text in every
+// workflow that reports, opens the issue when a run fails (or comments on the open one) and closes it when a later run
+// goes through. The script runs through tests/fake-gh.mjs instead of node: imports, because this repository's tests
+// have no Node types.
 import { describe, expect, it } from "vitest";
 import api from "../.github/workflows/api.yml?raw";
 import deploy from "../.github/workflows/deploy.yml?raw";
+import wikiTheme from "../.github/workflows/wiki-theme.yml?raw";
 import { runWithFakeGh } from "./fake-gh.mjs";
 
 const STEP = "      - name: Open, comment on or close the failure issue\n";
@@ -26,8 +28,18 @@ const scriptOf = (workflow: string): string =>
     .join("\n");
 
 describe("the failure issue step", () => {
-  it("is the same in deploy.yml and api.yml", () => {
+  it("is the same in deploy.yml, api.yml and wiki-theme.yml", () => {
     expect(stepOf(api)).toBe(stepOf(deploy));
+    expect(stepOf(wikiTheme)).toBe(stepOf(deploy));
+  });
+
+  it("reports every wiki theme sync that wasn't cancelled, except on pull requests", () => {
+    const job = reportOf(wikiTheme);
+    expect(job).toContain("    if: ${{ !cancelled() && github.event_name != 'pull_request'");
+    expect(job).toContain('      TITLE: "Wiki theme sync failed"\n');
+    expect(job).toContain("      PASSED: ${{ needs.sync.result == 'success' && needs.pr.result != 'failure' }}\n");
+    expect(job).toContain("      issues: write\n");
+    expect(job).not.toMatch(/actions\/checkout|npm |npx /);
   });
 
   it("runs on every master run that wasn't cancelled, and each workflow says what passing means", () => {
