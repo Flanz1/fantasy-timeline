@@ -27761,10 +27761,8 @@
   ],
   "integrations": {
     "wiki": {
-      "type": "obsidian-publish",
-      "baseUrl": "https://wiki.garmeley.com",
-      "contentHost": "publish-01.obsidian.md",
-      "siteId": "636f45b62f78875e4300ae08139bd59b"
+      "type": "quartz",
+      "baseUrl": "https://wiki.garmeley.com"
     },
     "globe": {
       "baseUrl": "https://editor.garmeley.com/v/inara/",
