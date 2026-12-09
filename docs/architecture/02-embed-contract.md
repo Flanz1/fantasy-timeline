@@ -1,5 +1,5 @@
-<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/02-embed-contract.md at commit 7bdeac4. The globe copy is the source: change it there and copy it here in a paired PR. -->
-> Mirrored from [world-globe-embed `docs/architecture/02-embed-contract.md`](https://github.com/Flanz1/world-globe-embed/blob/7bdeac4/docs/architecture/02-embed-contract.md) at `7bdeac4`. Do not edit here.
+<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/02-embed-contract.md at commit 43f3b99. The globe copy is the source: change it there and copy it here in a paired PR. -->
+> Mirrored from [world-globe-embed `docs/architecture/02-embed-contract.md`](https://github.com/Flanz1/world-globe-embed/blob/43f3b99/docs/architecture/02-embed-contract.md) at `43f3b99`. Do not edit here.
 
 # 2. Embed contract (the seam between the globe and the timeline)
 
@@ -87,7 +87,8 @@ preview iframe) and `wge-pins-wanted` (preview → admin page); both sides check
 These files, and four functions of the two Workers, exist in both repositories and are kept in step by hand. Each copy
 has a header comment naming its counterpart, its intended differences and the other repository's commit it was "last
 compared at" (a copy whose header names none is a warning in the drift check below). The globe's Worker is where these
-functions came from; the timeline's are the copies.
+functions came from; the timeline's are the copies. `scripts/playwright-version.mjs` went the other way: it came from
+the timeline (fantasy-timeline#59).
 
 **Drift check.** [`scripts/check-copies.mjs`](../../scripts/check-copies.mjs) compares each copy listed in
 [`scripts/hand-kept-copies.json`](../../scripts/hand-kept-copies.json) with its twin on the other repository's default
@@ -101,6 +102,7 @@ itself a hand-kept copy, identical in both repositories; the list is each reposi
 |---|---|---|
 | [`worker/src/crypto.ts`](https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/crypto.ts) | [`worker/src/crypto.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/worker/src/crypto.ts) | header wording only |
 | [`scripts/check-copies.mjs`](https://github.com/Flanz1/world-globe-embed/blob/main/scripts/check-copies.mjs) | [`scripts/check-copies.mjs`](https://github.com/Flanz1/fantasy-timeline/blob/master/scripts/check-copies.mjs) | none (the list, `scripts/hand-kept-copies.json`, is each repository's own) |
+| [`scripts/playwright-version.mjs`](https://github.com/Flanz1/world-globe-embed/blob/main/scripts/playwright-version.mjs) | [`scripts/playwright-version.mjs`](https://github.com/Flanz1/fantasy-timeline/blob/master/scripts/playwright-version.mjs) | `PACKAGES` and the plain-release message: the globe installs `playwright` alone, the timeline `@playwright/test` too. The e2e container's image tag comes from it in both |
 | [`worker/src/ratelimit.ts`](https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/ratelimit.ts) | [`worker/src/ratelimit.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/worker/src/ratelimit.ts) | header wording only; `GENERAL` is 900/min in both (the timeline's 300 was drift, raised to 900 in its paired PR) |
 | [`src/shared/embed-theme.ts`](https://github.com/Flanz1/world-globe-embed/blob/main/src/shared/embed-theme.ts) | [`src/shared/embed-theme.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/src/shared/embed-theme.ts) | the globe copy adds the `DARK`/`LIGHT` defaults and `THEME_CSS` (the base-token CSS its page template inlines) |
 | `returnAllowed` in [`worker/src/http.ts`](https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/http.ts) | `returnAllowed` in [`worker/src/http.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/worker/src/http.ts) | the doc comment's wording; the URL list it reads (`ADMIN_URLS` / `SITE_URLS`) |
