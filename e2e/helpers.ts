@@ -16,7 +16,7 @@ export interface OnScreen {
  * context, so nothing from an earlier test is in localStorage.
  */
 export async function open(page: Page, path = "./"): Promise<string[]> {
-  // Only the page under test is real: the wiki excerpt (Obsidian Publish) and the globe iframe get an empty answer,
+  // Only the page under test is real: the wiki excerpt (the Quartz page) and the globe iframe get an empty answer,
   // so an outage elsewhere can't fail the check. Fulfilled, not aborted, so no network error reaches the console.
   await page.route((url) => url.hostname !== "127.0.0.1", (route) => route.fulfill({ status: 204, body: "" }));
   const errors: string[] = [];
