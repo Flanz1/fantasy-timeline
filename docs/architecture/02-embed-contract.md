@@ -1,5 +1,5 @@
-<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/02-embed-contract.md at commit decdf66. The globe copy is the source: change it there and copy it here in a paired PR. -->
-> Mirrored from [world-globe-embed `docs/architecture/02-embed-contract.md`](https://github.com/Flanz1/world-globe-embed/blob/decdf66/docs/architecture/02-embed-contract.md) at `decdf66`. Do not edit here.
+<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/02-embed-contract.md at commit 1ab47fc. The globe copy is the source: change it there and copy it here in a paired PR. -->
+> Mirrored from [world-globe-embed `docs/architecture/02-embed-contract.md`](https://github.com/Flanz1/world-globe-embed/blob/1ab47fc/docs/architecture/02-embed-contract.md) at `1ab47fc`. Do not edit here.
 
 # 2. Embed contract (the seam between the globe and the timeline)
 
@@ -102,7 +102,7 @@ itself a hand-kept copy, identical in both repositories; the list is each reposi
 | Globe | Timeline | Known difference |
 |---|---|---|
 | [`worker/src/crypto.ts`](https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/crypto.ts) | [`worker/src/crypto.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/worker/src/crypto.ts) | header wording only |
-| [`scripts/check-copies.mjs`](https://github.com/Flanz1/world-globe-embed/blob/main/scripts/check-copies.mjs) | [`scripts/check-copies.mjs`](https://github.com/Flanz1/fantasy-timeline/blob/master/scripts/check-copies.mjs) | none (the list, `scripts/hand-kept-copies.json`, is each repository's own); until the timeline mirrors world-globe-embed#375, the globe's also reads workflows |
+| [`scripts/check-copies.mjs`](https://github.com/Flanz1/world-globe-embed/blob/main/scripts/check-copies.mjs) | [`scripts/check-copies.mjs`](https://github.com/Flanz1/fantasy-timeline/blob/master/scripts/check-copies.mjs) | none (the list, `scripts/hand-kept-copies.json`, is each repository's own) |
 | [`scripts/playwright-version.mjs`](https://github.com/Flanz1/world-globe-embed/blob/main/scripts/playwright-version.mjs) | [`scripts/playwright-version.mjs`](https://github.com/Flanz1/fantasy-timeline/blob/master/scripts/playwright-version.mjs) | `PACKAGES` and the plain-release message: the globe installs `playwright` alone, the timeline `@playwright/test` too. The e2e container's image tag comes from it in both |
 | [`worker/src/ratelimit.ts`](https://github.com/Flanz1/world-globe-embed/blob/main/worker/src/ratelimit.ts) | [`worker/src/ratelimit.ts`](https://github.com/Flanz1/fantasy-timeline/blob/master/worker/src/ratelimit.ts) | header wording only; `GENERAL` is 900/min in both (the timeline's 300 was drift, raised to 900 in its paired PR) |
 | [`scripts/lib/wiki-theme.mjs`](https://github.com/Flanz1/world-globe-embed/blob/main/scripts/lib/wiki-theme.mjs), [`.d.mts`](https://github.com/Flanz1/world-globe-embed/blob/main/scripts/lib/wiki-theme.d.mts) | [`scripts/lib/wiki-theme.mjs`](https://github.com/Flanz1/fantasy-timeline/blob/master/scripts/lib/wiki-theme.mjs), [`.d.mts`](https://github.com/Flanz1/fantasy-timeline/blob/master/scripts/lib/wiki-theme.d.mts) | none in the code (the timeline writes a stylesheet, so `renderModule` and `parseModule` are used only by its tests) |
