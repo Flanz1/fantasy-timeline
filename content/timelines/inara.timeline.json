@@ -10161,6 +10161,16 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Antigor I"
     },
     {
+      "id": "medlan-gains-bellhome",
+      "name": "Medlan gains Bellhome under Trebor I",
+      "start": "490PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "The Lords of Medlan take Bellhome in the west of the Meadi Highlands, in their long quarrel with the Kings of Gisvale.",
+      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Medlan"
+    },
+    {
       "id": "zepria",
       "name": "Zeprian Empire",
       "start": "491PA",
@@ -11082,6 +11092,16 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 2
+    },
+    {
+      "id": "medlan-conquers-praum",
+      "name": "Medlan conquers Praum",
+      "start": "529PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "summary": "The Lords of Medlan conquer Praum and its lands, the old seat of the Auguri Dominion.",
+      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Medlan"
     },
     {
       "id": "sachmon-du-rean-dies-at-sea-grevennen-rebellion-ends",
