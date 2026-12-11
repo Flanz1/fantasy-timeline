@@ -7,7 +7,7 @@ import type { TimelineView } from "../src/view/timeline";
 // to read the document the page holds, and to show a save state the demo never reaches (Saving…) on the chip.
 declare global {
   interface Window {
-    __ft?: { view: TimelineView; editor: Editor; getDoc: () => TimelineDoc; showSaveState: (state: SaveState) => void };
+    __ft?: { view: TimelineView; editor: Editor; getDoc: () => TimelineDoc; showSaveState?: (state: SaveState) => void };
   }
 }
 

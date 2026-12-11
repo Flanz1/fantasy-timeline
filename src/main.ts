@@ -502,8 +502,11 @@ window.addEventListener("keydown", (e) => {
 
 wireHostTheme(view);
 
-// A deliberate test hook, shipped in production on purpose: the browser check (e2e/) drives the page through it (reads the
-// document, selects, edits; shows a save state such as Saving…, which the demo never reaches, on the chip alone), and it is
-// handy from the console. It exposes only what the page itself holds in memory, never
-// a session token, and nothing in the app reads it.
-Object.assign(window, { __ft: { view, editor, getDoc: () => docState.doc, ...(!API_URL ? { showSaveState: (state: SaveState) => setSaveState(state) } : {}) } });
+// The browser checks read the document and drive edits through this handle. It exposes no session token.
+// Only the demo can simulate a slow save, which its local storage never needs.
+Object.assign(window, {
+  __ft: {
+    view, editor, getDoc: () => docState.doc,
+    ...(!API_URL ? { showSaveState: (state: SaveState) => setSaveState(state) } : {}),
+  },
+});
