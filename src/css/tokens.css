@@ -66,13 +66,18 @@
    Inside another page the timeline uses the same four base tokens as the globe (--wge-bg, --wge-on, --wge-accent,
    --wge-on-accent) and mixes the rest from them, so a `wge-theme` message restyles both alike. Their defaults, dark and
    light, are the wiki's own colours: wiki-theme.gen.css, imported at the top of this file, is generated from the wiki's
-   stylesheet by scripts/sync-wiki-theme.mjs (docs/wiki-theme.md). */
+   stylesheet by scripts/sync-wiki-theme.mjs (docs/wiki-theme.md).
+   Secondary text (--wge-muted) is the full text colour: the old 72% mix fell below WCAG AA (4.5:1) on the
+   wiki's light containers, so labels, counts and summaries are set apart by size and weight instead. The translucent
+   panels are opaque enough for text to keep 4.5:1 over a black backdrop (the wiki's dark map frame, a dark map), and
+   the mixes match world-globe-embed's THEME_CSS. Tonal fills (pressed toggles, a filter that is on) take 20% of the
+   accent, so the text on them keeps 4.5:1 too. tests/embed-contrast.test.ts checks every pair. */
 :root {
-  --wge-panel: color-mix(in srgb, var(--wge-bg) 80%, transparent);
+  --wge-panel: color-mix(in srgb, var(--wge-bg) 90%, transparent);
   --wge-solid: color-mix(in srgb, var(--wge-bg) 92%, transparent);
-  --wge-chip: color-mix(in srgb, var(--wge-bg) 66%, transparent);
-  --wge-muted: color-mix(in srgb, var(--wge-on) 72%, var(--wge-bg));
-  --wge-off: color-mix(in srgb, var(--wge-on) 50%, var(--wge-bg));
+  --wge-chip: color-mix(in srgb, var(--wge-bg) 88%, transparent);
+  --wge-muted: var(--wge-on);
+  --wge-off: color-mix(in srgb, var(--wge-on) 80%, var(--wge-bg));
   --wge-hover: color-mix(in srgb, var(--wge-on) 12%, transparent);
   --wge-line: color-mix(in srgb, var(--wge-on) 18%, transparent);
   --wge-pressed: color-mix(in srgb, var(--wge-accent) 24%, transparent);
@@ -83,9 +88,9 @@
 :root.embed {
   color-scheme: dark;
   --md-sys-color-primary: var(--wge-accent); --md-sys-color-on-primary: var(--wge-on-accent);
-  --md-sys-color-primary-container: color-mix(in srgb, var(--wge-accent) 24%, var(--wge-bg)); --md-sys-color-on-primary-container: var(--wge-on);
+  --md-sys-color-primary-container: color-mix(in srgb, var(--wge-accent) 20%, var(--wge-bg)); --md-sys-color-on-primary-container: var(--wge-on);
   --md-sys-color-secondary: var(--wge-muted); --md-sys-color-on-secondary: var(--wge-bg);
-  --md-sys-color-secondary-container: color-mix(in srgb, var(--wge-accent) 24%, var(--wge-bg)); --md-sys-color-on-secondary-container: var(--wge-on);
+  --md-sys-color-secondary-container: color-mix(in srgb, var(--wge-accent) 20%, var(--wge-bg)); --md-sys-color-on-secondary-container: var(--wge-on);
   --md-sys-color-surface: var(--wge-bg); --md-sys-color-surface-container-lowest: var(--wge-bg);
   --md-sys-color-surface-container-low: color-mix(in srgb, var(--wge-on) 4%, var(--wge-bg)); --md-sys-color-surface-container: color-mix(in srgb, var(--wge-on) 6%, var(--wge-bg));
   --md-sys-color-surface-container-high: color-mix(in srgb, var(--wge-on) 9%, var(--wge-bg)); --md-sys-color-surface-container-highest: color-mix(in srgb, var(--wge-on) 12%, var(--wge-bg));
