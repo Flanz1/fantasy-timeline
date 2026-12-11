@@ -7619,6 +7619,43 @@
       "wiki": "Religions/Gethric Faith/The Saints/Melmer"
     },
     {
+      "id": "dagrin-longhand",
+      "name": "Dagrin \"Longhand\"",
+      "start": "~345PA",
+      "end": "405PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "summary": "Dagrin \"Longhand\", born Dagrin Suld, was a knight of Korsfall, Master of the Brethren of the Sword and the regent of the kingdom during the minority of Torvald II \"the Small\". He carried the ancient sword Ecksgram at the Feast of Dragons in 381PA, where he slew King Lerran du Argon and ended the Kingdom of Rulais.",
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 345PA, the Suld estate"
+        },
+        {
+          "label": "Died",
+          "value": "405PA"
+        },
+        {
+          "label": "Occupation",
+          "value": "Master of the Brethren of the Sword, Keeper of the Royal Seal, Marshal of the Crown"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Korsfall"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "House",
+          "value": "von Suld (founder)"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Dagrin Longhand"
+    },
+    {
       "id": "ardol-iii-of-gisvale-bests-a-host-of-medlan-at-the",
       "name": "Ardol III of Gisvale bests a host of Medlan at the Battle of Garingen and enters a truce with Toskar",
       "start": "348PA",
@@ -8328,7 +8365,7 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1,
-      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Dagrin Longhand#Regent of Korsfall"
     },
     {
       "id": "thierry-du-jera-follows-the-example-of-morelle-and-is",
@@ -8397,6 +8434,16 @@
       "track": "behera",
       "category": "war",
       "importance": 1
+    },
+    {
+      "id": "barons-war-in-korsfall",
+      "name": "Barons War in Korsfall, put down by the regent Dagrin \"Longhand\"; Castle Eisfal is given to a Vogt of the Crown",
+      "start": "387PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "summary": "Dagrin gave Castle Eisfal, nominally in the lands of the du Jera, to a Vogt appointed by the Crown, a sign to every great house that its authority would dwindle if it could not keep the peace in its own lands.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Dagrin Longhand#Regent of Korsfall"
     },
     {
       "id": "age-of-disgrace",
@@ -8817,6 +8864,16 @@
         }
       ],
       "wiki": "Nation Entries/Nations of Ilrakhan/Trykkerogi Nations/Bykmali Nations/Vignasoya"
+    },
+    {
+      "id": "death-of-dagrin-longhand",
+      "name": "Death of Dagrin \"Longhand\", Marshal of the Crown and founder of the House von Suld",
+      "start": "405PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "summary": "He died at about sixty years of age and was buried at the Suld estate; Ecksgram was returned to the Brethren of the Sword.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Dagrin Longhand#Death, Succession and Legacy"
     },
     {
       "id": "death-of-ras-boris-i-the-pious-his-son-jasper-iii",
