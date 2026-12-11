@@ -16,12 +16,18 @@
         } else {
           t = t || localStorage.getItem("fantasy-timeline:theme");
           if (t === "light" || t === "dark") r.dataset.theme = t;
+          // The accent colour chosen in this browser (src/page/accent.ts keeps every role for both modes): only colour
+          // roles with #rrggbb values are set, anything else in storage is ignored and the default colours stand.
+          var a = JSON.parse(localStorage.getItem("fantasy-timeline:accent") || "null");
+          var v = a && /^#[0-9a-f]{6}$/.test(a.seed) && a[r.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")];
+          if (v && typeof v === "object") for (var k in v) if (/^--(md-sys-color|app)-[a-z-]+$/.test(k) && /^#[0-9a-f]{6}$/.test(v[k])) r.style.setProperty(k, v[k]);
         }
       } catch (e) {}
     </script>
     <link rel="stylesheet" href="./src/css/tokens.css" />
     <link rel="stylesheet" href="./src/css/base.css" />
     <link rel="stylesheet" href="./src/css/app.css" />
+    <link rel="stylesheet" href="./src/css/theme-menu.css" />
   </head>
   <body>
     <div id="app">
@@ -39,6 +45,7 @@
             <button class="text" id="more" type="button" popovertarget="more-menu" aria-haspopup="menu" aria-expanded="false">More…</button>
           </span>
           <button class="ghost icon" id="theme" type="button" data-icon="moon" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+          <button class="ghost icon theme-swatch" id="theme-swatch" type="button" popovertarget="theme-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Colour theme" title="Colour theme"><span class="dot"></span></button>
           <button class="text" id="account" type="button" popovertarget="account-menu" aria-haspopup="menu" aria-expanded="false" hidden></button>
           <button class="ghost" id="signin" type="button" hidden>Sign in…</button>
           <button class="tonal" id="edit" type="button">Edit</button>
@@ -74,6 +81,7 @@
       <button id="people" type="button" role="menuitem" hidden>People…</button>
       <button id="signout" type="button" role="menuitem">Sign out</button>
     </div>
+    <div id="theme-menu" class="theme-menu" role="menu" aria-label="Colour theme" popover></div>
     <div id="filter-panel" class="fpanel" role="dialog" aria-label="Filter" popover></div>
     <input id="file" type="file" accept="application/json,.json" hidden />
     <script type="module" src="./src/main.ts"></script>

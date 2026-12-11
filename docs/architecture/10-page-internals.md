@@ -28,6 +28,7 @@ flowchart LR
     PAGE["page.ts<br/>pageTimelineId, published"]
     DRAFTF["draft.ts<br/>readDraft, clearDraft"]
     THEME["theme.ts<br/>setupTheme, tellGlobes"]
+    ACCENT["accent.ts<br/>createAccent: colour menu"]
     SWAP["swap.ts<br/>replaceDoc"]
     CONF["conflict.ts<br/>conflictDetails"]
     RENEW["renew.ts<br/>keepFresh"]
@@ -37,6 +38,8 @@ flowchart LR
     DOM["dom.ts<br/>h"]
     ETHEME["embed-theme.ts<br/>parseTheme, themeVars"]
     TFWD["theme-forward.ts<br/>themeMessage, frameOrigin"]
+    ACC["accent.ts<br/>PRESETS, accentVars"]
+    HCT["hct.ts<br/>schemeFromSeed"]
   end
 
   subgraph CORE["src/core (no DOM)"]
@@ -111,6 +114,11 @@ flowchart LR
   ETHEME --> THEME
   ETHEME --> DRAW
   TFWD --> THEME
+  ACCENT --> THEME
+  ACC --> ACCENT
+  ACC --> THEME
+  HCT --> ACC
+  STORE --> ACCENT
   THEME -->|"refreshTheme"| DRAW
   THEME -.->|"wge-theme to the globe's own origin"| INFO
 
@@ -166,6 +174,7 @@ flowchart LR
 - [src/page/draft.ts](../../src/page/draft.ts): draft and demo storage keys, `readDraft`, `clearDraft`
 - [src/page/env.ts](../../src/page/env.ts): page environment (`params`, `embedded`, `online`, `API_URL`)
 - [src/page/theme.ts](../../src/page/theme.ts): `setupTheme`; tells the info-box globe the page's theme (`tellGlobes`)
+- [src/page/accent.ts](../../src/page/accent.ts): `createAccent`, the colour theme menu (accent and Light / Dark / System), kept in this browser ([docs/colour-theme.md](../colour-theme.md))
 - [src/page/swap.ts](../../src/page/swap.ts): `replaceDoc`, the one whole-document swap (clears undo, sets the unsaved flag)
 - [src/page/conflict.ts](../../src/page/conflict.ts): `conflictDetails`, `lossLines`: what **Replace theirs** would overwrite
 - [src/page/renew.ts](../../src/page/renew.ts): `keepFresh`, session renewal (tab-only sessions too)
@@ -173,6 +182,8 @@ flowchart LR
 - [src/shared/dom.ts](../../src/shared/dom.ts): `h` element helper
 - [src/shared/embed-theme.ts](../../src/shared/embed-theme.ts): embed theme and colour parsing
 - [src/shared/theme-forward.ts](../../src/shared/theme-forward.ts): `themeMessage`, `frameOrigin` (the message for the info-box globe, and the one origin it may be sent to)
+- [src/shared/accent.ts](../../src/shared/accent.ts): `PRESETS`, `accentVars`, the kept accent and its checks, `accentEmbedColours`
+- [src/shared/hct.ts](../../src/shared/hct.ts): HCT colour maths and `schemeFromSeed` (hand-kept copy of the globe's)
 - [src/core/types.ts](../../src/core/types.ts): `TimelineDoc` data types
 - [src/core/model.ts](../../src/core/model.ts): `resolveDoc`, `Resolved` (`usable`), `REvent`, `REra`, `Issue` (`severity`: error or warning)
 - [src/core/calendar.ts](../../src/core/calendar.ts): `buildCalendars`, `parseDate`
