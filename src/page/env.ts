@@ -2,6 +2,8 @@
 // Nothing here reads location.hash: the sign-in fragment is taken out of it first thing in main.ts.
 
 export const THEME_STORE = "fantasy-timeline:theme";
+/** The accent colour (src/page/accent.ts); index.html's inline script reads it too. */
+export const ACCENT_STORE = "fantasy-timeline:accent";
 export const INFO_STORE = "fantasy-timeline:infobox";
 export const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 export const root = document.documentElement;
