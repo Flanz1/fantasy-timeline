@@ -279,6 +279,190 @@
   ],
   "events": [
     {
+      "id": "the-sun-forms",
+      "name": "The Sun forms",
+      "start": "~4600M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 3,
+      "summary": "The Sun forms from a cloud of gas and dust, ringed by a disc whose inner part is tilted steeply and rich in carbon.",
+      "wiki": "Cosmology/Stars/The Sun"
+    },
+    {
+      "id": "the-inner-worlds-form",
+      "name": "Dorcas and Thecla drift inward and Severil forms",
+      "start": "~4600M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 1,
+      "summary": "Dorcas and the giant that will become Thecla drift inward through the tilted inner disc, while Severil forms from the carbon dust nearest the Sun.",
+      "wiki": "Cosmology/Inaran System"
+    },
+    {
+      "id": "inara-and-palam-form",
+      "name": "Inara and Palam form",
+      "start": "~4550M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 4,
+      "summary": "The Planet Inara forms in the outer disc, and Palam beyond it.",
+      "wiki": "Cosmology/Planets/Globus"
+    },
+    {
+      "id": "luna-major-gathers",
+      "name": "Luna Major forms from a great impact",
+      "start": "~4500M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 3,
+      "summary": "Another young world strikes Inara a glancing blow, and Luna Major gathers from the rock thrown out.",
+      "wiki": "Cosmology/Moons/Luna Major"
+    },
+    {
+      "id": "the-first-seas-condense",
+      "name": "The first seas condense",
+      "start": "~4450M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 2,
+      "summary": "The crust of Inara cools, and its first seas condense from the steam of the young world, swelled by water from icy bodies falling in from the outer disc.",
+      "wiki": "Cosmology/Planets/Globus"
+    },
+    {
+      "id": "the-sun-strips-thecla-of-its-air",
+      "name": "The Sun strips Thecla of its air",
+      "start": "~4400M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 1,
+      "summary": "The heat of the Sun strips Thecla of its air, leaving the bare core of a giant.",
+      "wiki": "Cosmology/Planets/Thecla"
+    },
+    {
+      "id": "vodal-drifts-outward",
+      "name": "Vodal drifts outward",
+      "start": "~4300M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 1,
+      "summary": "Vodal begins to drift outward, stirring the Cyric Belt so that no world can form there, and sweeps icy bodies ahead of it into the Aunas Ring, where Agia is caught in step with it.",
+      "wiki": "Cosmology/Planets/Vodal"
+    },
+    {
+      "id": "luna-major-draws-outward",
+      "name": "Luna Major draws outward and the days lengthen",
+      "start": "~4200M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 1,
+      "summary": "Luna Major, born close above Inara, draws slowly outward, while the day of Inara, only a few hours long at first, lengthens as the moon recedes.",
+      "wiki": "Cosmology/Moons/Luna Major"
+    },
+    {
+      "id": "vodal-captures-baldan",
+      "name": "Vodal captures Baldan",
+      "start": "~4100M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 1,
+      "summary": "Vodal captures Baldan from the Aunas Ring, wrecking its first family of moons; the inner Abdiesi later gather from the debris.",
+      "wiki": "Cosmology/Moons/Baldan"
+    },
+    {
+      "id": "the-great-bombardment",
+      "name": "The Great Bombardment",
+      "start": "~3900M BA",
+      "track": "world",
+      "category": "disaster",
+      "importance": 3,
+      "summary": "Bodies thrown loose from both belts by the drift of Vodal pound Inara and Luna Major for some hundred million years, leaving great basins on the face of the moon.",
+      "wiki": "Cosmology/Inaran System"
+    },
+    {
+      "id": "the-faint-young-sun",
+      "name": "The faint young Sun",
+      "start": "~3800M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 1,
+      "summary": "The young Sun shines about a quarter weaker than it does today, and only the thick early air, rich in carbon dioxide, keeps the seas from freezing.",
+      "wiki": "Cosmology/Stars/The Sun"
+    },
+    {
+      "id": "lava-floods-the-basins-of-luna-major",
+      "name": "Lava floods the basins of Luna Major",
+      "start": "~3600M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 1,
+      "summary": "Lava wells up from within Luna Major and floods the basins of the bombardment, setting into the dark plains that still mark its face.",
+      "wiki": "Cosmology/Moons/Luna Major"
+    },
+    {
+      "id": "the-first-continents-rise",
+      "name": "The first lasting continents rise",
+      "start": "~3000M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 2,
+      "summary": "The first lasting continents rise above the seas as the crust of Inara thickens and its plates begin to drift."
+    },
+    {
+      "id": "the-first-great-freeze",
+      "name": "The first great freeze",
+      "start": "~2300M BA",
+      "track": "world",
+      "category": "disaster",
+      "importance": 2,
+      "summary": "Inara freezes nearly from the poles to the equator for millions of years, the first of the great freezes."
+    },
+    {
+      "id": "two-more-great-freezes",
+      "name": "Two more great freezes",
+      "start": "~730M BA",
+      "track": "world",
+      "category": "disaster",
+      "importance": 2,
+      "summary": "Inara freezes over twice more within some ninety million years, its seas sealed beneath the ice for millions of years at a time."
+    },
+    {
+      "id": "the-great-dying",
+      "name": "The Great Dying",
+      "start": "~255M BA",
+      "track": "world",
+      "category": "disaster",
+      "importance": 3,
+      "summary": "Lava pours out over a vast region for close to a million years, fouling the air and the seas, until most life in the seas has perished with much of the life on land."
+    },
+    {
+      "id": "the-death-of-the-great-beasts",
+      "name": "A great impact ends the age of the great beasts",
+      "start": "~71M BA",
+      "track": "world",
+      "category": "disaster",
+      "importance": 3,
+      "summary": "A body some ten kilometres across, thrown loose from the Cyric Belt, strikes Inara; fire and a winter of years follow, and the great beasts of the age die out, leaving the world to smaller kinds."
+    },
+    {
+      "id": "the-allwund-is-blasted-out",
+      "name": "The Allwund crater is blasted out",
+      "start": "~15M BA",
+      "track": "ilrakhan",
+      "category": "disaster",
+      "importance": 1,
+      "summary": "A body of stone and iron some one and a half kilometres across falls in the south of what is now Meadland and blasts out the Allwund, a crater some twenty-five kilometres wide whose ring of hills still stands in Wargel.",
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Wargel"
+    },
+    {
+      "id": "the-present-age-of-ice-begins",
+      "name": "The present age of ice begins",
+      "start": "~3M BA",
+      "track": "world",
+      "category": "disaster",
+      "importance": 2,
+      "summary": "Since then great sheets of ice have spread from the poles and drawn back many times, in a rhythm set by the slow wobble of the axis of Inara."
+    },
+    {
       "id": "first-stone-tools",
       "name": "Earliest use of stone tools by the Idrim",
       "start": "~2.8M BA",
@@ -293,6 +477,16 @@
       "track": "world",
       "category": "faith",
       "importance": 5
+    },
+    {
+      "id": "the-magnetic-field-last-turns-over",
+      "name": "The magnetic field of the world last turns over",
+      "start": "780000BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 1,
+      "summary": "The north and south poles of the magnetic field trade places.",
+      "wiki": "Cosmology/Planets/Globus#The Magnetic Field"
     },
     {
       "id": "likely-evolution-of-the-purman-in-southern-behera",
@@ -357,7 +551,7 @@
       "track": "world",
       "category": "sky",
       "importance": 4,
-      "wiki": "Cosmology/Globe, Sun & Moons/Luna Minor"
+      "wiki": "Cosmology/Moons/Luna Minor"
     },
     {
       "id": "astafir-develop-sentience",
@@ -382,7 +576,7 @@
       "track": "world",
       "category": "sky",
       "importance": 4,
-      "wiki": "Cosmology/Globe, Sun & Moons/Luna Major"
+      "wiki": "Cosmology/Moons/Luna Major"
     },
     {
       "id": "birth-of-the-alder-in-aisligos-start-of-the-aldercycle",
@@ -1400,7 +1594,7 @@
       "track": "behera",
       "category": "realm",
       "importance": 3,
-      "summary": "Ancient Elven Dynasties Government Divine Absolute Monarchy Head of State N/A Capital Jiravid Heraldic Symbol Dynastic Seals Primary Religion Elven Paragonworship Primary Culture Beheran High Elf and Dark Elf Official Language Ancient Elvish Preceded by Elven Tomb Cities Formed 1760BA Disbanded 0PA The Ancient Elven Dynasties refer generally to the four major Dynasties that ruled eastern Behera followingJirs unification of the Tomb Cities, originating from the reaches of the Za-Jira River and the southern coast of the Strait of Meter.  The pinnacle of the Dynasties was achieved under the Meter dynasty, although one could argue that the re-establishment of elven rule following the eruption of Al-Akka in year 0PA and the resulting destruction of the Meter, under the Elbae can be seen as a direct succession to the Jir, Alparid, Rahaz and Meter of antiquity.",
+      "summary": "Ancient Elven Dynasties Government Divine Absolute Monarchy Head of State N/A Capital Jiravid Heraldic Symbol Dynastic Seals Primary Religion Elven Paragonworship Primary Culture Beheran High Elf and Dark Elf Official Language Ancient Elvish Preceded by Elven Tomb Cities Formed 1760BA Disbanded 1BA The Ancient Elven Dynasties refer generally to the four major Dynasties that ruled eastern Behera following Jir's unification of the Tomb Cities, originating from the reaches of the Za-Jira River and the southern coast of the Strait of Meter.  The pinnacle of the Dynasties was achieved under the Meter dynasty, although one could argue that the re-establishment of elven rule following the eruption of Al-Akka in year 1BA and the resulting destruction of the Meter, under the Elbae, can be seen as a direct succession to the Jir, Alparid, Rahaz and Meter of antiquity.",
       "wiki": "Nation Entries/Historical Realms/Behera/Elven Dynasties"
     },
     {
@@ -1413,7 +1607,7 @@
     },
     {
       "id": "merenkhar-of-farzirash-fixes-the-return-of-the-star",
-      "name": "Merenkhar of Farzirash fixes the return of the star Sarhen to the day, and with it the year of 400 days and the forty hidden days of the Elven Calendar",
+      "name": "Merenkhar of Farzirash fixes the return of the star Sarhen to the day, and with it the year of 400 days and the forty hidden days of the Elven Calendar, in whose weeks the elves also record the spring crossings of Dorcas over the Sun",
       "start": "1760BA",
       "track": "behera",
       "category": "learning",
@@ -1922,7 +2116,7 @@
       "track": "ilrakhan",
       "category": "realm",
       "importance": 4,
-      "summary": "Rakhian Empire Government Imperial Elective Head of State Lord of Cities (early); Fireking (from 560BA) Capital Rakh Heraldic Symbol Winged Serpent with Wolfhead Primary Religion Rakhian Mythology Primary Culture Rakhian Human Official Language High Rakhi Preceded by N/A Formed 881BA Disbanded 0PA The Empire of Rakh, commonly referred to simply as Rakh, was an ancient human civilisation that dominated south-western Ilrakhan for roughly seven centuries, from its founding as a city-state in 881BA until its sudden and catastrophic destruction in 0PA.  At its greatest extent, Rakh encompassed the western coastline of the Smoking Sea, the fertile river valleys of the Kippir and Ussar, the conquered territories of Palmunis and Sakra, the former lands of the Addacian Empire, the hill-tribes of Garm and Ares, the forests of Cevolia, and the northern shores of the Stormy Sea, a domain that stretched from the Cloudscratcher mountains in the south to the Pilvian highlands in the east and the northern Kortopis in the north.",
+      "summary": "Rakhian Empire Government Imperial Elective Head of State Lord of Cities (early); Fireking (from 560BA) Capital Rakh Heraldic Symbol Winged Serpent with Wolfhead Primary Religion Rakhian Mythology Primary Culture Rakhian Human Official Language High Rakhi Preceded by N/A Formed 881BA Disbanded 1BA The Empire of Rakh, commonly referred to simply as Rakh, was an ancient human civilisation that dominated south-western Ilrakhan for close to nine centuries, from its founding as a city-state in 881BA until its sudden and catastrophic destruction in 1BA.  At its greatest extent, Rakh encompassed the western coastline of the Smoking Sea, the fertile river valleys of the Kippir and Ussar, the conquered territories of Palmunis and Sakra, the former lands of the Addacian Empire, the hill-tribes of Garm and Ares, the forests of Cevolia, and the northern shores of the Stormy Sea, a domain that stretched from the Cloudscratcher mountains in the south to the Pilvian highlands in the east and the northern Kortopis in the north.",
       "fields": [
         {
           "label": "Complete Timeline",
@@ -2231,7 +2425,7 @@
       "track": "world",
       "category": "learning",
       "importance": 1,
-      "wiki": "Cosmology/Globe, Sun & Moons/Luna Major"
+      "wiki": "Cosmology/Moons/Luna Major"
     },
     {
       "id": "the-vahri-town-lyde-becomes-an-important-trading-hub",
@@ -2315,7 +2509,7 @@
     },
     {
       "id": "tripparch-creates-his-diolagma",
-      "name": "Tripparch creates his Diolagma",
+      "name": "Tripparch creates his Diolagma, which sets Dorcas on a small circle about the Sun and lists the faint star Vodal",
       "start": "632BA",
       "track": "behera",
       "category": "learning",
@@ -2696,7 +2890,7 @@
     },
     {
       "id": "rakhi-conquest-of-kerlean",
-      "name": "Rakhi Conquest of Kerlean",
+      "name": "Rakhi Conquest of Kerlaen",
       "start": "440BA",
       "track": "ilrakhan",
       "category": "war",
@@ -3036,7 +3230,7 @@
     },
     {
       "id": "shimun-of-hantepe-compiles-the-night-tables-joining-the",
-      "name": "Shimun of Hantepe compiles the Night Tables, joining the rakhi diaries of the sky to the models of the cyracli schools",
+      "name": "Shimun of Hantepe compiles the Night Tables, joining the rakhi diaries of the sky to the models of the cyracli schools, but finds no trace of Tripparch's star Vodal and counts it a copyist's error",
       "start": "322BA",
       "track": "behera",
       "category": "learning",
@@ -4141,13 +4335,13 @@
     },
     {
       "id": "kerlaes",
-      "name": "Kingdom of the Kerleans",
+      "name": "Kingdom of the Kerlaens",
       "start": "27PA",
       "end": "327PA",
       "track": "ilrakhan",
       "category": "realm",
       "importance": 1,
-      "summary": "Kingdom of the Kerleans Government Feudal Kingdom Head of State N/A Capital Gibaresh, Calmbrook Heraldic Symbol Horse & Boar opposed Primary Religion Turvik Paganism Primary Culture Kerlaen Human Official Language Kerlaes Preceded by Province of Kerlaes, ; New Rakh Formed 27PA Disbanded 327PA Kerlaen was a Silver Age Nation situated north-east to the wastes of Rakh, centred around the Trinvale and Lake Eresh, it fell during a War with the northern Kingdom of Urland after being betrayed by its ally, the Kingdom of Arester during the 320s.  Some could consider eastern Garmeley and the Trinvale Republics \"successors\" to the old realm but both nations dont really fit the claim as is and true Kerlean traditions are only practiced in the aptly named \"Kerlean Wilderness\", a stretch of swamps and Hills south of Lake Eresh leading into the Windy Rocks and the Wasteland itself.",
+      "summary": "Kingdom of the Kerlaens Government Feudal Kingdom Head of State N/A Capital Gibaresh, Calmbrook Heraldic Symbol Horse & Boar opposed Primary Religion Turvik Paganism Primary Culture Kerlaen Human Official Language Kerlaes Preceded by Province of Kerlaes, ; New Rakh Formed 27PA Disbanded 327PA Kerlaen was a Silver Age Nation situated north-east to the wastes of Rakh, centred around the Trinvale and Lake Eresh, it fell during a War with the northern Kingdom of Urland after being betrayed by its ally, the Kingdom of Arester during the 320s.  Some could consider eastern Garmeley and the Trinvale Republics \"successors\" to the old realm but both nations dont really fit the claim as is and true Kerlaen traditions are only practiced in the aptly named \"Kerlaen Wilderness\", a stretch of swamps and Hills south of Lake Eresh leading into the Windy Rocks and the Wasteland itself.",
       "fields": [
         {
           "label": "Formed",
@@ -4166,7 +4360,7 @@
     },
     {
       "id": "kerleani-bodyguards-kill-harrusham-and-sacrifice-over",
-      "name": "Kerleani Bodyguards kill Harrusham and sacrifice over five thousand rakhi survivors to Mornal, crowning Arvald as the new Lord of Kerleas",
+      "name": "Kerlaeni Bodyguards kill Harrusham and sacrifice over five thousand rakhi survivors to Mornal, crowning Arvald as the new Lord of Kerlaes",
       "start": "27PA",
       "track": "ilrakhan",
       "category": "politics",
@@ -4742,7 +4936,7 @@
       "track": "ilrakhan",
       "category": "realm",
       "importance": 3,
-      "summary": "The Vihrmen Federation, formally the Vihri Tribal Federation, was the principal political organization of the Vihri peoples from approximately 130PA until its dissolution in 241PA and the proclamation of the Rascy zi Vihr.  It was not a state in any administrative sense but it functioned as a durable framework for collective military action and inter tribal arbitration among peoples who shared a language, a faith, and a century of experience fighting shared enemies.",
+      "summary": "The Vihrmen Federation, formally the Vihri Tribal Federation, was the principal political organization of the Vihri peoples from approximately 130PA until its dissolution in 241PA and the proclamation of the Rascy zi Vihr.  The Federation functioned as a durable framework for collective military action and inter tribal arbitration among peoples who shared a language, a faith, and a century of experience fighting shared enemies, but it was no state in any administrative sense.",
       "fields": [
         {
           "label": "Formed",
@@ -4929,6 +5123,17 @@
       "category": "war",
       "importance": 2,
       "summary": "Auguri Invasion of Thirdonis begins. Auguri-Thirdoni Wars end."
+    },
+    {
+      "id": "the-great-strong-era-and-quiet-sun",
+      "name": "Great strong era and quiet Sun",
+      "start": "160PA",
+      "end": "230PA",
+      "track": "world",
+      "category": "sky",
+      "importance": 2,
+      "summary": "The Sun falls quiet, showing almost no spots for some seventy years, while Conflux stays strong throughout and the winters of the north grow longer and harder.",
+      "wiki": "Arcanum Obscuriae/Theorems and Phenomena/Conflux"
     },
     {
       "id": "after-centuries-of-slow-settlement-of-il-haena",
@@ -5642,7 +5847,7 @@
       "track": "ilrakhan",
       "category": "realm",
       "importance": 3,
-      "summary": "One of the largest nations in not just Ilrakhan but all Inara, Vihr lays claim to the lands between Mistspires and Grachhyll in the East and the Trollback Mountains in the west while considering the former Lands of Wermia, although largely uninhabitable, in the North, as well as southern end of the Vihri Expanse up until the Pilv River part of their domain.",
+      "summary": "Geographically the largest realm in all Ilrakhan, Vihr lays claim to the lands between Mistspires and Grachhyll in the East and the Trollback Mountains in the west while considering the former Lands of Wermia, although largely uninhabitable, in the North, as well as southern end of the Vihri Expanse up until the Pilv River part of their domain.",
       "fields": [
         {
           "label": "Government",
@@ -6004,7 +6209,7 @@
     },
     {
       "id": "slaughter-of-timoq-elven-radicalists-attack-orcs-at-the",
-      "name": "Slaughter of Timoq, elven radicalists attack orcs at the Great Trade hub of Timoq on the southern coast, after elven merchants die, the Sultanate sends troops to Timoq, essentially occupying the city after killings hundreds of locals",
+      "name": "Slaughter of Timoq, elven radicalists attack orcs at the Great Trade hub of Timoq on the southern coast, after elven merchants die, the Sultanate sends troops to Timoq, essentially occupying the city after killing hundreds of locals",
       "start": "265PA",
       "track": "behera",
       "category": "war",
@@ -6417,7 +6622,7 @@
     },
     {
       "id": "jates-is-founded",
-      "name": "Jateš is founded",
+      "name": "Jateš is founded beneath a great comet with a bell-shaped tail, the Bell-Comet of its arms",
       "start": "287PA",
       "track": "nirydia",
       "category": "founding",
@@ -6483,7 +6688,7 @@
       "track": "ilrakhan",
       "category": "person",
       "importance": 1,
-      "summary": "Ralzig was an Urien Minister of the Gethric Church and the author of the Ordered Heavens, the book that gave the west its classical picture of the sky. In Ralzig's Cosmology the Globus stands still at the centre of all things and everything else turns about it. For close to six centuries it was the account of the heavens taught in the schools of the west, and in the schools of the Church it is taught still.",
+      "summary": "Ralzig was an Urien Minister of the Gethric Church and the author of the Ordered Heavens, the book that gave the west its classical picture of the sky. In Ralzig's geocentric Cosmology the Globus stands still at the centre of all things and everything else turns about it. For close to six centuries it was the account of the heavens taught in the schools of the west, and in the schools of the Church it is taught still.",
       "fields": [
         {
           "label": "Born",
@@ -6925,7 +7130,7 @@
     },
     {
       "id": "urien-conquest-of-kerleas-begins",
-      "name": "Urien Conquest of Kerleas begins",
+      "name": "Urien Conquest of Kerlaes begins",
       "start": "320PA",
       "track": "ilrakhan",
       "category": "war",
@@ -6996,7 +7201,7 @@
     },
     {
       "id": "arester-betrays-kerleas-and-lays-siege-to-gullspire",
-      "name": "Arester betrays Kerleas and lays siege to Gullspire",
+      "name": "Arester betrays Kerlaes and lays siege to Gullspire",
       "start": "324PA",
       "track": "ilrakhan",
       "category": "war",
@@ -7052,7 +7257,7 @@
     },
     {
       "id": "the-united-forces-of-arester-and-urland-conquer-kerleas",
-      "name": "The United Forces of Arester and Urland conquer Kerleas, Kerlan nobility and resistance flees into the southern Wilderness",
+      "name": "The United Forces of Arester and Urland conquer Kerlaes, Kerlan nobility and resistance flees into the southern Wilderness",
       "start": "327PA",
       "track": "ilrakhan",
       "category": "war",
@@ -9620,7 +9825,7 @@
       "track": "behera",
       "category": "realm",
       "importance": 3,
-      "summary": "The Empire of Pravazik is one of the most populated nation states not just in Behera but all of Inara, although in modern days its influence is restricted to West of the Smaragd Sea.; Few trade flows out of the Jungle Empire, but reports of qahori and elbae Sailors in the mythical Port of Niztapur have reached even the human nations of Ilrakhan.",
+      "summary": "The Arishi Empire of Pravazik is the largest realm of the serpent like safir, the triumvirate of Yari that are held as its patrons within the Pravazik Pantheon seek to dominate all others, and the authority of its chosen rulers is absolute under the holy moon, although in modern days its international influence is largely restricted to West of the Smaragd Sea.",
       "fields": [
         {
           "label": "Government",
@@ -10800,7 +11005,7 @@
     },
     {
       "id": "palus-argestes-creates-the-first-waxborn",
-      "name": "Palus Argestes creates the first Waxborn",
+      "name": "Palus Aergestes creates the first Waxborn",
       "start": "527PA",
       "track": "ilrakhan",
       "category": "learning",
@@ -11751,6 +11956,14 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Wulfrick"
     },
     {
+      "id": "the-hessefi-daemonologist-visham-is-assassinated-on",
+      "name": "The Hessefi Daemonologist Visham is assassinated on Ziflis Island",
+      "start": "572PA",
+      "track": "behera",
+      "importance": 1,
+      "wiki": "Cities, Locations & Wonders/Cities/Elbae Cities/Ziflis"
+    },
+    {
       "id": "union-of-tur-filash-succeeds-the-kingdom-of-tur-filash",
       "name": "Union of Tur Filash succeeds the Kingdom of Tur Filash",
       "start": "573PA",
@@ -11795,14 +12008,6 @@
         }
       ],
       "wiki": "Dramatis Personae/Artists & Artisans/Olaf the Old"
-    },
-    {
-      "id": "the-hessefi-daemonologist-visham-is-assassinated-on",
-      "name": "The Hessefi Daemonologist Visham is assassinated on Ziflis Island",
-      "start": "576PA",
-      "track": "behera",
-      "importance": 1,
-      "wiki": "Cities, Locations & Wonders/Cities/Elbae Cities/Ziflis"
     },
     {
       "id": "yelena",
@@ -17084,6 +17289,16 @@
         }
       ],
       "wiki": "Organisations/Knightly Orders/Order of the Iron Tower"
+    },
+    {
+      "id": "a-great-comet-crosses-the-sky-during-the-conclave",
+      "name": "A great comet crosses the sky during the Conclave",
+      "start": "764PA",
+      "track": "world",
+      "category": "sky",
+      "importance": 1,
+      "summary": "Both sides read the comet as a sign for their cause.",
+      "wiki": "Cosmology/Outer Womb"
     },
     {
       "id": "meyzar-rugior",
@@ -25597,6 +25812,16 @@
       "wiki": "Dramatis Personae/Heroes & Adventurers/Flickersworn/Intonina Duson"
     },
     {
+      "id": "pasko-vitalic-confirms-thecla",
+      "name": "Pasko Vitalić confirms Thecla",
+      "start": "893PA",
+      "track": "ilrakhan",
+      "category": "discovery",
+      "importance": 2,
+      "summary": "Pasko Vitalić of Reanport University confirms Thecla, a second body crossing the Sun beside Dorcas.",
+      "wiki": "Cosmology/Planets/Thecla"
+    },
+    {
       "id": "perrin-diar-adresess-the-public-at-the-university-of",
       "name": "Perrin Diar addresses the public at the University of Jera, birth of Diarism",
       "start": "894PA",
@@ -26075,7 +26300,7 @@
           "value": "Gelfiri Shirin"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Contemporary/Tucao Chuwen"
+      "wiki": "Dramatis Personae/Commanders & Conquerors/Contemporary/Tucao Chuwen"
     },
     {
       "id": "coster-riedek",
@@ -27508,7 +27733,7 @@
       "track": "behera",
       "category": "war",
       "importance": 2,
-      "wiki": "Dramatis Personae/Political Figures/Contemporary/Tucao Chuwen"
+      "wiki": "Dramatis Personae/Commanders & Conquerors/Contemporary/Tucao Chuwen"
     },
     {
       "id": "ida-and-alma-laridottr-slay-the-white-death-which-had",
@@ -27573,6 +27798,16 @@
       "category": "faith",
       "importance": 2,
       "wiki": "Organisations/Religious/Church of Iztaw"
+    },
+    {
+      "id": "kasper-vilatius-claims-to-see-severil",
+      "name": "Kasper Vilatius claims to see Severil",
+      "start": "925PA",
+      "track": "ilrakhan",
+      "category": "discovery",
+      "importance": 1,
+      "summary": "Kasper Vilatius at the Wulfrick Observatorium of Korsfall College claims to see a third body crossing the Sun, which he names Severil.",
+      "wiki": "Cosmology/Planets/Severil"
     },
     {
       "id": "siege-of-redflow-keep",
@@ -27644,6 +27879,16 @@
       "track": "ilrakhan",
       "importance": 1,
       "wiki": "Cities, Locations & Wonders/Cities/Bykmåli Cities/Alsebyn"
+    },
+    {
+      "id": "dogrobost-wszemir-discovers-palam",
+      "name": "Dogrobost Wszemir discovers Palam",
+      "start": "926PA",
+      "track": "ilrakhan",
+      "category": "discovery",
+      "importance": 2,
+      "summary": "Dogrobost Wszemir discovers Palam, a faint wandering star, from the Eye of Kasimir in Szievek.",
+      "wiki": "Cosmology/Planets/Palam"
     },
     {
       "id": "green-plague",
