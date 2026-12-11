@@ -7574,7 +7574,7 @@
     },
     {
       "id": "ardol-ii-of-gisvale-falls-fighting-toskar-of-medlan",
-      "name": "Ardol II of Gisvale falls fighting Toskar of Medlan, Ardol III \"Ogre Hammer\" becomes King of Gisvale; his reign sees the ogres driven from the eastern foothills near the Bend of the Trinmo",
+      "name": "Battle of Unger Fields: Ardol II of Gisvale falls fighting Toskar of Medlan, whose brother Wartas is slain by the sorceress Ledana Ravenstorm, Ardol III \"Ogre Hammer\" becomes King of Gisvale; his reign sees the ogres driven from the eastern foothills near the Bend of the Trinmo",
       "start": "345PA",
       "track": "ilrakhan",
       "category": "war",
@@ -8340,6 +8340,16 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Dirneux"
     },
     {
+      "id": "lord-elodmar-von-brend-is-sent-to-fortify-the-bridge-at",
+      "name": "Lord Elodmar von Brend is sent from Giselstatt by Gisling II of Gisvale to fortify the bridge at Trinfurt",
+      "start": "381PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "He held the bridge over the Trinmo for the crown, where the Urlander county of Barland reached up to the southern border of Gisvale.",
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
+    },
+    {
       "id": "crisis-of-the-golden-throne",
       "name": "Crisis of the Golden Throne",
       "start": "382PA",
@@ -8408,6 +8418,43 @@
         }
       ],
       "wiki": "Dramatis Personae/Heroes & Adventurers/Adventuring Parties/Heroes of Sydrow/Signa Nylldottr"
+    },
+    {
+      "id": "siegmund-i",
+      "name": "Siegmund I",
+      "start": "~382PA",
+      "end": "412PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "summary": "Siegmund I was King of Korsfall from 407PA until his death in 412PA, the eldest son of Torvald II \"the Small\". Born unable to father children, he believed the witches of the Trinwood had cursed him, and died on his ride to break the woods.",
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 382PA, Korsfall"
+        },
+        {
+          "label": "Died",
+          "value": "412PA, the Trinwood"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Korsfall"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Korsfall"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Weide"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmund I"
     },
     {
       "id": "the-fellows-of-the-dancing-flame-propagate-gethricism",
@@ -8523,6 +8570,43 @@
       "category": "politics",
       "importance": 1,
       "wiki": "The World/Trykkerog"
+    },
+    {
+      "id": "thorsten-ii",
+      "name": "Thorsten II",
+      "start": "~393PA",
+      "end": "428PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "summary": "Thorsten II was King of Korsfall from 412PA until his death in a hunting accident in 428PA. He was the first King of Korsfall to be baptised and, with the Proclamation of 427, bound the crown and its vassals to the Gethric Church.",
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 393PA, Korsfall"
+        },
+        {
+          "label": "Died",
+          "value": "428PA"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Korsfall"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Korsfall"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Weide"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten II"
     },
     {
       "id": "order-of-the-silver-wheel-is-declared",
@@ -8866,6 +8950,16 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Trykkerogi Nations/Bykmali Nations/Vignasoya"
     },
     {
+      "id": "fasimir-the-great-enters-the-service-of-the-lords-of",
+      "name": "The arcanist Fasimir the Great enters the service of the Lords of Medlan and raises the river bridge of Wormill Keep",
+      "start": "404PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "His work on Wormill Keep, carried out between 404PA and 425PA, earned Wartas I of Medlan the name \"the Builder\".",
+      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Medlan"
+    },
+    {
       "id": "death-of-dagrin-longhand",
       "name": "Death of Dagrin \"Longhand\", Marshal of the Crown and founder of the House von Suld",
       "start": "405PA",
@@ -8876,6 +8970,43 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Dagrin Longhand#Death, Succession and Legacy"
     },
     {
+      "id": "ardol-v",
+      "name": "Ardol V",
+      "start": "~405PA",
+      "end": "451PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "summary": "Ardol V \"the Blessed\" was King of Gisvale from 429PA until his death in 451PA, the first of its kings born into the Gethric faith. He built the Cathedral of Giselstatt and instituted the Candleblade Honour.",
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 405PA, Giselstatt"
+        },
+        {
+          "label": "Died",
+          "value": "451PA"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Gisvale"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Gisvale"
+        },
+        {
+          "label": "Culture",
+          "value": "Gismer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Gismar"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol V"
+    },
+    {
       "id": "death-of-ras-boris-i-the-pious-his-son-jasper-iii",
       "name": "Death of Ras Boris I \"the Pious\", his son Jasper III becomes Ras of Vihr",
       "start": "407PA",
@@ -8883,6 +9014,52 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Nation Entries/Nations of Ilrakhan/Vihri Nations/Vihr"
+    },
+    {
+      "id": "death-of-torvald-ii-his-son-siegmund-i-becomes-king-of",
+      "name": "Death of Torvald II \"the Small\" of Korsfall, his son Siegmund I becomes King",
+      "start": "407PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmund I#Reign"
+    },
+    {
+      "id": "siegmar-iv",
+      "name": "Siegmar IV",
+      "start": "~409PA",
+      "end": "458PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "summary": "Siegmar IV \"the Silver\" was King of Korsfall from 428PA until his death in 458PA. Under him the number of mints west of Korsfall grew from one to more than a hundred and fifty, and the silver of Drakesfall was struck into the famous Siegmari pfennigs.",
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 409PA, Korsfall"
+        },
+        {
+          "label": "Died",
+          "value": "458PA"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Korsfall"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Korsfall"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Weide"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar IV"
     },
     {
       "id": "the-conclave-of-410-canonises-melmer-of-uhl-tronos-of",
@@ -8910,6 +9087,26 @@
       "category": "sky",
       "importance": 1,
       "wiki": "Nation Entries/Nations of Nirydia/Orcish Nations/Qahori"
+    },
+    {
+      "id": "siegmund-i-rides-into-the-trinwood-with-the-pale-fellows",
+      "name": "Siegmund I of Korsfall rides into the Trinwood with the Pale Fellows to \"break the Woods\" and dies there on the twentieth day, his brother Thorsten II becomes King",
+      "start": "412PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "Siegmund, believing the witches of the Greenfolk had cursed him with childlessness, rode into the forest naked with his warriors; no witch was found, and his death is put down to poisonous berries, bad meat or one of the Fellows.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmund I#Breaking the Woods"
+    },
+    {
+      "id": "thorsten-ii-becomes-the-first-king-of-korsfall-to-be",
+      "name": "Thorsten II becomes the first King of Korsfall to be baptised, together with his household and much of the Rhilmer nobility",
+      "start": "412PA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 1,
+      "summary": "He converted together with his children, among them his three year old son Siegmar, and later built a great number of churches across the realm.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten II#The Baptised King"
     },
     {
       "id": "second-leveli-shirin-war",
@@ -8981,12 +9178,34 @@
       "importance": 1
     },
     {
+      "id": "red-mill-war",
+      "name": "Red Mill War",
+      "start": "415PA",
+      "end": "417PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 2,
+      "summary": "A war between Medlan and Gisvale over Red Mill Hill and the lands west of the Alb River, ending in a Medlani victory. It was the only full war between the two realms in the 5th century.",
+      "wiki": "Politics/Wars and Conflicts/Red Mill War"
+    },
+    {
       "id": "construction-of-fort-nutun-on-the-hazen-river-begins",
       "name": "Construction of Fort Nutun on the Hazen River begins",
       "start": "417PA",
       "track": "nirydia",
       "category": "founding",
       "importance": 1
+    },
+    {
+      "id": "third-battle-of-red-mill",
+      "name": "Third battle of Red Mill: Barella Gutslag of Medlan slays Eolter \"the Fox\", Medlan holds the lands west of the Alb and the Red Mill War ends",
+      "start": "417PA",
+      "parent": "red-mill-war",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "summary": "Gisvale's army was defeated and its commander Captain Eolter fell to the swordswoman Barella Gutslag, who was later raised to the nobility as Lady of the new House Gutslag.",
+      "wiki": "Politics/Wars and Conflicts/Red Mill War#The Battles of Red Mill"
     },
     {
       "id": "the-hold-of-fogor-kol-begins-to-rapidly-expand-in-the",
@@ -9186,6 +9405,16 @@
       "wiki": "Nation Entries/Subnautical Realms/Onar Despotate"
     },
     {
+      "id": "proclamation-of-427",
+      "name": "Proclamation of 427: Thorsten II binds Korsfall and its vassals to the rites of the Church, the du Jera of Dirneux refuse to honour it",
+      "start": "427PA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 2,
+      "summary": "The Proclamation made Korsfall officially Gethric in law as well as in custom. The Archdukes of Dirneux, whose lands had been the Kingdom of Rulais, refused to honour it, and the quarrel with the High Meadi lords troubled the rest of Thorsten's reign.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten II#The Proclamation of 427"
+    },
+    {
       "id": "ralond-of-erbil-defeats-vulg",
       "name": "Ralond of Erbil defeats Vulg",
       "start": "428PA",
@@ -9195,13 +9424,22 @@
       "wiki": "Religions/Gethric Faith/The Saints/Ralond"
     },
     {
+      "id": "death-of-thorsten-ii-his-son-siegmar-iv-becomes-king-of",
+      "name": "Thorsten II of Korsfall dies in a hunting accident, his son Siegmar IV \"the Silver\" becomes King",
+      "start": "428PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten II#Death, Succession and Legacy"
+    },
+    {
       "id": "ardol-v-the-blessed-von-gismar-becomes-the-first",
       "name": "Ardol V \"the Blessed\" von Gismar becomes the first Gethric born King of Gisvale",
       "start": "429PA",
       "track": "ilrakhan",
       "category": "faith",
       "importance": 1,
-      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol V"
     },
     {
       "id": "augurism-and-turvik-paganism-are-dwindling-as",
@@ -9365,6 +9603,16 @@
       "wiki": "Organisations/Religious/Golden Dusk"
     },
     {
+      "id": "ardol-v-the-blessed-makes-the-pilgrimage-to-holy-iztaw",
+      "name": "Ardol V \"the Blessed\" of Gisvale makes the pilgrimage to Holy Iztaw by the Pilgrims Path",
+      "start": "439PA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 1,
+      "summary": "The long journey took him through the southern edges of the cursed woods of Wermia; few kings of the Meadi ever made it.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol V#The Blessed King"
+    },
+    {
       "id": "vihr-declares-the-remnants-of-wermia-de-jure-under-her",
       "name": "Vihr declares the remnants of Wermia de jure under her protection, establishing Nuv Werm",
       "start": "441PA",
@@ -9449,6 +9697,16 @@
       "wiki": "Nation Entries/Historical Realms/Nirydia/Richelet"
     },
     {
+      "id": "silver-is-found-at-drakesfall-in-the-drakeshills",
+      "name": "Silver is found at Drakesfall in the Drakeshills and struck into the pfennigs of Siegmar IV",
+      "start": "445PA",
+      "track": "ilrakhan",
+      "category": "discovery",
+      "importance": 1,
+      "summary": "The new silver grew the money supply of the realm and fuelled a wave of market growth across the Mead and central Meadland.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar IV#The Mints of Siegmar"
+    },
+    {
       "id": "the-conclave-of-446-canonises-ralond-the-scaleslayer",
       "name": "The Conclave of 446 canonises Ralond the Scaleslayer & Berengar Starknife",
       "start": "446PA",
@@ -9482,7 +9740,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Torvald I#The Stagshelm",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar IV#Lake Rog",
       "summary": "The antlered helm of Torvald I is rumoured to lie still on the bottom of the lake."
     },
     {
@@ -9620,6 +9878,16 @@
       "category": "faith",
       "importance": 2,
       "wiki": "Nation Entries/Nations of Nirydia/Kheri Nations/Kherova"
+    },
+    {
+      "id": "death-of-siegmar-iv-the-silver-his-son-siegmar-v",
+      "name": "Siegmar IV \"the Silver\" of Korsfall dies of the Gilded Sickness, his son Siegmar V becomes King",
+      "start": "458PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "Siegmar V was the last of the House von Weide.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar IV#Death, Succession and Legacy"
     },
     {
       "id": "suzana-dragovic",
@@ -11152,7 +11420,7 @@
     },
     {
       "id": "medlan-conquers-praum",
-      "name": "Medlan conquers Praum",
+      "name": "Conquest of Praum: Wartas II of Medlan takes Praum and its lands",
       "start": "529PA",
       "track": "ilrakhan",
       "category": "war",
@@ -14074,7 +14342,7 @@
     },
     {
       "id": "battle-of-wormill-the-last-two-sons-of-giselher-of",
-      "name": "Battle of Wormill, the last two sons of Giselher of Gisvale fall, Count Heinrich von Lot takes the old seat of Medlan",
+      "name": "Battle of Wormill, the last two sons of Giselher of Gisvale fall, Count Heinrich von Lot storms the outer city of Wormill and lays siege to Wormill Keep",
       "start": "655PA",
       "parent": "war-of-trout-and-drake",
       "track": "ilrakhan",
@@ -14224,6 +14492,17 @@
       "category": "politics",
       "importance": 2,
       "wiki": "Nation Entries/Historical Realms/Ilrakhan/Medlan"
+    },
+    {
+      "id": "andelmar-von-breyer-surrenders-wormill-keep-after-five",
+      "name": "Andelmar von Breyer surrenders Wormill Keep after five years of siege and is made Lord of the Wall",
+      "start": "660PA",
+      "parent": "war-of-trout-and-drake",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "summary": "He surrendered only on the news of Ringil's death; Count Heinrich von Lot praised him for holding out \"like a stone in the seas\", which shielded him from any reprisal.",
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Wargel"
     },
     {
       "id": "the-great-spring-fever-kills-thousands-in-western",
@@ -27593,6 +27872,15 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Dramatis Personae/Political Figures/Contemporary/Coster of Melmbirth"
+    },
+    {
+      "id": "frederick-count-of-banburg-marries-queen-gisela-iv",
+      "name": "Frederick, Count of Banburg, son of Archduke Karel I von Mart, marries Queen Gisela IV",
+      "start": "919PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
     },
     {
       "id": "korsfall-lifts-the-ban-on-enchantment-magics-going",
