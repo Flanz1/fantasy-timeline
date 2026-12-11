@@ -439,7 +439,7 @@ export function renderModule(theme, { repo, path, commit }) {
  * wiki-theme workflow runs the script daily and opens a pull request when the colours change.
  *
  * Source: https://github.com/${repo}/blob/${commit}/${path}
- * Roles: panel --background-primary, text --text-normal, accent --interactive-accent (with Quartz fallbacks);
+ * Roles: panel --background-primary or a higher-contrast surface, text --text-normal, accent --interactive-accent.
  * onAccent is the darkest background while it reads on the accent (see scripts/lib/wiki-theme.mjs).
  */
 export const WIKI_THEME_COMMIT = "${commit}";
