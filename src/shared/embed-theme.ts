@@ -1,5 +1,5 @@
 // Copy of world-globe-embed src/shared/embed-theme.ts (https://github.com/Flanz1/world-globe-embed/blob/main/src/shared/embed-theme.ts), kept by hand;
-// last compared at 79487c7. Known differences: the globe's copy adds the DARK / LIGHT defaults (built from its
+// last compared at e29d167. Known differences: the globe's copy adds the DARK / LIGHT defaults (built from its
 // generated wiki-theme.gen.ts, which it imports) and THEME_CSS, which this copy lacks (here src/css/tokens.css imports
 // the generated wiki-theme.gen.css for those values); and the doc comment's wording (what the colours are for,
 // main.ts / boot.ts as the file that applies them, the globe's notes on the wiki theme and on mixed tokens).

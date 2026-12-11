@@ -1,4 +1,4 @@
-// world-globe-embed tests/wiki-theme.test.ts (at decdf66, #375), for this repository's output: the embed's default
+// world-globe-embed tests/wiki-theme.test.ts (at e29d167), for this repository's output: the embed's default
 // colours come from the wiki's stylesheet (docs/wiki-theme.md): scripts/lib/wiki-theme.mjs reads the roles,
 // scripts/sync-wiki-theme.mjs writes src/css/wiki-theme.gen.css (scripts/lib/wiki-theme-css.mjs), and tokens.css
 // imports it. Files are read through Vite (`?raw`) instead of node:fs: this repository's tests have no Node types.
