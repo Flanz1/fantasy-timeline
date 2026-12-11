@@ -114,8 +114,10 @@ export function setupTheme() {
   }
 
   function tellGlobes(): void {
+    const frames = globeFrames();
+    if (!frames.length) return;
     const m = currentThemeMessage();
-    for (const f of globeFrames()) f.win.postMessage(m, f.origin);
+    for (const f of frames) f.win.postMessage(m, f.origin);
   }
 
   /** Embedded host-page colours, and the system scheme. */

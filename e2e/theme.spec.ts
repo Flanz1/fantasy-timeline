@@ -117,8 +117,23 @@ test("Custom… follows the colour picker live and keeps the colour", async ({ p
   await expect(swatch(page)).toHaveAccessibleName("Colour theme: Custom");
   await well.evaluate((el: HTMLInputElement) => el.dispatchEvent(new Event("change", { bubbles: true })));
   expect(await keptSeed(page)).toBe("#1e7a4c");
-  // Enter on the row opens the picker (the well is not a stop of its own).
   await expect(well).toHaveAttribute("tabindex", "-1");
+  const custom = item(page, "Custom…");
+  await expect(menu(page).getByRole("group", { name: "Accent colour" })).toContainText("Custom…");
+  // Exercise native input activation without opening the OS picker in CI.
+  await well.evaluate((el) => {
+    el.addEventListener("click", (event) => {
+      event.preventDefault();
+      el.dataset.clicks = String(Number(el.dataset.clicks ?? 0) + 1);
+    });
+  });
+  await well.focus();
+  await expect(custom).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Space");
+  await expect(well).toHaveAttribute("data-clicks", "2");
+  await page.keyboard.press("ArrowDown");
+  await expect(item(page, "Light")).toBeFocused();
   expect(errors).toEqual([]);
 });
 

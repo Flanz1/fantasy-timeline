@@ -53,11 +53,10 @@ both from the round swatch in the top bar, beside the sun/moon button.
 Nothing is sent to the timeline API or saved with an account: the choice belongs to this browser. Without storage
 (a private window, blocked site data) the choice lasts for the visit.
 
-**No flash, nothing unsafe.** The inline script in index.html runs before the stylesheets: it sets the mode, then, for
+**First paint.** The inline script in index.html runs before the stylesheets: it sets the mode, then, for
 the mode it will show, every role of the kept accent. It sets only properties named `--md-sys-color-…` or `--app-…`
-with `#rrggbb` values and ignores anything else (bad JSON, other names, other values), so a tampered or stale value
-never reaches a style and the default colours stand. The page's script then reads back **only the seed** (a `#rrggbb`
-that isn't the default), works every role out again and repaints, so an old cache is corrected on the first load.
+with `#rrggbb` values. It ignores malformed JSON and other names or values. A stale but valid colour can appear
+briefly. The page then reads back **only the seed**, recalculates the roles and repaints.
 
 **Overrides keep their order.** `?theme=light|dark` pins the mode for the visit, over the kept one, as before; the
 accent still applies. Embedded (`?embed=1`, or inside a frame), neither key is read.

@@ -107,6 +107,8 @@ export function createAccent(): Accent {
       store();
     });
     const custom = el("label", { class: "theme-item theme-custom", role: "menuitemradio", tabindex: "0" }, "Custom…", well);
+    // A pointer click on the label can focus its native input. Keep arrow navigation on the row.
+    well.addEventListener("focus", () => custom.focus());
     custom.addEventListener("keydown", (ev) => {
       if (ev.key !== "Enter" && ev.key !== " ") return;
       ev.preventDefault();
@@ -120,7 +122,8 @@ export function createAccent(): Accent {
     };
     const seg = el("div", { class: "theme-seg", role: "group", "aria-label": "Mode" }, modeItem("light", "Light"), modeItem("dark", "Dark"), modeItem("system", "System"));
 
-    menu.replaceChildren(head("Accent colour"), ...presets, custom, head("Mode"), seg);
+    const colours = el("div", { role: "group", "aria-label": "Accent colour" }, ...presets, custom);
+    menu.replaceChildren(head("Accent colour"), colours, head("Mode"), seg);
 
     syncMenu = () => {
       const dark = h.dark();

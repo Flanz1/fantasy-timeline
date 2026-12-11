@@ -71,7 +71,8 @@ describe("the default seed is what tokens.css declares", () => {
   });
 });
 
-describe.each(PRESETS.slice(1).flatMap((p) => [{ ...p, dark: false }, { ...p, dark: true }]))("$name ($dark)", ({ seed, dark }) => {
+const edgeColours = ["#000000", "#ffffff", "#808080", "#ffff00", "#0000ff"].map((seed) => ({ name: seed, seed }));
+describe.each([...PRESETS.slice(1), ...edgeColours].flatMap((p) => [{ ...p, dark: false }, { ...p, dark: true }]))("$name ($dark)", ({ seed, dark }) => {
   const v = accentVars(seed, dark);
 
   it("is the editor's scheme (schemeFromSeed), plus inverse-primary from the other mode", () => {
