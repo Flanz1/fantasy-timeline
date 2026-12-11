@@ -74,12 +74,13 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
 - Top bar: the timeline's name, the save chip, then the tools on the right: the sun/moon button and **Edit**. On
   the deployed site a reader sees **Sign in…** (outlined) instead of Edit; signed in, their username (a text button
   that opens a menu: People…, Sign out) sits before Edit.
-- The save chip always shows the save state, each with an icon and words: the untouched sample (a neutral outlined
-  icon), saved (tick), not saved (“!” on the error container, says why); on the deployed site also unsaved changes
-  (“!” on the warn container) and saving (a spinner, as on the globe editor). Never colour alone. **At 600 px and below
-  the chip shrinks to its icon in every state, the sample and saving states included; it is never hidden.** Its words
-  stay in the accessibility tree (`aria-live="polite"` for changes) and as its tooltip, and a spinner holds still under
-  `prefers-reduced-motion`. A reader who can't edit sees no chip. Check a slow save at 375 px.
+- When available, the colour swatch beside the sun/moon opens the presets, custom colour and mode choices.
+  Keep these choices in this browser. Hide the swatch while editing and in embeds.
+- Readers who can edit see the save state in the top bar. Saved has a tick. A failed save shows an exclamation
+  mark and the reason on the error container. Unsaved changes use an exclamation mark on the warning container.
+  Sample and Saving use words alone on wide screens. **At 600 px and below** every state has a compact icon,
+  including a circled i for Sample and a spinner for Saving. The spinner stays still with reduced motion.
+  Keep the words in the accessibility tree (`role="status"`) and in the tooltip. Check a slow save at 375 px.
 - The era strip is the top of the canvas, the axis its bottom; tracks are lanes between them with their name at the
   top left of the lane.
 - Corner buttons sit bottom right, above the axis, in one floating pill: *Filter…*, *Log scale* (a toggle),
@@ -122,13 +123,12 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
   `wge-theme` message, then the bundled defaults, which follow `prefers-color-scheme`
   ([design-core.md](https://github.com/Flanz1/world-globe-embed/blob/main/docs/design-core.md#embeds-and-theme)).
   **The wiki sends the message**, with its card colour as the panel; a host that sends nothing gets the bundled panel,
-  the wiki's page `surface` ([wiki-theme.md](wiki-theme.md)). `src/shared/embed-theme.ts` checks every value.
+  the light `surface-container-lowest` or dark `surface` ([wiki-theme.md](wiki-theme.md)). `src/shared/embed-theme.ts` checks every value.
 - Bottom right is for the corner buttons only, on `--wge-panel`.
 - **Small text must be measured on the final panel.** The filter panel's section labels, counts and summary (12–13 px)
   and its *Show all* action need 4.5:1 on the panel (`surface-container-high`, embedded 9% of `--wge-on` over `--wge-bg`), in light and dark, with the
-  bundled colours and with a host's message. `--wge-muted` (72% text) and a bare accent can fall below that on the light
-  defaults, so use `--wge-on` for such text or a muted role that a test has measured. `tests/theme.test.ts` covers
-  the page roles and host colours; a change that puts small text on a mixed embed colour adds the case for the mix.
+  bundled colours and with a host's message. `--wge-muted` uses the full `--wge-on` colour. Set labels apart by
+  size and weight. Add new mixes to `tests/embed-contrast.test.ts` alongside the existing panel and control checks.
 
 ## Forms and dialogs
 - Label above the input (`label` grid). Inputs shrink rather than overflow.

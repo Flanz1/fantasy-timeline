@@ -23,12 +23,13 @@ import { $, API_URL, embedded, online, params, root } from "./page/env";
 import { pageTimelineId, published, type SaveState } from "./page/page";
 import { Session } from "./page/session";
 import { conflictDetails, NO_THEIRS } from "./page/conflict";
+import { renderSaveChip } from "./page/save-chip";
 import { replaceDoc, type SwapOptions } from "./page/swap";
 import { setupTheme } from "./page/theme";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
 import { wireFilter } from "./ui/filter";
 import { wireLegend } from "./ui/legend";
-import { fillIcons, icon } from "./ui/icons";
+import { fillIcons } from "./ui/icons";
 import { wireMenu } from "./ui/menu";
 import { peopleDialog } from "./ui/people";
 import { hideSnackbar, showSnackbar } from "./ui/snackbar";
@@ -116,20 +117,7 @@ function storeInBrowser(): void {
 }
 
 function setSaveState(state: SaveState, why?: string): void {
-  const chip = $("save-chip");
-  const words = {
-    sample: online ? "Sample · Save puts it on the site" : "Sample · your changes stay in this browser",
-    saved: online ? "Saved" : "Saved in this browser",
-    failed: why ?? (online ? "Not saved" : "Not saved: this browser blocks storage"),
-    unsaved: "Unsaved changes",
-    saving: "Saving…",
-    none: "",
-  }[state];
-  chip.hidden = state === "none";
-  chip.dataset.state = state;
-  chip.title = words;
-  const mark = state === "saved" ? [icon("tick")] : state === "failed" || state === "unsaved" ? [icon("alert")] : [];
-  chip.replaceChildren(...mark, Object.assign(document.createElement("span"), { className: "words", textContent: words }));
+  renderSaveChip($("save-chip"), state, online, why);
 }
 
 function renderPanel(): void {
@@ -515,6 +503,7 @@ window.addEventListener("keydown", (e) => {
 wireHostTheme(view);
 
 // A deliberate test hook, shipped in production on purpose: the browser check (e2e/) drives the page through it (reads the
-// document, selects, edits), and it is handy from the console. It exposes only what the page itself holds in memory, never
+// document, selects, edits; shows a save state such as Saving…, which the demo never reaches, on the chip alone), and it is
+// handy from the console. It exposes only what the page itself holds in memory, never
 // a session token, and nothing in the app reads it.
-Object.assign(window, { __ft: { view, editor, getDoc: () => docState.doc } });
+Object.assign(window, { __ft: { view, editor, getDoc: () => docState.doc, ...(!API_URL ? { showSaveState: (state: SaveState) => setSaveState(state) } : {}) } });

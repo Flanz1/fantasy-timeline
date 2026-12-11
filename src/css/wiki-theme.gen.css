@@ -8,7 +8,7 @@
    onAccent is the darkest background while it reads on the accent (see scripts/lib/wiki-theme.mjs).
    Commit: a472416fd0b4f817441522c7436202d764b330e4 */
 :root { --wge-bg: #191724; --wge-on: #e0def4; --wge-accent: #e6aaa8; --wge-on-accent: #211f2e; }
-:root[data-wge-theme="light"] { --wge-bg: #faf4ed; --wge-on: #575279; --wge-accent: #9d4441; --wge-on-accent: #faf4ed; }
+:root[data-wge-theme="light"] { --wge-bg: #fffaf3; --wge-on: #575279; --wge-accent: #9d4441; --wge-on-accent: #fffaf3; }
 @media (prefers-color-scheme: light) {
-  :root[data-wge-theme="auto"] { --wge-bg: #faf4ed; --wge-on: #575279; --wge-accent: #9d4441; --wge-on-accent: #faf4ed; }
+  :root[data-wge-theme="auto"] { --wge-bg: #fffaf3; --wge-on: #575279; --wge-accent: #9d4441; --wge-on-accent: #fffaf3; }
 }
