@@ -18338,6 +18338,17 @@
       "wiki": "Dramatis Personae/Explorers & Pirates/Balan Reyd"
     },
     {
+      "id": "colonization-of-peadyr",
+      "name": "Colonization of Peadyr",
+      "start": "785PA",
+      "ongoing": true,
+      "track": "aisligos",
+      "category": "discovery",
+      "importance": 3,
+      "summary": "The settlement of the coasts and offshore islands of Peadyr by the powers of the Old World, from the landing of Balan Reyd in 785PA to the present day. In 927PA every colonial settlement still clings to the shores or the islands beside them, while the interior remains the domain of the Narzoi federations of the Kavi, Odise and Senso.",
+      "wiki": "Politics/The Colonization of Peadyr"
+    },
+    {
       "id": "oleksandr-fyodorov-of-stir",
       "name": "Oleksandr Fyodorov of Stir",
       "start": "785PA",
@@ -27506,12 +27517,14 @@
     },
     {
       "id": "gaal-renessi-war-breaks-out",
-      "name": "Gaal-Renessi War breaks out",
+      "name": "Gaal-Renessi War",
       "start": "920PA",
       "track": "nirydia",
       "category": "war",
       "importance": 2,
-      "wiki": "Nation Entries/Nations of Nirydia/Terenni Nations/Gaal"
+      "wiki": "Nation Entries/Nations of Nirydia/Terenni Nations/Gaal",
+      "ongoing": true,
+      "summary": "The war between Gaal and Renessis breaks out in the summer of 920PA. The Karnak Pharabal oversees Gaal's war effort, and it is still being fought."
     },
     {
       "id": "the-mandukh-becomes-the-most-printed-text-in-the-world",
@@ -27589,6 +27602,35 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Urien Nations/Garmeley"
     },
     {
+      "id": "garmish-civil-war",
+      "name": "Garmish Succession Crisis",
+      "start": "922PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 5,
+      "fields": [
+        {
+          "label": "Open war",
+          "value": "since 923PA"
+        },
+        {
+          "label": "Garmish Alliance",
+          "value": "Southern Garmeley, Hainach, the Trinvale Republic (from 926PA), Patwin Tower, the druids of the Gladewood"
+        },
+        {
+          "label": "Green Banner League",
+          "value": "Northern Garmeley, Eldmar and Urbridge (from 926PA), the Knights of the Unicorn of Vihr, Kherova (funds and Inquisitors, from 925PA)"
+        },
+        {
+          "label": "Result",
+          "value": "Ongoing. The Alliance besieges Redflow Keep, the League holds the north."
+        }
+      ],
+      "summary": "The dispute over the Riverthrone of Garmeley that began with the death of Duchess Agnes I in 922PA, and the war that grew out of it, often called the Garmish Civil War. At the end of May 927PA the Garmish Alliance has lost its leader, Count Hynek of Forrington, to an unknown assassin; his six-year-old son Milos is heir with Elric of Thulmouth as regent, and Roderick of Aldale keeps the field. The Alliance besieges Redflow Keep, held for the League by Almos Brezina, and blockades the road from Jorrenstead, where Coster of Melmbirth holds court with his Eldmari and Urbridge allies while Jill the Good plans to break through.",
+      "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis"
+    },
+    {
       "id": "mini-campaign-2-fairriver-incident",
       "name": "Mini Campaign 2: Fairriver Incident",
       "start": "922PA",
@@ -27634,17 +27676,6 @@
         }
       ],
       "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Jonek Two Tongues"
-    },
-    {
-      "id": "garmish-civil-war",
-      "name": "Garmish Civil War",
-      "start": "923PA",
-      "ongoing": true,
-      "track": "ilrakhan",
-      "category": "war",
-      "importance": 5,
-      "summary": "The Garmish Succession Crisis is the dispute over the Riverthrone of Garmeley that began with the death of Duchess Agnes I in 922PA, and the war that grew out of it.  The fighting truly started in 923PA and the ensuing events are often also called the Garmish Civil War.",
-      "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis"
     },
     {
       "id": "siege-of-dolm",
@@ -27707,6 +27738,39 @@
       "wiki": "Organisations/Commercial/Keyzal Workshop"
     },
     {
+      "id": "hynek-declares-open-war-on-the-green-banner-league",
+      "name": "Hynek of Forrington declares open war on the Green Banner League",
+      "start": "923PA",
+      "parent": "garmish-civil-war",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 2,
+      "summary": "After the League's forces take his sister Regia hostage, Count Hynek declares its lords traitors and proclaims open war in the name of the Garmish Alliance. The Regent Council of Hainach declares for him the same year.",
+      "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#923PA: The Outbreak"
+    },
+    {
+      "id": "prince-jakub-of-vihr-joins-the-green-banner-league",
+      "name": "Prince Jakub of Vihr takes up the cause of the Green Banner League",
+      "start": "923PA",
+      "parent": "garmish-civil-war",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "Kis Jakub, who came to joust at Niedrest, leads a force of knights for Coster of Melmbirth, though the royal family of Vihr refuses to see it as more than the heroics of one man.",
+      "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#923PA: The Outbreak"
+    },
+    {
+      "id": "sack-of-koltree",
+      "name": "The Green Banner League pillages eastern Garmeley and sacks Koltree",
+      "start": "923PA",
+      "parent": "garmish-civil-war",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 2,
+      "summary": "The League's campaign of pillage east of the Barrens, which gives Black Coster his name, ends in the sack of Koltree. The Count of Kolglade dies when his seat is burned, and the druids of the Gladewood begin a guerrilla war from the forest.",
+      "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#923PA: The Outbreak"
+    },
+    {
       "id": "discovery-of-sirenna",
       "name": "The Voyage of the Cylla and discovery of Sirenna",
       "start": "924PA",
@@ -27752,6 +27816,17 @@
       "category": "war",
       "importance": 2,
       "wiki": "Nation Entries/Nations of Aisligos/Old World Settlements/Almersport"
+    },
+    {
+      "id": "odise-war-against-almersport",
+      "name": "Odise War against Almersport",
+      "start": "925PA",
+      "ongoing": true,
+      "track": "aisligos",
+      "category": "war",
+      "importance": 2,
+      "summary": "Rylla's capture and death in the Old World turn a series of raids into a war of the whole Odise Federation against Almersport, a war that has not ended.",
+      "wiki": "Dramatis Personae/Heroes & Adventurers/Historical Figures/Rylla"
     },
     {
       "id": "battle-of-jestrick-fields",
@@ -27810,6 +27885,17 @@
       "wiki": "Cosmology/Planets/Severil"
     },
     {
+      "id": "jan-of-kolglade-flees-to-vihr",
+      "name": "Jan of Kolglade flees across the Trollbacks to Vihr",
+      "start": "925PA",
+      "parent": "garmish-civil-war",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "The last of the House of Kolglade gives up his guerrilla war against the raiders in eastern Garmeley.",
+      "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#923PA: The Outbreak"
+    },
+    {
       "id": "siege-of-redflow-keep",
       "name": "Siege of Redflow Keep",
       "start": "926PA",
@@ -27818,16 +27904,19 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 3,
-      "summary": "Siege of Redflow Keep begins.",
+      "summary": "In the last days of 926PA, after Dolm surrenders, the armies of the Garmish Alliance march north and lay siege to Redflow Keep. Almos Brezina holds it for the League, and the city round it, thirty thousand people and now a refuge for the burned villages, waits out the siege.",
       "wiki": "Cities, Locations & Wonders/Cities/Garmish Cities/Redflow"
     },
     {
       "id": "di-pora-revolution-in-academic-circles-begins-as",
-      "name": "Di Pora Revolution in Academic Circles begins as Wermian accords are largely questioned by the Trinicist Establishment",
+      "name": "Di Pora Revolution",
       "start": "926PA",
       "track": "ilrakhan",
       "category": "learning",
-      "importance": 2
+      "importance": 2,
+      "ongoing": true,
+      "summary": "The academic movement against clerical oppression of magical research through the Wermian Accords, led by Archmage Viccolo di Pora, begins in 926PA as the Trinicist establishment widely questions the Accords.",
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Viccolo di Pora"
     },
     {
       "id": "international-intervention-in-the-garmish-civil-war",
@@ -27836,7 +27925,9 @@
       "parent": "garmish-civil-war",
       "track": "ilrakhan",
       "category": "war",
-      "importance": 3
+      "importance": 3,
+      "summary": "In early 926PA Queen Moira III of Eldmar and Lord-Protector Gorlan V of Urbridge pledge their realms to the Green Banner League, which forces the Trinvale cities of Niedrest, Calmbrook and Zacin to join the Garmish Alliance under Oleg of Zacin.",
+      "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#926PA: The International Intervention"
     },
     {
       "id": "battle-of-lanfield",
@@ -27927,7 +28018,8 @@
       "parent": "garmish-civil-war",
       "track": "ilrakhan",
       "importance": 3,
-      "wiki": "Dramatis Personae/Political Figures/Contemporary/Hynek of Forrington"
+      "wiki": "Dramatis Personae/Political Figures/Contemporary/Hynek of Forrington",
+      "summary": "Count Hynek, heir to the Duchy and leader of the Garmish Alliance, is killed in May 927PA in his camp south of the siege works at Redflow by an unknown assassin. No one has claimed it; the north is blamed, and others point to Grivil, a southern lord or foreign powers."
     },
     {
       "id": "slaughter-of-karolrest",
@@ -27935,7 +28027,8 @@
       "start": "927PA",
       "track": "ilrakhan",
       "category": "war",
-      "importance": 2
+      "importance": 2,
+      "parent": "garmish-civil-war"
     },
     {
       "id": "the-927-falcons-flight-tournament-season",
@@ -28002,6 +28095,64 @@
         }
       ],
       "wiki": "Relics & Artifacts/Liverleaf Amulet"
+    },
+    {
+      "id": "blockade-of-the-melm",
+      "name": "The Riverfleet of the south blockades the road to Redflow",
+      "start": "927PA",
+      "ongoing": true,
+      "parent": "garmish-civil-war",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 2,
+      "summary": "Ships of the southern Riverfleet and four mercenary companies, among them the Gallant Hounds, close the Melm and the road from Jorrenstead to Redflow, held under Meynard of Thulmouth while northern skirmishers attack it almost daily.",
+      "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#927PA: The Siege of Redflow"
+    },
+    {
+      "id": "the-harrowlords-take-the-barrens",
+      "name": "The Harrowlords take the Barrens",
+      "start": "927PA",
+      "ongoing": true,
+      "parent": "garmish-civil-war",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 2,
+      "summary": "A rogue group of sorcerers, the best known of them Eronima the Red, make a small domain of the war-torn heath under magical terror.",
+      "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#927PA: The Siege of Redflow"
+    },
+    {
+      "id": "knights-of-urbridge-march-on-lindahall",
+      "name": "Knights of Urbridge march through the Sourlands on Lindahall",
+      "start": "927PA",
+      "parent": "garmish-civil-war",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 2,
+      "summary": "Reports say the knights mean to go on to Niedrest, carrying the war out of Garmeley and into the Trinvale.",
+      "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#927PA: The Siege of Redflow"
+    },
+    {
+      "id": "niedrest-hires-balaqi-hobgoblins",
+      "name": "Rimond of Niedrest hires Balaqi hobgoblins to defend the Trinvale",
+      "start": "927PA",
+      "parent": "garmish-civil-war",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "The Lord-Mayor of the Trinvale hires a host of Balaqi hobgoblins from Ak-Saray to guard the north of the Republic, an act that draws scorn from those in Ur who still call the hobgoblins monsters.",
+      "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#927PA: The Siege of Redflow"
+    },
+    {
+      "id": "regency-of-elric-of-thulmouth",
+      "name": "Regency of Elric of Thulmouth for Milos of Forrington",
+      "start": "927PA",
+      "ongoing": true,
+      "parent": "garmish-civil-war",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "summary": "Hynek's son Milos, a boy of six, is Count of Forrington and heir to the Riverthrone. Elric of Thulmouth, the senior count of the Alliance, rules for him, and Baron Roderick of Aldale keeps the command in the field.",
+      "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#The Situation at the End of May 927PA"
     }
   ],
   "integrations": {
