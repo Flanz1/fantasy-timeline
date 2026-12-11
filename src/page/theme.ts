@@ -1,16 +1,21 @@
-// Light/dark theme: the page's own button and system following, and the embedded host-page colours (globe embed rules).
+// Light/dark theme: the page's own button and system following, the colour theme menu (src/page/accent.ts), and the
+// embedded host-page colours (globe embed rules).
 // setupTheme() runs where the theme code used to sit in main.ts; its wire functions run where the handlers used to.
 
 import { tryStorage } from "../core/storage";
+import { accentEmbedColours } from "../shared/accent";
 import { parseThemeMessage, themeParams, themeVars } from "../shared/embed-theme";
 import { frameOrigin, hostColours, themeMessage } from "../shared/theme-forward";
 import { setIcon } from "../ui/icons";
 import type { TimelineView } from "../view/timeline";
+import { createAccent, type Mode } from "./accent";
 import { $, embedded, root, THEME_STORE } from "./env";
 
 export function setupTheme() {
-  // The page itself: light or dark follows the system, the sun/moon button overrides it, ?theme= pins it for one visit.
-  // Embedded: the globe embed's rules (see shared/embed-theme.ts). index.html has already set the first value of either.
+  // The page itself: light or dark follows the system, the sun/moon button or the colour menu overrides it, ?theme= pins
+  // it for one visit. The accent colour is this browser's choice (src/page/accent.ts).
+  // Embedded: the globe embed's rules (see shared/embed-theme.ts), and no choice of this browser's applies.
+  // index.html has already set the first value of either.
 
   const systemDark = matchMedia("(prefers-color-scheme: dark)");
   const urlTheme = themeParams(location.search);
@@ -30,6 +35,11 @@ export function setupTheme() {
   }
 
   const shownTheme = (): "light" | "dark" => (root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : systemDark.matches ? "dark" : "light");
+  const chosenMode = (): Mode => (root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : "system");
+
+  // Painted now, before the view reads the colours: index.html painted the cached roles, these are worked out again.
+  const accent = embedded ? null : createAccent();
+  accent?.paint(shownTheme() === "dark");
 
   function refreshThemeButton(): void {
     const next = shownTheme() === "dark" ? "light" : "dark";
@@ -40,27 +50,57 @@ export function setupTheme() {
     button.title = label;
   }
 
-  /** The sun/moon button. */
+  /** Sets the mode ("system" follows it) and keeps it in this browser; without storage it lasts for this visit. */
+  function setMode(mode: Mode): void {
+    if (mode === "system") delete root.dataset.theme;
+    else root.dataset.theme = mode;
+    tryStorage(() => (mode === "system" ? localStorage.removeItem(THEME_STORE) : localStorage.setItem(THEME_STORE, mode)), undefined);
+  }
+
+  /** Everything that follows the colours on screen, after a change of mode or accent. */
+  function themeChanged(view: TimelineView): void {
+    accent?.paint(shownTheme() === "dark");
+    accent?.sync();
+    if (!embedded) refreshThemeButton();
+    view.refreshTheme();
+    tellGlobes();
+  }
+
+  /** The sun/moon button and, beside it, the colour theme menu. */
   function wireThemeButton(view: TimelineView): void {
     $("theme").onclick = () => {
       const next = shownTheme() === "dark" ? "light" : "dark";
       // Choosing what the system already shows means "follow the system" again.
-      const follow = next === (systemDark.matches ? "dark" : "light");
-      if (follow) delete root.dataset.theme;
-      else root.dataset.theme = next;
-      // Without storage the choice lasts for this visit.
-      tryStorage(() => (follow ? localStorage.removeItem(THEME_STORE) : localStorage.setItem(THEME_STORE, next)), undefined);
-      refreshThemeButton();
-      view.refreshTheme();
-      tellGlobes();
+      setMode(next === (systemDark.matches ? "dark" : "light") ? "system" : next);
+      themeChanged(view);
     };
+    accent?.wireMenu($<HTMLButtonElement>("theme-swatch"), $("theme-menu"), {
+      dark: () => shownTheme() === "dark",
+      mode: chosenMode,
+      chooseMode(mode) {
+        if (mode === chosenMode()) return;
+        setMode(mode);
+        themeChanged(view);
+      },
+      changed: () => {
+        view.refreshTheme();
+        tellGlobes();
+      },
+    });
   }
 
-  /** The timeline's theme as the page shows it now, in the shape the globe embed reads. */
+  /**
+   * The timeline's theme as the page shows it now, in the shape the globe embed reads. Embedded, what the page around it
+   * sent (or the URL pinned); on its own, the mode and, for an accent other than the default, its colours.
+   */
   function currentThemeMessage() {
-    const pinned = embedded ? root.dataset.wgeTheme : shownTheme();
-    const v = (name: string) => root.style.getPropertyValue(name).trim() || undefined;
-    return themeMessage(pinned, { bg: v("--wge-bg"), on: v("--wge-on"), accent: v("--wge-accent") });
+    if (embedded) {
+      const v = (name: string) => root.style.getPropertyValue(name).trim() || undefined;
+      return themeMessage(root.dataset.wgeTheme, { bg: v("--wge-bg"), on: v("--wge-on"), accent: v("--wge-accent") });
+    }
+    const shown = shownTheme();
+    const c = accent ? accentEmbedColours(accent.seed, shown === "dark") : {};
+    return themeMessage(shown, { bg: c.panel, on: c.text, accent: c.accent });
   }
 
   /** The globe frames in the info box, each with the one origin it may be told things at. */
@@ -74,8 +114,10 @@ export function setupTheme() {
   }
 
   function tellGlobes(): void {
+    const frames = globeFrames();
+    if (!frames.length) return;
     const m = currentThemeMessage();
-    for (const f of globeFrames()) f.win.postMessage(m, f.origin);
+    for (const f of frames) f.win.postMessage(m, f.origin);
   }
 
   /** Embedded host-page colours, and the system scheme. */
@@ -107,11 +149,8 @@ export function setupTheme() {
         /* no parent to ask */
       }
     }
-    systemDark.addEventListener("change", () => {
-      if (!embedded) refreshThemeButton();
-      view.refreshTheme();
-      tellGlobes();
-    });
+    // Following the system, the accent's roles switch with it.
+    systemDark.addEventListener("change", () => themeChanged(view));
   }
 
   return { refreshThemeButton, wireThemeButton, wireHostTheme };
