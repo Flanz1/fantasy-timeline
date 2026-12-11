@@ -299,6 +299,16 @@
       "wiki": "Cosmology/Inaran System"
     },
     {
+      "id": "a-sister-star-lifts-typol",
+      "name": "A sister star lifts Typol onto its path",
+      "start": "~4570M BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 1,
+      "summary": "A sister star of the Sun's birth cluster passes close to the young system and lifts the frozen body Typol onto a vast, lonely path far beyond the Aunas Ring.",
+      "wiki": "Cosmology/Small Bodies/Typol"
+    },
+    {
       "id": "inara-and-palam-form",
       "name": "Inara and Palam form",
       "start": "~4550M BA",
@@ -316,7 +326,7 @@
       "category": "sky",
       "importance": 3,
       "summary": "Another young world strikes Inara a glancing blow, and Luna Major gathers from the rock thrown out.",
-      "wiki": "Cosmology/Moons/Luna Major"
+      "wiki": "Cosmology/Moons/Inaran Moons/Luna Major"
     },
     {
       "id": "the-first-seas-condense",
@@ -356,7 +366,7 @@
       "category": "sky",
       "importance": 1,
       "summary": "Luna Major, born close above Inara, draws slowly outward, while the day of Inara, only a few hours long at first, lengthens as the moon recedes.",
-      "wiki": "Cosmology/Moons/Luna Major"
+      "wiki": "Cosmology/Moons/Inaran Moons/Luna Major"
     },
     {
       "id": "vodal-captures-baldan",
@@ -365,8 +375,8 @@
       "track": "world",
       "category": "sky",
       "importance": 1,
-      "summary": "Vodal captures Baldan from the Aunas Ring, wrecking its first family of moons, of which only Piar survives; the inner Abdiesi later gather from the debris.",
-      "wiki": "Cosmology/Moons/Baldan"
+      "summary": "Vodal captures Baldan from the Aunas Ring, wrecking its first family of moons, of which only Piar survives; Guasa and the inner Abdiesi later gather from the debris, and Guasa drifts outward until it falls into step with Piar.",
+      "wiki": "Cosmology/Moons/Vodali Moons/Baldan"
     },
     {
       "id": "the-great-bombardment",
@@ -396,7 +406,7 @@
       "category": "sky",
       "importance": 1,
       "summary": "Lava wells up from within Luna Major and floods the basins of the bombardment, setting into the dark plains that still mark its face.",
-      "wiki": "Cosmology/Moons/Luna Major"
+      "wiki": "Cosmology/Moons/Inaran Moons/Luna Major"
     },
     {
       "id": "the-first-continents-rise",
@@ -551,7 +561,8 @@
       "track": "world",
       "category": "sky",
       "importance": 4,
-      "wiki": "Cosmology/Moons/Luna Minor"
+      "summary": "Birth of Luna Minor, while a splinter thrown off Luna Major escapes to become Luna Obscura.",
+      "wiki": "Cosmology/Moons/Inaran Moons/Luna Minor"
     },
     {
       "id": "astafir-develop-sentience",
@@ -576,7 +587,7 @@
       "track": "world",
       "category": "sky",
       "importance": 4,
-      "wiki": "Cosmology/Moons/Luna Major"
+      "wiki": "Cosmology/Moons/Inaran Moons/Luna Major"
     },
     {
       "id": "birth-of-the-alder-in-aisligos-start-of-the-aldercycle",
@@ -2425,7 +2436,7 @@
       "track": "world",
       "category": "learning",
       "importance": 1,
-      "wiki": "Cosmology/Moons/Luna Major"
+      "wiki": "Cosmology/Moons/Inaran Moons/Luna Major"
     },
     {
       "id": "the-vahri-town-lyde-becomes-an-important-trading-hub",
@@ -4593,7 +4604,7 @@
       "track": "world",
       "category": "sky",
       "importance": 1,
-      "wiki": "Cosmology/The Tis"
+      "wiki": "Cosmology/Small Bodies/The Tis"
     },
     {
       "id": "approximate-creation-of-the-auguri-stone-of-burd",
@@ -12277,7 +12288,7 @@
       "track": "world",
       "category": "sky",
       "importance": 1,
-      "wiki": "Cosmology/The Tis"
+      "wiki": "Cosmology/Small Bodies/The Tis"
     },
     {
       "id": "meadi-reconquest-of-dirdale-the-old-diralais-from",
@@ -17298,7 +17309,7 @@
       "category": "sky",
       "importance": 1,
       "summary": "Both sides read the comet as a sign for their cause.",
-      "wiki": "Cosmology/Outer Womb"
+      "wiki": "Cosmology/Small Bodies/Outer Womb"
     },
     {
       "id": "meyzar-rugior",
@@ -20883,7 +20894,7 @@
       "track": "world",
       "category": "sky",
       "importance": 1,
-      "wiki": "Cosmology/The Tis"
+      "wiki": "Cosmology/Small Bodies/The Tis"
     },
     {
       "id": "chartered-colony-of-nilborg",
