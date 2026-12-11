@@ -1,5 +1,5 @@
-<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/02-embed-contract.md at commit 9870380. The globe copy is the source: change it there and copy it here in a paired PR. -->
-> Mirrored from [world-globe-embed `docs/architecture/02-embed-contract.md`](https://github.com/Flanz1/world-globe-embed/blob/9870380/docs/architecture/02-embed-contract.md) at `9870380`. Do not edit here.
+<!-- Mirror: copied byte-identical from Flanz1/world-globe-embed docs/architecture/02-embed-contract.md at commit ddb3145. The globe copy is the source: change it there and copy it here in a paired PR. -->
+> Mirrored from [world-globe-embed `docs/architecture/02-embed-contract.md`](https://github.com/Flanz1/world-globe-embed/blob/ddb3145/docs/architecture/02-embed-contract.md) at `ddb3145`. Do not edit here.
 
 # 2. Embed contract (the seam between the globe and the timeline)
 
@@ -23,7 +23,7 @@ sequenceDiagram
 
   Note over W,T: The wiki frames the timeline (?embed)
   T->>W: wge-theme-request (to "*")
-  W-->>T: wge-theme {theme, panel, text, accent}<br/>(the wiki's page colours; any host page may send one)
+  W-->>T: wge-theme {theme, panel, text, accent}<br/>(the wiki's page colours, and any host page may send one)
   Note over T,G: The reader selects an event with a globe link
   T->>G: iframe src = baseUrl + g.params + event.globe params + year
   G->>T: wge-theme-request (to "*", parent = timeline)
