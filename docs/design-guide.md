@@ -4,42 +4,43 @@ How the timeline page, its edit mode and the embedded timeline should look and b
 editor.garmeley.com (`Flanz1/world-globe-embed`, `docs/design-guide.md`) applied to this project, so the two sites read
 as one. New UI follows these rules; the design review checks plans and PRs against them.
 
+The rules shared with the globe editor and the wiki (palette and roles, type, buttons, touch, focus, contrast, motion,
+how an embed gets its theme, how to check a change) are in the globe repository's
+[design-core.md](https://github.com/Flanz1/world-globe-embed/blob/main/docs/design-core.md). This guide adds what is
+specific to the timeline; read both.
+
 ## Principles
 - **Calm and familiar.** The same feature has the same name, control and place everywhere, and the same as on the
   globe editor where both sites have it (Undo, Redo, More…, the save chip, the corner buttons).
 - **The embed stays simple.** No settings and no top bar in an embedded timeline: only the small corner buttons
   (Filter…, Log scale, Fit everything, zoom, full screen) and the info box. Its colours come from the URL (`theme`, `accent`,
-  `panel`, `text`) or the page around it, never from a control.
+  `panel`, `text`), the page around it or the bundled defaults, never from a control.
 - **Always live.** No static image exports of a timeline: an embed must keep following the data.
 - **Works at 375 px.** Nothing scrolls sideways at phone width.
 
 ## Colours and type
-- Material You (M3) colour roles, built in our own CSS (never @material/web). Every UI colour uses a role token from
-  `src/css/tokens.css`: `--md-sys-color-primary`, `on-primary`, `primary-container`, `on-primary-container`,
-  `secondary(-container)`, `on-secondary(-container)`, `surface`, `surface-container-lowest|low|(none)|high|highest`,
-  `on-surface`, `on-surface-variant`, `outline`, `outline-variant`, `inverse-surface`, `inverse-on-surface`,
-  `inverse-primary`, `error(-container)`, `on-error(-container)`, plus project roles `--app-warn(-container)`,
-  `--app-on-warn(-container)`, `--app-ok`. The values are the globe editor's default scheme, the wiki's Rosé Pine palette
-  (its theme; light: Dawn, dark: main) mapped onto these roles by hand. Embedded, the four `--wge-*` base tokens are the
-  wiki's own colours, generated from its Quartz stylesheet ([wiki-theme.md](wiki-theme.md)): never write them by hand.
-  Never hard-code a UI colour or add a `var()` fallback.
-- Where things sit: page and timeline `surface`; top bar `surface-container`; the info box `surface-container-low`
-  with an `outline-variant` hairline; boxes inside it `surface-container-high`; dialogs and floating panels (the corner
-  buttons) `surface-container-high`; menus `surface-container`. Selected/pressed = `secondary-container` + a tick or
-  outline.
+The palette, the role list, where things sit, the type scale and the contrast rules are in design-core. Specific to the
+timeline:
+- Every UI colour uses a role token from `src/css/tokens.css`. That file adds `inverse-primary` to the core role list.
+  The values are the globe editor's default scheme (Rosé Pine, light: Dawn, dark: main) mapped onto the roles by hand;
+  the page's palette is not generated. Embedded, the four `--wge-*` base tokens are the wiki's own colours, generated
+  from its Quartz stylesheet ([wiki-theme.md](wiki-theme.md)): never write them by hand. Never hard-code a UI colour or
+  add a `var()` fallback.
+- Where things sit here: page and timeline `surface`; top bar `surface-container`; the info box
+  `surface-container-low` with an `outline-variant` hairline; boxes inside it and the corner buttons
+  `surface-container-high`; menus `surface-container`.
 - Themes: light/dark follow the system; `[data-theme=light|dark]` on `<html>` overrides it (the sun/moon button in the
   top bar, kept in this browser; choosing what the system already shows goes back to following the system).
 - **The timeline canvas is UI**, so it follows the theme: it draws with `--ft-bg`, `--ft-on`, `--ft-muted`, `--ft-line`,
   `--ft-lane`, `--ft-accent` and `--ft-on-accent`, which `tokens.css` maps to the roles. **Event, era, track and
   category colours are data** and are never themed; text on a data colour is near-black or white, whichever reads
   better. The globe frame uses `--app-map-bg` (#14120f) in both themes.
-- Native controls follow the accent (`accent-color`).
-- System UI font. Text 15 px; buttons and labels 13–14 px weight 500; tiny hints 12 px (`.small`). The info box title
-  16 px, dialog titles 20 px, weight 600. On the canvas: 12 px, 11 px for small labels.
-- Contrast WCAG AA (`tests/theme.test.ts` checks every on-colour). Never show state by colour alone.
+- Type: the 12 px hint is `.small`; the info box title is 16 px. On the canvas: 12 px, 11 px for small labels.
+- Contrast: `tests/theme.test.ts` checks every on-colour. Text on the canvas and in the panels uses the roles, so it
+  follows the same AA rule as everything else.
 
 ## Spacing and shape
-- Gaps: 4 px inside a control group, 6–8 px between buttons, 10–12 px between rows, 16 px between blocks.
+- Gaps: 16 px between blocks (the rest as in design-core).
 - Radius: 12 px boxes inside the info box (wiki excerpt, globe frame, the hint bar), 8 px text fields, badges and
   menus, 28 px dialogs, buttons are pills. The page itself (top bar, timeline, info box) has no radius.
 
@@ -49,14 +50,13 @@ as one. New UI follows these rules; the design review checks plans and PRs again
 - **Outlined** (`.ghost`): the default for everything else.
 - **Text** (`.text`): low emphasis: More…, Cancel, Dismiss.
 - **Danger**: `ghost danger` (error text) in rows and forms; filled `danger` only in the confirm dialog.
-- Sizes: 40 px; 32 px in the top bar, the corner buttons and the edit form. State layers: hover 8%, focus and pressed
-  10% of the content colour, plus the 2 px focus ring.
+- Sizes: 40 px; 32 px in the top bar, the corner buttons and the edit form. State layers and the focus ring:
+  design-core.
 - **Pressed toggles** (Log scale) use `aria-pressed`, `secondary-container` and a tick, never the primary fill.
 - **Button rows** sit on one line. When there's no room, the row scrolls sideways inside itself; buttons never wrap
-  their text and never push the page wider.
-- Rows with many actions keep the 2–3 common ones visible and put the rest in **More…** (a menu button, keyboard
-  operable, the destructive item last and separated).
-- Labels: verb first, sentence case. A trailing `…` means it opens a dialog or menu. `+ X` adds a thing.
+  their text and never push the page wider. (The globe's generated gallery and atlas pages wrap their card actions;
+  nothing here does.)
+- More…, labels and `…` follow design-core.
 
 ## Names (use exactly these)
 Timeline, event, era, track, category, calendar, info box, *Filter…*, *Show all*, *Only*, *Log scale*, *Fit everything*, *Export JSON*, *Import…*,
@@ -74,10 +74,13 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
 - Top bar: the timeline's name, the save chip, then the tools on the right: the sun/moon button and **Edit**. On
   the deployed site a reader sees **Sign in…** (outlined) instead of Edit; signed in, their username (a text button
   that opens a menu: People…, Sign out) sits before Edit.
-- The save chip always shows the save state: the untouched sample (words only), saved (tick), not saved (“!” on the
-  error container, says why); on the deployed site also unsaved changes (“!” on the warn container) and saving
-  (words only). Never colour alone. Under 600 px it shows only its icon; its words stay for screen readers and as its
-  tooltip. A reader who can't edit sees no chip.
+- When available, the colour swatch beside the sun/moon opens the presets, custom colour and mode choices.
+  Keep these choices in this browser. Hide the swatch while editing and in embeds.
+- Readers who can edit see the save state in the top bar. Saved has a tick. A failed save shows an exclamation
+  mark and the reason on the error container. Unsaved changes use an exclamation mark on the warning container.
+  Sample and Saving use words alone on wide screens. **At 600 px and below** every state has a compact icon,
+  including a circled i for Sample and a spinner for Saving. The spinner stays still with reduced motion.
+  Keep the words in the accessibility tree (`role="status"`) and in the tooltip. Check a slow save at 375 px.
 - The era strip is the top of the canvas, the axis its bottom; tracks are lanes between them with their name at the
   top left of the lane.
 - Corner buttons sit bottom right, above the axis, in one floating pill: *Filter…*, *Log scale* (a toggle),
@@ -116,9 +119,16 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
   what `tokens.css` mixes from them (`--wge-panel`, `--wge-solid`, `--wge-chip`, `--wge-muted`, `--wge-off`,
   `--wge-hover`, `--wge-line`, `--wge-pressed`). Embedded, every M3 role is mapped onto those tokens
   (`:root.embed`), so components need no second set of rules. Never hard-code one.
-- `?theme=auto` (default) follows `prefers-color-scheme` until the page sends a `wge-theme` message; `?theme=`,
-  `?accent=`, `?panel=` and `?text=` in the URL win over the page. `src/shared/embed-theme.ts` checks every value.
+- Where a colour comes from, strongest first: the URL (`?theme=`, `?accent=`, `?panel=`, `?text=`), the page's
+  `wge-theme` message, then the bundled defaults, which follow `prefers-color-scheme`
+  ([design-core.md](https://github.com/Flanz1/world-globe-embed/blob/main/docs/design-core.md#embeds-and-theme)).
+  **The wiki sends the message**, with its card colour as the panel; a host that sends nothing gets the bundled panel,
+  the light `surface-container-lowest` or dark `surface` ([wiki-theme.md](wiki-theme.md)). `src/shared/embed-theme.ts` checks every value.
 - Bottom right is for the corner buttons only, on `--wge-panel`.
+- **Small text must be measured on the final panel.** The filter panel's section labels, counts and summary (12–13 px)
+  and its *Show all* action need 4.5:1 on the panel (`surface-container-high`, embedded 9% of `--wge-on` over `--wge-bg`), in light and dark, with the
+  bundled colours and with a host's message. `--wge-muted` uses the full `--wge-on` colour. Set labels apart by
+  size and weight. Add new mixes to `tests/embed-contrast.test.ts` alongside the existing panel and control checks.
 
 ## Forms and dialogs
 - Label above the input (`label` grid). Inputs shrink rather than overflow.
@@ -141,6 +151,21 @@ file that is not a timeline.
 - Everything reachable by keyboard with a visible focus ring (`:focus-visible`, 2 px accent outline), including the
   timeline canvas (arrows pan, `+`/`−` zoom, `Home` fits, `[` and `]` step through events, `Esc` clears).
 - Icon-only buttons have `aria-label` and `title`. Live status text uses `aria-live="polite"`.
+- **Motion.** `src/css/base.css` turns off every transition and smooth scroll under `prefers-reduced-motion: reduce`,
+  and `src/view/timeline.ts` jumps instead of animating a pan or zoom when the query matches. New motion respects both.
+  See design-core.
 
 ## Checking a UI change
-Screenshots before and after at 375 px (mobile) and 1440 px (desktop) in the primary theme in the PR; add 768 px (tablet) and both light/dark themes when touching responsive layout or theme tokens. No element wider than the screen at 375 px. Edit mode changes must pass full CI on the PR.
+Screenshots before and after in the PR at 375 px (mobile) and 1440 px (desktop) in the primary theme. When touching
+responsive layout or theme tokens add 768 px (tablet), **1024 px** (small laptops, which the other three widths skip)
+and both light and dark. Check touch targets, local scrolling, visible focus and reduced
+motion. No element wider than the screen at 375 px. Also check:
+- the save chip's saved, saving (slow the save), not-saved and sample states at 375 px, and at 600 px, the edge of the
+  compact form;
+- the embed with no host message, inside the wiki and with URL overrides, changing mode and accent after load, with the
+  filter panel open (text contrast on its final colour);
+- event, era, track and category colours stay the same in every theme.
+
+Edit mode changes must pass full CI on the PR. Tests: `tests/theme.test.ts` (roles, URL and host colours),
+`tests/wiki-theme.test.ts` (the generated colours and the sync parser) and the `e2e/` Playwright specs
+(`read.spec.ts`, `edit.spec.ts`).

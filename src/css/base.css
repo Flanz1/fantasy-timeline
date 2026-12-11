@@ -99,4 +99,6 @@ dialog.small-dlg.wide { width: min(600px, calc(100vw - 32px)); }
   input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file]), select { min-height: 44px; }
   .rmenu button { min-height: 44px; }
 }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+/* Less motion: no smooth scrolling, transitions or animations (the view's own zoom and pan easing checks the same
+   setting in src/view/timeline.ts). Dragging, pinching and the wheel still move the timeline: they are how it is used. */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }

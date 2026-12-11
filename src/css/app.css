@@ -13,6 +13,12 @@
 .save-chip[data-state="unsaved"] { background: var(--app-warn-container); color: var(--app-on-warn-container); border-color: transparent; }
 .save-chip[data-state="saving"] { padding-left: 10px; }
 .save-chip[hidden] { display: none; }
+/* Sample and Saving are words only here; under 600 px their icon (.narrow) is the compact indicator. Saving's turns,
+   unless the reader asks for less motion (then it stays still: the words in the status still say it). */
+.save-chip .narrow { display: none; }
+.save-chip[data-state="saving"] .narrow { animation: save-spin 1s linear infinite; }
+@keyframes save-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .save-chip .narrow { animation: none; } }
 .tools { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 4px; overflow-x: auto; scrollbar-width: none; }
 .tools::-webkit-scrollbar { display: none; }
 #edit-tools { display: contents; }
@@ -106,6 +112,9 @@
 
 /* ── Embedded: no bar and no settings; the corner buttons and the info box only ── */
 .embed .topbar, .embed .banner { display: none; }
+/* Embedded, secondary text takes the full text colour (tokens.css, --wge-muted), so size and weight tell a term from
+   its value. */
+.embed .info-cals dt, .embed .info-fields dt { font-size: 12px; font-weight: 500; }
 
 @media (max-width: 720px) {
   /* The arrow's room moves from the box to the text and the form, so the globe frame keeps the full width. */
@@ -120,9 +129,10 @@
   .fpanel { width: calc(100vw - 16px); }
   .topbar { gap: 8px; padding-left: 12px; padding-right: 8px; }
   .lead { gap: 8px; }
-  /* The chip keeps its icon; its words stay for screen readers and as its tooltip. */
-  .save-chip { padding: 2px; border-color: transparent; }
-  .save-chip[data-state="sample"], .save-chip[data-state="saving"] { display: none; }
+  /* The chip keeps only its icon, Sample and Saving included (role=status stays in the accessibility tree, so a save is
+     still announced); its words stay for screen readers and as its tooltip. */
+  .save-chip, .save-chip[data-state] { padding: 2px; border-color: transparent; }
+  .save-chip .narrow { display: block; }
   .save-chip .words, .editing .topbar h1 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .tools { gap: 6px; }
   /* Too narrow to sit beside the dates: the checkbox takes its own line. */
