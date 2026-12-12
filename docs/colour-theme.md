@@ -20,7 +20,8 @@ is no separate sun/moon button.
 - **The menu stays open** after a choice, so colours can be tried in turn; Escape, a click outside or Tab closes it.
 - **Keyboard:** the swatch is a button (Enter or Space opens the menu, the focus lands on the checked item); arrow keys,
   Home and End move between items (after a click on the colour well too: when the picker closes the focus is back on
-  Custom…); Tab, Escape or a click outside closes the menu and the focus goes back to the swatch. Items are
+  Custom…); Escape closes the menu and the focus goes back to the swatch; Tab closes it and moves on to the next
+  control; a click outside closes it. Items are
   `menuitemradio` with `aria-checked`; the swatch is named "Colour theme: <name>".
 - **Forced colours** (Windows high contrast): the swatch and the dots keep a ring and the ticks a system colour.
 - **Touch:** with a coarse pointer the swatch and every menu item are 44 px targets. The menu is at most 248 px wide,

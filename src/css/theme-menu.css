@@ -36,7 +36,8 @@
 /* Light / Dark / System: one outlined pill split in three, checked rather than pressed. */
 .theme-seg { display: flex; margin: 4px 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 999px; overflow: hidden; }
 .theme-menu .theme-mode { flex: 1 1 0; min-width: 0; gap: 4px; min-height: 36px; padding: 0; border: 0; border-left: 1px solid var(--md-sys-color-outline); border-radius: 0; background-color: transparent; color: var(--md-sys-color-on-surface); font-size: 13px; font-weight: 500; line-height: 18px; }
-.theme-menu .theme-mode:first-child { border-left: 0; }
+.theme-menu .theme-mode:first-child { border-left: 0; border-radius: 999px 0 0 999px; }
+.theme-menu .theme-mode:last-child { border-radius: 0 999px 999px 0; }
 .theme-menu .theme-mode:hover { background-image: var(--app-hover); }
 .theme-menu .theme-mode[aria-checked="true"] { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 
@@ -44,6 +45,7 @@
    ticks a system colour, so the button and the checked items stay visible. */
 @media (forced-colors: active) {
   .theme-swatch > .dot, .theme-item .dot { border: 2px solid ButtonText; }
+  .theme-menu { border: 1px solid CanvasText; }
   .theme-item[aria-checked="true"]::after, .theme-mode[aria-checked="true"]::before { forced-color-adjust: none; background: CanvasText; }
 }
 

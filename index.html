@@ -23,9 +23,10 @@
           var a = JSON.parse(localStorage.getItem("fantasy-timeline:accent") || "null"), h = /^#[0-9a-f]{6}$/, p = /^--(md-sys-color|app)-[a-z-]+$/;
           var ok = function (o) { if (!o || typeof o !== "object") return 0; var n = 0; for (var k in o) { if (!p.test(k) || typeof o[k] !== "string" || !h.test(o[k])) return 0; n++; } return n; };
           var n = a && typeof a.seed === "string" && h.test(a.seed) && ok(a.light);
-          if (n && n === ok(a.dark) && a.light["--md-sys-color-primary"] && a.light["--md-sys-color-on-primary"]) {
+          var same = n && n === ok(a.dark); if (same) for (var j in a.light) if (!(j in a.dark)) same = false;
+          if (same && a.light["--md-sys-color-primary"] && a.light["--md-sys-color-on-primary"]) {
             var v = a[r.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")];
-            for (var k in v) if (k in a.light && k in a.dark) r.style.setProperty(k, v[k]);
+            for (var k in v) r.style.setProperty(k, v[k]);
           }
         }
       } catch (e) {}
