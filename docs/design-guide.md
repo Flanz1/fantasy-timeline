@@ -29,8 +29,9 @@ timeline:
 - Where things sit here: page and timeline `surface`; top bar `surface-container`; the info box
   `surface-container-low` with an `outline-variant` hairline; boxes inside it and the corner buttons
   `surface-container-high`; menus `surface-container`.
-- Themes: light/dark follow the system; `[data-theme=light|dark]` on `<html>` overrides it (the sun/moon button in the
-  top bar, kept in this browser; choosing what the system already shows goes back to following the system).
+- Themes: light/dark follow the system; `[data-theme=light|dark]` on `<html>` overrides it (Light / Dark in the colour
+  theme menu, kept in this browser; System goes back to following the system). The same menu picks the accent colour
+  ([colour-theme.md](colour-theme.md)); embedded, none of it applies and the host page's colours win.
 - **The timeline canvas is UI**, so it follows the theme: it draws with `--ft-bg`, `--ft-on`, `--ft-muted`, `--ft-line`,
   `--ft-lane`, `--ft-accent` and `--ft-on-accent`, which `tokens.css` maps to the roles. **Event, era, track and
   category colours are data** and are never themed; text on a data colour is near-black or white, whichever reads
@@ -50,7 +51,8 @@ timeline:
 - **Outlined** (`.ghost`): the default for everything else.
 - **Text** (`.text`): low emphasis: More…, Cancel, Dismiss.
 - **Danger**: `ghost danger` (error text) in rows and forms; filled `danger` only in the confirm dialog.
-- Sizes: 40 px; 32 px in the top bar, the corner buttons and the edit form. State layers and the focus ring:
+- Sizes: 40 px; 32 px in the top bar (except the 40 px colour theme swatch, as on the wiki), the corner buttons and the
+  edit form. State layers and the focus ring:
   design-core.
 - **Pressed toggles** (Log scale) use `aria-pressed`, `secondary-container` and a tick, never the primary fill.
 - **Button rows** sit on one line. When there's no room, the row scrolls sideways inside itself; buttons never wrap
@@ -71,11 +73,11 @@ Timeline, event, era, track, category, calendar, info box, *Filter…*, *Show al
 On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner buttons, form fields, menus).
 
 ## The timeline page
-- Top bar: the timeline's name, the save chip, then the tools on the right: the sun/moon button and **Edit**. On
+- Top bar: the timeline's name, the save chip, then the tools on the right: the colour theme swatch and **Edit**. On
   the deployed site a reader sees **Sign in…** (outlined) instead of Edit; signed in, their username (a text button
   that opens a menu: People…, Sign out) sits before Edit.
-- When available, the colour swatch beside the sun/moon opens the presets, custom colour and mode choices.
-  Keep these choices in this browser. Hide the swatch while editing and in embeds.
+- The colour theme swatch (a round button showing the accent) opens the wiki's menu: the accent presets, Custom… and
+  Light / Dark / System. These choices are kept in this browser. No swatch while editing or in embeds.
 - Readers who can edit see the save state in the top bar. Saved has a tick. A failed save shows an exclamation
   mark and the reason on the error container. Unsaved changes use an exclamation mark on the warning container.
   Sample and Saving use words alone on wide screens. **At 600 px and below** every state has a compact icon,
@@ -103,7 +105,7 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
 
 ## Edit mode
 - Top bar: the name, the save chip, Undo, Redo (icon buttons, key in the tooltip, `aria-keyshortcuts`), **+ Event**,
-  **More…** (Export JSON, Import…, then Reset to sample…) and **Done**. No light/dark button while editing. Under
+  **More…** (Export JSON, Import…, then Reset to sample…) and **Done**. No colour theme swatch while editing. Under
   600 px the name is visually hidden. On the deployed site **Save** (tonal) sits before More…; it is disabled, with
   a title saying why, when there is nothing to save. Done stays the one filled button.
 - A hint bar at the bottom centre of the timeline names what is selected and the next step (light on dark in both

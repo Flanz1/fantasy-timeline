@@ -7,6 +7,7 @@ import html from "../index.html?raw";
 import css from "../src/css/tokens.css?raw";
 import {
   ACCENT_PROPERTIES,
+  accentCacheStale,
   accentCacheText,
   accentEmbedColours,
   accentName,
@@ -110,6 +111,20 @@ describe("what is kept in this browser", () => {
     expect(readAccentSeed('{"seed":"#036879","light":{"--md-sys-color-primary":"url(x)"}}')).toBe("#036879");
   });
 
+  it("calls a kept text stale unless it is exactly what its seed makes, so the page writes it again", () => {
+    const fresh = accentCacheText("#3f692b")!;
+    expect(accentCacheStale(null)).toBe(false);
+    expect(accentCacheStale(fresh)).toBe(false);
+    const c = JSON.parse(fresh);
+    delete c.dark["--md-sys-color-surface"];
+    expect(accentCacheStale(JSON.stringify(c))).toBe(true);
+    expect(accentCacheStale(JSON.stringify({ ...JSON.parse(fresh), light: { ...c.light, "--md-sys-color-primary": "#000000" } }))).toBe(true);
+    expect(accentCacheStale(JSON.stringify({ seed: "#3f692b" }))).toBe(true);
+    // Junk and the default spelled out are removed.
+    expect(accentCacheStale("not json")).toBe(true);
+    expect(accentCacheStale(JSON.stringify({ seed: DEFAULT_SEED, light: accentVars(DEFAULT_SEED, false), dark: accentVars(DEFAULT_SEED, true) }))).toBe(true);
+  });
+
   it("cleans cached roles to colour properties with #rrggbb values", () => {
     expect(
       cleanVars({ "--md-sys-color-primary": "#123456", "--app-ok": "#abcdef", "--md-sys-color-surface": "red", "--x": "#000000", color: "#000000", "--app-warn": "#123456; background: url(x)" }),
@@ -164,6 +179,27 @@ describe("index.html's inline script", () => {
     for (const raw of bad) expect(boot({ store: { "fantasy-timeline:accent": raw } }).props, raw).toEqual({});
     // A bad cache leaves the mode alone.
     expect(boot({ store: { "fantasy-timeline:accent": "not json", "fantasy-timeline:theme": "dark" } }).dataset.theme).toBe("dark");
+  });
+
+  it("paints only whole palettes: the same roles in both modes, primary and on-primary among them", () => {
+    const whole = JSON.parse(kept);
+    const without = (mode: "light" | "dark", name: string) => {
+      const c = JSON.parse(kept);
+      delete c[mode][name];
+      return JSON.stringify(c);
+    };
+    const partial = [
+      without("dark", "--md-sys-color-surface"),
+      without("light", "--md-sys-color-surface"),
+      JSON.stringify({ seed: whole.seed, light: { "--md-sys-color-primary": "#123456", "--md-sys-color-on-primary": "#ffffff" }, dark: { "--md-sys-color-primary": "#123456" } }),
+      JSON.stringify({ seed: whole.seed, light: { "--md-sys-color-surface": "#123456" }, dark: { "--md-sys-color-surface": "#123456" } }),
+      JSON.stringify({ seed: whole.seed, light: whole.light }),
+      JSON.stringify({ ...whole, dark: { ...whole.dark, "--md-sys-color-primary": "red" } }),
+    ];
+    for (const raw of partial) {
+      expect(boot({ store: { "fantasy-timeline:accent": raw } }).props, raw).toEqual({});
+      expect(boot({ dark: true, store: { "fantasy-timeline:accent": raw } }).props, raw).toEqual({});
+    }
   });
 
   it("paints no accent in a frame or with ?embed=1", () => {

@@ -73,6 +73,16 @@ export function readAccentSeed(raw: string | null): string | null {
   }
 }
 
+/**
+ * Whether the kept text needs writing again: it is there, but not exactly what accentCacheText makes for its seed (a
+ * palette missing a role or holding an odd value, roles from before a change to hct.ts, junk, the default spelled out).
+ * The page then keeps the fresh text (or removes it), so a stale cache repairs itself and index.html's inline script
+ * paints the right colours on the next visit.
+ */
+export function accentCacheStale(raw: string | null): boolean {
+  return raw !== null && raw !== accentCacheText(readAccentSeed(raw) ?? DEFAULT_SEED);
+}
+
 /** The roles from a cached value that are safe to set: known property names with #rrggbb values (what the inline script accepts). */
 export function cleanVars(v: unknown): Vars {
   const out: Vars = {};
