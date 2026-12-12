@@ -9405,6 +9405,43 @@
       "wiki": "Nation Entries/Subnautical Realms/Onar Despotate"
     },
     {
+      "id": "tibor-i",
+      "name": "Tibor I",
+      "start": "426PA",
+      "end": "475PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "summary": "Tibor I \"Strongarm\" was King of Gisvale from 460PA until his death in 475PA. He is remembered as one of the most legendary kings of his age, a heroic warrior and an accursed mage all at once.",
+      "fields": [
+        {
+          "label": "Born",
+          "value": "426PA"
+        },
+        {
+          "label": "Died",
+          "value": "475PA"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Gisvale"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Gisvale"
+        },
+        {
+          "label": "Culture",
+          "value": "Gismer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Gismar"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tibor I"
+    },
+    {
       "id": "proclamation-of-427",
       "name": "Proclamation of 427: Thorsten II binds Korsfall and its vassals to the rites of the Church, the du Jera of Dirneux refuse to honour it",
       "start": "427PA",
@@ -9611,6 +9648,43 @@
       "importance": 1,
       "summary": "The long journey took him through the southern edges of the cursed woods of Wermia; few kings of the Meadi ever made it.",
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol V#The Blessed King"
+    },
+    {
+      "id": "zoete-van-dir",
+      "name": "Zoete van Dir",
+      "start": "~440PA",
+      "end": "~495PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "summary": "Zoete van Dir was Queen of Weadland from 472PA until her death, the first woman to rule Weadland in her own right. She won the War of the Bulls only with the help of Tibor I of Gisvale.",
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 440PA"
+        },
+        {
+          "label": "Died",
+          "value": "c. 495PA"
+        },
+        {
+          "label": "Occupation",
+          "value": "Queen of Weadland"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Weadland"
+        },
+        {
+          "label": "Culture",
+          "value": "Weadi Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "van Dir"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Zoete van Dir"
     },
     {
       "id": "vihr-declares-the-remnants-of-wermia-de-jure-under-her",
@@ -10129,6 +10203,27 @@
       "summary": "Jorvi Freedom War begins. End of the Jorvi Freedom War, Jorvistan gains Independence."
     },
     {
+      "id": "war-of-the-bulls",
+      "name": "War of the Bulls",
+      "start": "467PA",
+      "end": "472PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 3,
+      "summary": "A war of succession in Weadland between the van Dir and the van Wout, two cadet branches of the House van Raal, after King Floris II died as the last of the main line. Tibor I of Gisvale decided it for Zoete van Dir, and it left the Weadi crown weakened for decades.",
+      "wiki": "Politics/Wars and Conflicts/War of the Bulls"
+    },
+    {
+      "id": "battle-of-olmentree",
+      "name": "Battle of Olmentree: Tibor I \"Strongarm\" of Gisvale defeats Medlan, takes Hadmar II hostage and wins his Lupine Cloak",
+      "start": "467PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "summary": "Tibor bested Hadmar II, Lord of Medlan, in personal combat, ending a short war between Gisvale and Medlan.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tibor I#Reign"
+    },
+    {
       "id": "death-of-siegmar-v-the-last-tree-the-last-of-the-house",
       "name": "Death of Siegmar V \"the last Tree\", the last of the House von Weide",
       "start": "469PA",
@@ -10213,6 +10308,17 @@
       "wiki": "Dramatis Personae/Religious Figures/Historical/Adzul I"
     },
     {
+      "id": "tibor-i-allies-with-zoete-van-dir",
+      "name": "Tibor I \"Strongarm\" of Gisvale allies with Zoete van Dir, betrothing his daughter Sabina to her son Gjisbrecht",
+      "start": "471PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "parent": "war-of-the-bulls",
+      "summary": "The alliance brought Gisvale into the War of the Bulls, and Tibor marched north along the Ostor to relieve Zoete at Laakburg.",
+      "wiki": "Politics/Wars and Conflicts/War of the Bulls#Course of the War"
+    },
+    {
       "id": "kastock-and-the-jarls-of-the-eastern-shore-of-melmers",
       "name": "Kastock and the jarls of the eastern shore of Melmers Bay swear to Valund Baeling",
       "start": "472PA",
@@ -10220,6 +10326,28 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Nation Entries/Nations of Ilrakhan/Trykkerogi Nations/Bykmali Nations/Baeling"
+    },
+    {
+      "id": "battle-of-grisden-fields",
+      "name": "Tibor I \"Strongarm\" relieves Laakburg and defeats the van Wout at Sorfeld and Grisden Fields, where Gerrit van Wout falls",
+      "start": "472PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "parent": "war-of-the-bulls",
+      "summary": "Tibor led the armies of the van Dir against Albrecht van Rigond at Sorfeld and then against Gerrit van Wout in the final battle north of Schipwig.",
+      "wiki": "Politics/Wars and Conflicts/War of the Bulls#Course of the War"
+    },
+    {
+      "id": "zoete-van-dir-is-confirmed-queen-of-weadland",
+      "name": "Zoete van Dir is confirmed as the first Queen of Weadland",
+      "start": "472PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "parent": "war-of-the-bulls",
+      "summary": "Hubrecht van Wout swore allegiance to Zoete, the first queen to rule Weadland in her own right.",
+      "wiki": "Politics/Wars and Conflicts/War of the Bulls#Aftermath and Legacy"
     },
     {
       "id": "siege-of-sulbra-kol",
@@ -10231,6 +10359,16 @@
       "importance": 2,
       "summary": "Siege of Sulbra-Kol begins. Siege of Sulbra-Kol ends.",
       "wiki": "Nation Entries/Underland Realms/Dwarven/Sulbra-Kol"
+    },
+    {
+      "id": "death-of-tibor-i",
+      "name": "Death of Tibor I \"Strongarm\" of Gisvale, consumed by the curse later known as the Red Bane",
+      "start": "475PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "He left three daughters and no son, and his eldest daughter succeeded him as Marlina I.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tibor I#Death, Succession and Legacy"
     },
     {
       "id": "marlina-i-the-white-lady-becomes-queen-of-gisvale",
@@ -10693,6 +10831,16 @@
       "wiki": "Nation Entries/Historical Realms/Nirydia/Amurez"
     },
     {
+      "id": "death-of-zoete-van-dir",
+      "name": "Death of Zoete van Dir, Queen of Weadland, her son Gjisbrecht becomes King",
+      "start": "495PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "Gjisbrecht inherited a realm left weakened by the War of the Bulls.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Zoete van Dir#Death, Succession and Legacy"
+    },
+    {
       "id": "red-pestilence-spreads-throughout-ilrakhan",
       "name": "Red Pestilence spreads throughout Ilrakhan",
       "start": "496PA",
@@ -10745,7 +10893,7 @@
     },
     {
       "id": "the-royal-court-of-weadland-moves-to-grisden-where-it",
-      "name": "The royal court of Weadland moves to Grisden, where it stays until the Baeling conquest",
+      "name": "King Gjisbrecht moves the royal court of Weadland and the Golden Chair to Grisden, where they stay until the Baeling conquest",
       "start": "499PA",
       "track": "ilrakhan",
       "category": "politics",
