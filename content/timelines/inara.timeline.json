@@ -310,13 +310,13 @@
     },
     {
       "id": "inara-and-palam-form",
-      "name": "Inara and Palam form",
+      "name": "Inara forms",
       "start": "~4550M BA",
       "track": "world",
       "category": "sky",
       "importance": 4,
-      "summary": "The Planet Inara forms in the outer disc, and Palam beyond it.",
-      "wiki": "Cosmology/Planets/Globus"
+      "summary": "The Planet Inara forms in the outer disc.",
+      "wiki": "Cosmology/Planets/Inara"
     },
     {
       "id": "luna-major-gathers",
@@ -336,7 +336,7 @@
       "category": "sky",
       "importance": 2,
       "summary": "The crust of Inara cools, and its first seas condense from the steam of the young world, swelled by water from icy bodies falling in from the outer disc.",
-      "wiki": "Cosmology/Planets/Globus"
+      "wiki": "Cosmology/Planets/Inara"
     },
     {
       "id": "the-sun-strips-thecla-of-its-air",
@@ -496,7 +496,7 @@
       "category": "sky",
       "importance": 1,
       "summary": "The north and south poles of the magnetic field trade places.",
-      "wiki": "Cosmology/Planets/Globus#The Magnetic Field"
+      "wiki": "Cosmology/Planets/Inara#The Magnetic Field"
     },
     {
       "id": "likely-evolution-of-the-purman-in-southern-behera",
@@ -598,7 +598,7 @@
     },
     {
       "id": "humans-can-be-found-everywhere-in-inara-colonization-of",
-      "name": "Humans can be found everywhere in Inara, colonization of the Hykmar, Zefellis and Sirenna.",
+      "name": "Humans can be found everywhere in Nirakhera, colonization of the Hykmar, Zefellis and Sirenna.",
       "start": "40000BA",
       "track": "seas",
       "category": "peoples",
@@ -6699,7 +6699,7 @@
       "track": "ilrakhan",
       "category": "person",
       "importance": 1,
-      "summary": "Ralzig was an Urien Minister of the Gethric Church and the author of the Ordered Heavens, the book that gave the west its classical picture of the sky. In Ralzig's geocentric Cosmology the Globus stands still at the centre of all things and everything else turns about it. For close to six centuries it was the account of the heavens taught in the schools of the west, and in the schools of the Church it is taught still.",
+      "summary": "Ralzig was an Urien Minister of the Gethric Church and the author of the Ordered Heavens, the book that gave the west its classical picture of the sky. In Ralzig's geocentric Cosmology Inara stands still at the centre of all things and everything else turns about it. For close to six centuries it was the account of the heavens taught in the schools of the west, and in the schools of the Church it is taught still.",
       "fields": [
         {
           "label": "Born",
@@ -7277,7 +7277,7 @@
     },
     {
       "id": "ralzig-a-gethric-minister-writes-the-ordered-heavens",
-      "name": "Ralzig, a Gethric Minister, writes the Ordered Heavens, the Globus-centred Cosmology that will hold the schools of the west for nearly six centuries",
+      "name": "Ralzig, a Gethric Minister, writes the Ordered Heavens, the Inara-centred Cosmology that will hold the schools of the west for nearly six centuries",
       "start": "328PA",
       "track": "ilrakhan",
       "category": "faith",
@@ -9751,7 +9751,7 @@
       "track": "ilrakhan",
       "category": "person",
       "importance": 2,
-      "summary": "Gahenna of Jiravid was a Beheran astronomer and the first known to set down that the Globus is not at rest but travels around the Sun. Her book, On the Wheeling of the Globus, was written about 497PA and was ignored in her lifetime and for almost four centuries afterwards.",
+      "summary": "Gahenna of Jiravid was a Beheran astronomer and the first known to set down that Inara is not at rest but travels around the Sun. Her book, On the Wheeling of the Globus, was written about 497PA and was ignored in her lifetime and for almost four centuries afterwards.",
       "fields": [
         {
           "label": "Born",
@@ -10711,7 +10711,7 @@
     },
     {
       "id": "gahenna-of-jiravid-writes-on-the-wheeling-of-the-globus",
-      "name": "Gahenna of Jiravid writes On the Wheeling of the Globus, the first known account of a Globus that circles the Sun, which finds no following",
+      "name": "Gahenna of Jiravid writes On the Wheeling of the Globus, the first known account of a world that circles the Sun, which finds no following",
       "start": "497PA",
       "track": "world",
       "category": "learning",
