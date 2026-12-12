@@ -64,7 +64,7 @@ const mayEdit = () => session.mayEdit(online);
 
 // ---- theme (src/page/theme.ts) ------------------------------------------------
 
-const { refreshThemeButton, wireThemeButton, wireHostTheme } = setupTheme();
+const { wireThemeMenu, wireHostTheme } = setupTheme();
 
 // ---- the page ----------------------------------------------------------------
 
@@ -152,7 +152,7 @@ function refreshTools(): void {
   $("edit").className = docState.editing ? "" : "tonal";
   $("edit").hidden = !mayEdit();
   $("edit-tools").hidden = !docState.editing;
-  $("theme").hidden = docState.editing;
+  $("theme-swatch").hidden = docState.editing;
   // Online: Sign in… for a reader, the account menu once signed in, and Save while editing.
   $("signin").hidden = !online || !!session.who || docState.editing;
   const account = $("account");
@@ -195,7 +195,6 @@ function showBanner(message: string): void {
 view.showEras = params.get("eras") !== "0" && docState.doc.view?.eraStrip?.show !== false;
 view.setDoc(docState.doc);
 setSaveState(loaded.state);
-refreshThemeButton();
 const scale = params.get("scale");
 if (scale === "log" || scale === "linear") view.setScale(scale);
 
@@ -243,7 +242,7 @@ $("add").onclick = () => editor.addEventInView();
 $("banner-close").onclick = () => ($("banner").hidden = true);
 wireMenu($<HTMLButtonElement>("more"), $("more-menu"));
 
-wireThemeButton(view);
+wireThemeMenu(view);
 
 $("export").onclick = () => {
   const blob = new Blob([JSON.stringify(docState.doc, null, 2) + "\n"], { type: "application/json" });

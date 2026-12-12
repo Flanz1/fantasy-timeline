@@ -1,4 +1,4 @@
-// Light/dark theme: the page's own button and system following, the colour theme menu (src/page/accent.ts), and the
+// Light/dark theme: system following and the colour theme menu's Light / Dark / System (src/page/accent.ts), and the
 // embedded host-page colours (globe embed rules).
 // setupTheme() runs where the theme code used to sit in main.ts; its wire functions run where the handlers used to.
 
@@ -6,13 +6,12 @@ import { tryStorage } from "../core/storage";
 import { accentEmbedColours } from "../shared/accent";
 import { parseThemeMessage, themeParams, themeVars } from "../shared/embed-theme";
 import { frameOrigin, hostColours, themeMessage } from "../shared/theme-forward";
-import { setIcon } from "../ui/icons";
 import type { TimelineView } from "../view/timeline";
 import { createAccent, type Mode } from "./accent";
 import { $, embedded, root, THEME_STORE } from "./env";
 
 export function setupTheme() {
-  // The page itself: light or dark follows the system, the sun/moon button or the colour menu overrides it, ?theme= pins
+  // The page itself: light or dark follows the system, the colour theme menu's Light / Dark overrides it, ?theme= pins
   // it for one visit. The accent colour is this browser's choice (src/page/accent.ts).
   // Embedded: the globe embed's rules (see shared/embed-theme.ts), and no choice of this browser's applies.
   // index.html has already set the first value of either.
@@ -41,15 +40,6 @@ export function setupTheme() {
   const accent = embedded ? null : createAccent();
   accent?.paint(shownTheme() === "dark");
 
-  function refreshThemeButton(): void {
-    const next = shownTheme() === "dark" ? "light" : "dark";
-    const label = `Switch to ${next} theme`;
-    const button = $("theme");
-    setIcon(button, next === "dark" ? "moon" : "sun");
-    button.setAttribute("aria-label", label);
-    button.title = label;
-  }
-
   /** Sets the mode ("system" follows it) and keeps it in this browser; without storage it lasts for this visit. */
   function setMode(mode: Mode): void {
     if (mode === "system") delete root.dataset.theme;
@@ -61,19 +51,12 @@ export function setupTheme() {
   function themeChanged(view: TimelineView): void {
     accent?.paint(shownTheme() === "dark");
     accent?.sync();
-    if (!embedded) refreshThemeButton();
     view.refreshTheme();
     tellGlobes();
   }
 
-  /** The sun/moon button and, beside it, the colour theme menu. */
-  function wireThemeButton(view: TimelineView): void {
-    $("theme").onclick = () => {
-      const next = shownTheme() === "dark" ? "light" : "dark";
-      // Choosing what the system already shows means "follow the system" again.
-      setMode(next === (systemDark.matches ? "dark" : "light") ? "system" : next);
-      themeChanged(view);
-    };
+  /** The colour theme menu: the round swatch in the top bar, the accent colour and Light / Dark / System. */
+  function wireThemeMenu(view: TimelineView): void {
     accent?.wireMenu($<HTMLButtonElement>("theme-swatch"), $("theme-menu"), {
       dark: () => shownTheme() === "dark",
       mode: chosenMode,
@@ -153,5 +136,5 @@ export function setupTheme() {
     systemDark.addEventListener("change", () => themeChanged(view));
   }
 
-  return { refreshThemeButton, wireThemeButton, wireHostTheme };
+  return { wireThemeMenu, wireHostTheme };
 }

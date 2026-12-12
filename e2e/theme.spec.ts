@@ -2,7 +2,7 @@
 // kept in this browser, painted before the first frame, passed on to a globe in the info box, and never in an embed.
 
 import { expect, test, type Page } from "@playwright/test";
-import { accentVars, DEFAULT_SEED, PRESETS } from "../src/shared/accent";
+import { accentCacheText, accentVars, DEFAULT_SEED, PRESETS } from "../src/shared/accent";
 import { schemeFromSeed } from "../src/shared/hct";
 import { open } from "./helpers";
 
@@ -24,6 +24,33 @@ const rgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i
 const swatch = (page: Page) => page.locator("#theme-swatch");
 const menu = (page: Page) => page.locator("#theme-menu");
 const item = (page: Page, name: string) => menu(page).getByRole("menuitemradio", { name, exact: true });
+
+test("one round swatch opens the wiki's menu: Accent colour, the presets, Custom…, then Mode", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  const errors = await open(page);
+  // No separate sun/moon button: the mode is in the menu.
+  await expect(page.locator("#theme")).toHaveCount(0);
+  await expect(page.locator(".topbar").getByRole("button", { name: /theme/i })).toHaveCount(1);
+  const s = (await swatch(page).boundingBox())!;
+  expect(Math.round(s.width)).toBe(40);
+  expect(Math.round(s.height)).toBe(40);
+  await expect(swatch(page)).toHaveCSS("border-radius", "50%");
+
+  await swatch(page).click();
+  await expect(menu(page).locator(".theme-head")).toHaveText([/accent colour/i, /mode/i]);
+  const accents = menu(page).getByRole("group", { name: "Accent colour" });
+  await expect(accents.getByRole("menuitemradio")).toHaveText([...PRESETS.map((p) => p.name), "Custom…"]);
+  await expect(accents.locator(".dot")).toHaveCount(PRESETS.length);
+  await expect(menu(page).getByRole("group", { name: "Mode" }).getByRole("menuitemradio")).toHaveText(["Light", "Dark", "System"]);
+  // Checked: the tonal fill and the tick (never colour alone); unchecked: neither.
+  const fill = rgb(await role(page, "--md-sys-color-secondary-container"));
+  await expect(item(page, "Rosé Pine")).toHaveCSS("background-color", fill);
+  expect(await item(page, "Rosé Pine").evaluate((el) => getComputedStyle(el, "::after").content)).toBe('""');
+  expect(await item(page, "Gold").evaluate((el) => getComputedStyle(el, "::after").content)).toBe("none");
+  await expect(item(page, "System")).toHaveCSS("background-color", fill);
+  await expect(item(page, "Light")).not.toHaveCSS("background-color", fill);
+  expect(errors).toEqual([]);
+});
 
 test("the menu works from the keyboard and paints the page, the canvas included", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
@@ -70,7 +97,7 @@ test("the menu works from the keyboard and paints the page, the canvas included"
   expect(errors).toEqual([]);
 });
 
-test("Light / Dark / System set the mode, beside the sun/moon button, and the accent follows it", async ({ page }) => {
+test("Light / Dark / System set the mode, and the accent follows it", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   const errors = await open(page);
   await swatch(page).click();
@@ -88,13 +115,14 @@ test("Light / Dark / System set the mode, beside the sun/moon button, and the ac
   expect(await keptMode(page)).toBeNull();
   await expect.poll(() => primary(page)).toBe(schemeFromSeed(seedOf("Sea"), false).primary);
 
-  // The sun/moon button still flips the mode, and the menu shows what it chose.
-  await page.keyboard.press("Escape");
-  await page.locator("#theme").click();
-  await expect(html).toHaveAttribute("data-theme", "dark");
+  // Light, even when the system shows light already, is kept; the menu shows it after a reload.
+  await item(page, "Light").click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  expect(await keptMode(page)).toBe("light");
+  await page.reload();
   await swatch(page).click();
-  await expect(item(page, "Dark")).toHaveAttribute("aria-checked", "true");
-  await expect.poll(() => primary(page)).toBe(schemeFromSeed(seedOf("Sea"), true).primary);
+  await expect(item(page, "Light")).toHaveAttribute("aria-checked", "true");
+  await expect(item(page, "System")).toHaveAttribute("aria-checked", "false");
 
   // Following the system, the accent switches with it.
   await item(page, "System").click();
@@ -134,6 +162,12 @@ test("Custom… follows the colour picker live and keeps the colour", async ({ p
   await expect(well).toHaveAttribute("data-clicks", "2");
   await page.keyboard.press("ArrowDown");
   await expect(item(page, "Light")).toBeFocused();
+  // When the picker closes, the focus is back on Custom… and the arrow keys carry on from it.
+  await item(page, "Gold").focus();
+  await well.evaluate((el: HTMLInputElement) => el.dispatchEvent(new Event("change", { bubbles: true })));
+  await expect(custom).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(item(page, "Sand")).toBeFocused();
   expect(errors).toEqual([]);
 });
 
@@ -159,6 +193,8 @@ test("a kept value that isn't a colour theme changes nothing", async ({ page }) 
   // #000000 is a valid seed, so the page works its scheme out again; the cached values themselves never reach a style.
   expect(await primary(page)).toBe(schemeFromSeed("#000000", false).primary);
   expect(await page.evaluate(() => document.documentElement.style.getPropertyValue("--x"))).toBe("");
+  // The broken palettes are written again from the seed, so the next first paint is right.
+  expect(await kept(page)).toBe(accentCacheText("#000000"));
   expect(errors).toEqual([]);
 
   await page.addInitScript((k) => localStorage.setItem(k, "{not json"), ACCENT_KEY);
@@ -188,14 +224,12 @@ test("embedded, there is no menu and no kept colour applies", async ({ page }) =
   expect(errors).toEqual([]);
 });
 
-test("edit mode hides the menu with the sun/moon button, and Done brings both back", async ({ page }) => {
+test("edit mode hides the swatch, and Done brings it back", async ({ page }) => {
   const errors = await open(page);
   await page.locator("#edit").click();
   await expect(swatch(page)).toBeHidden();
-  await expect(page.locator("#theme")).toBeHidden();
   await page.locator("#edit").click();
   await expect(swatch(page)).toBeVisible();
-  await expect(page.locator("#theme")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

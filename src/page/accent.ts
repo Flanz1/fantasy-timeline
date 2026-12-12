@@ -5,7 +5,7 @@
 // to the globes in the info box (src/page/theme.ts). Not built when embedded: the page around the frame sets the colours.
 
 import { tryStorage } from "../core/storage";
-import { ACCENT_PROPERTIES, accentCacheText, accentName, accentVars, DEFAULT_SEED, isSeed, PRESETS, readAccentSeed } from "../shared/accent";
+import { ACCENT_PROPERTIES, accentCacheStale, accentCacheText, accentName, accentVars, DEFAULT_SEED, isSeed, PRESETS, readAccentSeed } from "../shared/accent";
 import { schemeFromSeed } from "../shared/hct";
 import { ACCENT_STORE, root } from "./env";
 
@@ -38,7 +38,8 @@ export interface Accent {
 
 export function createAccent(): Accent {
   // Only the seed is read back; the roles are worked out again, so a stale or edited cache can't set anything else.
-  let seed = tryStorage(() => readAccentSeed(localStorage.getItem(ACCENT_STORE)), null) ?? DEFAULT_SEED;
+  const kept = tryStorage(() => localStorage.getItem(ACCENT_STORE), null);
+  let seed = readAccentSeed(kept) ?? DEFAULT_SEED;
   let hooks: ModeHooks | null = null;
   let syncMenu = () => {};
   let storeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -100,11 +101,13 @@ export function createAccent(): Accent {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => choose(well.value.toLowerCase(), true));
     });
-    // The picker closed (or a value was typed): paint it if the last frame hasn't, and keep it now.
+    // The picker closed (or a value was typed): paint it if the last frame hasn't, keep it now, and put the focus back
+    // on the row, so the arrow keys carry on from Custom….
     well.addEventListener("change", () => {
       cancelAnimationFrame(frame);
       choose(well.value.toLowerCase(), true);
       store();
+      if (menu.matches(":popover-open")) custom.focus();
     });
     const custom = el("label", { class: "theme-item theme-custom", role: "menuitemradio", tabindex: "0" }, "Custom…", well);
     // A pointer click on the label can focus its native input. Keep arrow navigation on the row.
@@ -167,7 +170,8 @@ export function createAccent(): Accent {
     });
     menu.addEventListener("keydown", (ev) => {
       const live = items();
-      const at = live.indexOf(document.activeElement as HTMLElement);
+      // The item holding the focus, or holding the focused colour well (Custom…, after a click on the well).
+      const at = live.indexOf(document.activeElement?.closest<HTMLElement>('[role="menuitemradio"]') as HTMLElement);
       const go = (n: number) => {
         ev.preventDefault();
         live[(n + live.length) % live.length]?.focus();
@@ -180,6 +184,10 @@ export function createAccent(): Accent {
     });
     syncMenu();
   }
+
+  // A kept palette that isn't exactly the seed's (incomplete, edited, from an older hct.ts) is written again now, so the
+  // next first paint is right too.
+  if (accentCacheStale(kept)) store();
 
   return {
     get seed() {

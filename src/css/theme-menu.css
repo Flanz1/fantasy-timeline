@@ -1,41 +1,55 @@
-/* The colour theme menu (src/page/accent.ts): the round swatch beside the sun/moon button and its popover menu, the
-   accent presets, Custom… and Light / Dark / System. The editor's look (world-globe-embed src/admin/css/shell.css
-   .theme-*), in this page's tokens. Loaded after app.css. Not shown while editing (the sun/moon button hides then too)
-   or embedded (no top bar). */
-.theme-swatch .dot, .theme-item .dot { width: 18px; height: 18px; border-radius: 50%; display: inline-block; flex: none; }
-/* The current primary, with a ring so a pale accent still shows on a pale bar. */
-.theme-swatch .dot { background: var(--md-sys-color-primary); box-shadow: 0 0 0 2px var(--md-sys-color-surface-container), 0 0 0 3px var(--md-sys-color-outline); }
-.theme-swatch[aria-expanded="true"] { background-color: var(--md-sys-color-secondary-container); border-color: transparent; }
+/* The colour theme menu (src/page/accent.ts): the round swatch in the top bar and its popover menu, the accent presets,
+   Custom… and Light / Dark / System. The wiki's look (Garmeley .quartz-plugins/wiki-theme/src/style.css .wiki-theme-*),
+   in this page's tokens. Loaded after app.css. Not shown while editing or embedded (no top bar). */
+
+/* The swatch: a 40 px round button (the wiki's size, the one exception to the top bar's 32 px), no outline, showing the
+   accent. A hairline keeps a pale accent visible on the pale bar. */
+.topbar .theme-swatch { width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background-color: transparent; color: var(--md-sys-color-on-surface); }
+.topbar .theme-swatch[aria-expanded="true"] { background-color: var(--md-sys-color-secondary-container); }
+.theme-swatch > .dot { width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--md-sys-color-primary); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent); }
 .editing .theme-swatch { display: none; }
 
-.theme-menu { position: fixed; inset: auto; margin: 0; width: 248px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 72px); overflow: auto; overscroll-behavior: contain; padding: 4px 0; border: 0; border-radius: 12px; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); box-shadow: var(--app-shadow); }
+/* The menu: surface-container, 8 px radius, as every menu here (docs/design-guide.md). */
+.theme-menu { position: fixed; inset: auto; margin: 0; width: 248px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 72px); overflow: auto; overscroll-behavior: contain; padding: 8px 0; border: 0; border-radius: 8px; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); box-shadow: var(--app-shadow); font-size: 14px; }
 .theme-menu:popover-open { display: flex; flex-direction: column; }
-.theme-head { padding: 8px 16px 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
-.theme-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; margin: 0; padding: 0 16px; border: 0; border-radius: 0; justify-content: flex-start; font-size: 14px; font-weight: 400; line-height: 20px; text-align: left; background-color: transparent; color: var(--md-sys-color-on-surface); cursor: pointer; }
-.theme-item:hover { background-image: var(--app-hover); }
-.theme-item:focus-visible, .theme-mode:focus-visible { outline-offset: -2px; }
-.theme-item:focus-visible { background-image: var(--app-press); }
-/* Checked: a tick at the end, never colour alone. */
-.theme-item[aria-checked="true"]::after { content: ""; margin-left: auto; width: 16px; height: 16px; flex: none; background: currentColor; -webkit-mask: var(--app-tick) center / contain no-repeat; mask: var(--app-tick) center / contain no-repeat; }
-/* Custom… lines up with the names beside the dots; the colour well sits on the right, the tick after it. */
-.theme-custom { display: flex; padding-left: 46px; }
-.theme-custom input[type=color] { margin: 0 0 0 auto; width: 36px; height: 28px; padding: 2px; border-radius: 8px; cursor: pointer; }
-.theme-custom[aria-checked="true"]::after { margin-left: 8px; }
+.theme-head { padding: 10px 16px 4px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
 
-/* Light / Dark / System: a segmented row of menu items, checked rather than pressed (the look of a pressed toggle). */
-.theme-seg { display: flex; margin: 4px 16px 8px; }
-.theme-mode { flex: 1; min-width: 0; min-height: 32px; padding: 0 8px; border-radius: 0; font-size: 13px; line-height: 18px; background-color: transparent; color: var(--md-sys-color-on-surface); border-color: var(--md-sys-color-outline); }
-.theme-mode + .theme-mode { margin-left: -1px; }
-.theme-mode:first-child { border-radius: 16px 0 0 16px; }
-.theme-mode:last-child { border-radius: 0 16px 16px 0; }
-.theme-mode[aria-checked="true"] { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-.theme-mode[aria-checked="true"]::before { content: ""; width: 14px; height: 14px; flex: none; margin-left: -2px; background: currentColor; -webkit-mask: var(--app-tick) center / contain no-repeat; mask: var(--app-tick) center / contain no-repeat; }
+.theme-menu .theme-item { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 40px; margin: 0; padding: 0 16px; border: 0; border-radius: 0; font-size: 14px; font-weight: 400; line-height: 20px; text-align: left; background-color: transparent; color: var(--md-sys-color-on-surface); cursor: pointer; }
+.theme-menu .theme-item:hover { background-image: var(--app-hover); }
+.theme-menu .theme-item:focus-visible, .theme-menu .theme-mode:focus-visible { outline-offset: -2px; background-image: var(--app-hover); }
+/* Checked: the tonal fill and a tick at the end, never colour alone. */
+.theme-menu .theme-item[aria-checked="true"] { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-weight: 600; }
+.theme-item[aria-checked="true"]::after, .theme-mode[aria-checked="true"]::before { content: ""; width: 16px; height: 16px; flex: none; background: currentColor; -webkit-mask: var(--app-tick) center / contain no-repeat; mask: var(--app-tick) center / contain no-repeat; }
+.theme-item[aria-checked="true"]::after { margin-left: auto; }
+/* Each preset's dot, with a hairline so a pale primary still shows on the menu. */
+.theme-item .dot { width: 18px; height: 18px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2); }
 
-/* Touch: 44 px targets, the menu items included. (The swatch is a top-bar icon button: base.css already makes it 44 px.) */
-@media (pointer: coarse) {
-  .theme-item, .theme-mode { min-height: 44px; }
-  .theme-custom input[type=color] { height: 32px; }
+/* Custom…: the label lines up with the preset names; the colour well (the current accent) sits on the right, the tick
+   after it when checked. */
+.theme-menu .theme-custom { padding-left: 46px; }
+.theme-custom input[type=color] { margin: 0 0 0 auto; width: 36px; height: 28px; padding: 2px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; background: var(--md-sys-color-surface-container-high); cursor: pointer; }
+.theme-custom input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+.theme-custom input[type=color]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.theme-custom input[type=color]::-moz-color-swatch { border: 0; border-radius: 5px; }
+.theme-custom[aria-checked="true"]::after { margin-left: 0; }
+
+/* Light / Dark / System: one outlined pill split in three, checked rather than pressed. */
+.theme-seg { display: flex; margin: 4px 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 999px; overflow: hidden; }
+.theme-menu .theme-mode { flex: 1 1 0; min-width: 0; gap: 4px; min-height: 36px; padding: 0; border: 0; border-left: 1px solid var(--md-sys-color-outline); border-radius: 0; background-color: transparent; color: var(--md-sys-color-on-surface); font-size: 13px; font-weight: 500; line-height: 18px; }
+.theme-menu .theme-mode:first-child { border-left: 0; }
+.theme-menu .theme-mode:hover { background-image: var(--app-hover); }
+.theme-menu .theme-mode[aria-checked="true"] { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
+/* Forced colours (Windows high contrast) drop backgrounds and box-shadows: the swatch and the dots keep a ring and the
+   ticks a system colour, so the button and the checked items stay visible. */
+@media (forced-colors: active) {
+  .theme-swatch > .dot, .theme-item .dot { border: 2px solid ButtonText; }
+  .theme-item[aria-checked="true"]::after, .theme-mode[aria-checked="true"]::before { forced-color-adjust: none; background: CanvasText; }
 }
-@media (max-width: 600px) {
-  .theme-mode { padding: 0 4px; }
+
+/* Touch: 44 px targets, the swatch and the menu items included. */
+@media (pointer: coarse) {
+  .topbar .theme-swatch { width: 44px; min-height: 44px; }
+  .theme-menu .theme-item, .theme-menu .theme-mode { min-height: 44px; }
+  .theme-custom input[type=color] { height: 32px; }
 }

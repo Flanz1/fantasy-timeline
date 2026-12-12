@@ -16,11 +16,17 @@
         } else {
           t = t || localStorage.getItem("fantasy-timeline:theme");
           if (t === "light" || t === "dark") r.dataset.theme = t;
-          // The accent colour chosen in this browser (src/page/accent.ts keeps every role for both modes): only colour
-          // roles with #rrggbb values are set, anything else in storage is ignored and the default colours stand.
-          var a = JSON.parse(localStorage.getItem("fantasy-timeline:accent") || "null");
-          var v = a && /^#[0-9a-f]{6}$/.test(a.seed) && a[r.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")];
-          if (v && typeof v === "object") for (var k in v) if (/^--(md-sys-color|app)-[a-z-]+$/.test(k) && /^#[0-9a-f]{6}$/.test(v[k])) r.style.setProperty(k, v[k]);
+          // The accent colour chosen in this browser (src/page/accent.ts keeps every role for both modes), painted only
+          // when both palettes look whole: the same colour roles in each, every value #rrggbb, primary and on-primary
+          // among them. Anything else in storage is ignored and the default colours stand; the page then makes the
+          // palettes again from the seed and keeps them, so a stale or broken one repairs itself.
+          var a = JSON.parse(localStorage.getItem("fantasy-timeline:accent") || "null"), h = /^#[0-9a-f]{6}$/, p = /^--(md-sys-color|app)-[a-z-]+$/;
+          var ok = function (o) { if (!o || typeof o !== "object") return 0; var n = 0; for (var k in o) { if (!p.test(k) || typeof o[k] !== "string" || !h.test(o[k])) return 0; n++; } return n; };
+          var n = a && typeof a.seed === "string" && h.test(a.seed) && ok(a.light);
+          if (n && n === ok(a.dark) && a.light["--md-sys-color-primary"] && a.light["--md-sys-color-on-primary"]) {
+            var v = a[r.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")];
+            for (var k in v) if (k in a.light && k in a.dark) r.style.setProperty(k, v[k]);
+          }
         }
       } catch (e) {}
     </script>
@@ -44,8 +50,7 @@
             <button class="tonal" id="save" type="button" hidden>Save</button>
             <button class="text" id="more" type="button" popovertarget="more-menu" aria-haspopup="menu" aria-expanded="false">More…</button>
           </span>
-          <button class="ghost icon" id="theme" type="button" data-icon="moon" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
-          <button class="ghost icon theme-swatch" id="theme-swatch" type="button" popovertarget="theme-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Colour theme" title="Colour theme"><span class="dot"></span></button>
+          <button class="theme-swatch" id="theme-swatch" type="button" popovertarget="theme-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Colour theme" title="Colour theme"><span class="dot"></span></button>
           <button class="text" id="account" type="button" popovertarget="account-menu" aria-haspopup="menu" aria-expanded="false" hidden></button>
           <button class="ghost" id="signin" type="button" hidden>Sign in…</button>
           <button class="tonal" id="edit" type="button">Edit</button>
