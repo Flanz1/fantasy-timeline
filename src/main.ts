@@ -18,12 +18,12 @@ import { wireFilter } from "./ui/filter";
 import { wireLegend } from "./ui/legend";
 import { fillIcons, icon, setIcon } from "./ui/icons";
 import { wireMenu } from "./ui/menu";
+import { wireThemeMenu } from "./ui/theme-menu";
 import { peopleDialog } from "./ui/people";
 import { hideSnackbar, showSnackbar } from "./ui/snackbar";
 import { renderInfo } from "./view/infobox";
 import { TimelineView, type Selection } from "./view/timeline";
 
-const THEME_STORE = "fantasy-timeline:theme";
 const INFO_STORE = "fantasy-timeline:infobox";
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const root = document.documentElement;
@@ -138,8 +138,9 @@ let missingShown = false;
 const mayEdit = () => !online || (!!me && (me.owner || me.permissions.includes("edit")));
 
 // ---- theme -------------------------------------------------------------------
-// The page itself: light or dark follows the system, the sun/moon button overrides it, ?theme= pins it for one visit.
-// Embedded: the globe embed's rules (see ui/embed-theme.ts). index.html has already set the first value of either.
+// The page itself: the colour theme menu (ui/theme-menu.ts, as on the wiki) chooses the accent and Light / Dark /
+// System; ?theme= pins the mode for one visit. Embedded: the globe embed's rules (see ui/embed-theme.ts), and the page
+// around the frame wins over anything saved here. index.html has already set the first value of either.
 
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
 const urlTheme = themeParams(location.search);
@@ -153,20 +154,10 @@ function setVars(vars: Record<string, string>): void {
 if (embedded) {
   delete root.dataset.theme;
   root.dataset.wgeTheme = urlTheme.theme ?? "auto";
+  // The saved accent is the page's, not an embed's: index.html never paints it in a frame, and nothing else does.
   setVars(themeVars(urlTheme.colours));
 } else if (urlTheme.theme === "light" || urlTheme.theme === "dark") {
   root.dataset.theme = urlTheme.theme;
-}
-
-const shownTheme = (): "light" | "dark" => (root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : systemDark.matches ? "dark" : "light");
-
-function refreshThemeButton(): void {
-  const next = shownTheme() === "dark" ? "light" : "dark";
-  const label = `Switch to ${next} theme`;
-  const button = $("theme");
-  setIcon(button, next === "dark" ? "moon" : "sun");
-  button.setAttribute("aria-label", label);
-  button.title = label;
 }
 
 // ---- the page ----------------------------------------------------------------
@@ -174,6 +165,7 @@ function refreshThemeButton(): void {
 fillIcons();
 const view = new TimelineView($("stage"));
 const panel = $("panel");
+const themeMenu = embedded ? null : wireThemeMenu($<HTMLButtonElement>("theme"), $("theme-menu"), () => view.readTheme());
 const dock = $("dock");
 const filterUi = wireFilter($<HTMLButtonElement>("filter"), $("filter-panel"), { doc: () => doc, get: () => view.filter, set: (f) => view.setFilter(f) });
 const legendUi = wireLegend($("legend"), { doc: () => doc, get: () => view.filter, set: (f) => view.setFilter(f) });
@@ -310,7 +302,7 @@ function showBanner(message: string): void {
 view.showEras = params.get("eras") !== "0" && doc.view?.eraStrip?.show !== false;
 view.setDoc(doc);
 setSaveState(loaded.state);
-refreshThemeButton();
+themeMenu?.refresh();
 const scale = params.get("scale");
 if (scale === "log" || scale === "linear") view.setScale(scale);
 
@@ -406,22 +398,6 @@ $("redo").onclick = () => editor.redo();
 $("add").onclick = () => editor.addEventInView();
 $("banner-close").onclick = () => ($("banner").hidden = true);
 wireMenu($<HTMLButtonElement>("more"), $("more-menu"));
-
-$("theme").onclick = () => {
-  const next = shownTheme() === "dark" ? "light" : "dark";
-  // Choosing what the system already shows means "follow the system" again.
-  const follow = next === (systemDark.matches ? "dark" : "light");
-  if (follow) delete root.dataset.theme;
-  else root.dataset.theme = next;
-  try {
-    if (follow) localStorage.removeItem(THEME_STORE);
-    else localStorage.setItem(THEME_STORE, next);
-  } catch {
-    // Without storage the choice lasts for this visit.
-  }
-  refreshThemeButton();
-  view.readTheme();
-};
 
 $("export").onclick = () => {
   const blob = new Blob([JSON.stringify(doc, null, 2) + "\n"], { type: "application/json" });
@@ -702,8 +678,9 @@ if (embedded) {
   window.parent.postMessage({ type: "wge-theme-request" }, "*");
 }
 systemDark.addEventListener("change", () => {
-  if (!embedded) refreshThemeButton();
-  view.readTheme();
+  // The accent's scheme for the new mode, the menu's dots, then the canvas.
+  if (themeMenu) themeMenu.refresh();
+  else view.readTheme();
 });
 
 // For poking at the demo from the browser console.

@@ -14,8 +14,6 @@ const PATHS = {
   close: "M4 4l8 8M12 4l-8 8",
   tick: "M3 8.5l3.2 3.2L13 4.8",
   alert: "M8 3.5v5.5M8 12v.5",
-  sun: "M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1",
-  moon: "M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z",
 } as const;
 
 export type IconName = keyof typeof PATHS;

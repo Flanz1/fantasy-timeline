@@ -3,6 +3,8 @@
 import { describe, expect, it } from "vitest";
 import css from "../src/css/tokens.css?raw";
 import { contrastRatio, onColour, parseColour, parseThemeMessage, themeParams, themeVars } from "../src/ui/embed-theme";
+import { DEFAULT_SCHEME, DEFAULT_SEED } from "../src/ui/hct";
+import { PRESETS, cacheFor, nameOf, readCache, varsFor } from "../src/ui/theme-prefs";
 
 function tokens(from: string, to: string): Map<string, string> {
   const block = css.slice(css.indexOf(from), css.indexOf(to));
@@ -87,5 +89,39 @@ describe("embed colours from a URL or a message", () => {
     expect(themeVars({ accent: "#c9a94e" })).toEqual({ "--wge-accent": "#c9a94e", "--wge-on-accent": "#1b1812" });
     expect(onColour("#402d00")).toBe("#ffffff");
     expect(themeVars({})).toEqual({});
+  });
+});
+
+describe("the colour theme menu (as on the wiki)", () => {
+  it("has tokens.css as the default (Rosé Pine) scheme of the shared colour maths", () => {
+    for (const mode of ["light", "dark"] as const) {
+      const vars = varsFor(DEFAULT_SEED, mode === "dark");
+      expect(Object.keys(vars).length).toBe(Object.keys(DEFAULT_SCHEME[mode]).length + 1);
+      for (const [k, v] of Object.entries(vars)) expect(themes[mode].get(k), `${mode} ${k}`).toBe(v);
+    }
+  });
+
+  it("lists the wiki's presets, Rosé Pine first, and saves nothing for the default", () => {
+    expect(PRESETS.map((p) => p.name)).toEqual(["Rosé Pine", "Gold", "Sea", "Moss", "Ember", "Rose", "Violet", "Slate", "Sand"]);
+    expect(PRESETS[0].seed).toBe(DEFAULT_SEED);
+    expect(cacheFor(DEFAULT_SEED)).toBeNull();
+    expect(nameOf("#123456")).toBe("Custom");
+  });
+
+  it("reads back what it saves, and nothing odd", () => {
+    const c = cacheFor("#3f692b")!;
+    expect(readCache(JSON.stringify(c))).toEqual(c);
+    expect(readCache(null)).toBeNull();
+    expect(readCache("{")).toBeNull();
+    expect(readCache(JSON.stringify({ seed: "red", light: c.light, dark: c.dark }))).toBeNull();
+    expect(readCache(JSON.stringify({ seed: "#3f692b", light: { color: "#000000", "--app-ok": "url(x)" }, dark: c.dark }))).toBeNull();
+    expect(readCache(JSON.stringify({ ...c, light: { ...c.light, "--x": "#000000" } }))).toEqual(c);
+  });
+
+  it.each(PRESETS.slice(1))("keeps $name readable in light and dark", ({ seed }) => {
+    for (const dark of [false, true]) {
+      const t = new Map(Object.entries(varsFor(seed, dark)));
+      for (const [on, bg] of PAIRS) expect(contrastRatio(t.get(on)!, t.get(bg)!), `${on} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

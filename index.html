@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <title>Fantasy timeline</title>
     <link rel="icon" href="./assets/icon.svg" />
-    <!-- Sets the theme before the first paint, so the page never flashes the wrong one. main.ts does the rest. -->
+    <!-- Sets the mode and the accent before the first paint, so the page never flashes the wrong one. main.ts does the rest. -->
     <script>
       try {
         var q = new URLSearchParams(location.search), r = document.documentElement, t = q.get("theme");
@@ -16,6 +16,10 @@
         } else {
           t = t || localStorage.getItem("fantasy-timeline:theme");
           if (t === "light" || t === "dark") r.dataset.theme = t;
+          // The saved accent for the mode on screen (ui/theme-prefs.ts readCache's checks; nothing saved: Rosé Pine).
+          var a = JSON.parse(localStorage.getItem("fantasy-timeline:accent") || "null"), h = /^#[0-9a-f]{6}$/;
+          var v = a && h.test(a.seed) && a[r.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")];
+          if (v && typeof v === "object") for (var k in v) if (/^--(md-sys-color|app)-[a-z-]+$/.test(k) && h.test(v[k])) r.style.setProperty(k, v[k]);
         }
       } catch (e) {}
     </script>
@@ -38,7 +42,7 @@
             <button class="tonal" id="save" type="button" hidden>Save</button>
             <button class="text" id="more" type="button" popovertarget="more-menu" aria-haspopup="menu" aria-expanded="false">More…</button>
           </span>
-          <button class="ghost icon" id="theme" type="button" data-icon="moon" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+          <button class="theme-swatch" id="theme" type="button" popovertarget="theme-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu" aria-label="Colour theme" title="Colour theme"><span class="dot" aria-hidden="true"></span></button>
           <button class="text" id="account" type="button" popovertarget="account-menu" aria-haspopup="menu" aria-expanded="false" hidden></button>
           <button class="ghost" id="signin" type="button" hidden>Sign in…</button>
           <button class="tonal" id="edit" type="button">Edit</button>
@@ -74,6 +78,7 @@
       <button id="people" type="button" role="menuitem" hidden>People…</button>
       <button id="signout" type="button" role="menuitem">Sign out</button>
     </div>
+    <div id="theme-menu" class="theme-menu" role="menu" aria-label="Colour theme" popover></div>
     <div id="filter-panel" class="fpanel" role="dialog" aria-label="Filter" popover></div>
     <input id="file" type="file" accept="application/json,.json" hidden />
     <script type="module" src="./src/main.ts"></script>

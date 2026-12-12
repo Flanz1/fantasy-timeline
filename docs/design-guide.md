@@ -25,8 +25,10 @@ as one. New UI follows these rules; the design review checks plans and PRs again
   with an `outline-variant` hairline; boxes inside it `surface-container-high`; dialogs and floating panels (the corner
   buttons) `surface-container-high`; menus `surface-container`. Selected/pressed = `secondary-container` + a tick or
   outline.
-- Themes: light/dark follow the system; `[data-theme=light|dark]` on `<html>` overrides it (the sun/moon button in the
-  top bar, kept in this browser; choosing what the system already shows goes back to following the system).
+- Themes: light/dark follow the system; `[data-theme=light|dark]` on `<html>` overrides it. The colour theme menu in the
+  top bar (the round accent swatch, the wiki's menu: `src/ui/theme-menu.ts`) chooses the accent (the wiki's presets or
+  Custom…, its scheme worked out by `src/ui/hct.ts` and set inline on `<html>`) and Light / Dark / System, kept in this
+  browser. Rosé Pine, the default, is `tokens.css` itself. Embedded, none of it applies: the host page's colours win.
 - **The timeline canvas is UI**, so it follows the theme: it draws with `--ft-bg`, `--ft-on`, `--ft-muted`, `--ft-line`,
   `--ft-lane`, `--ft-accent` and `--ft-on-accent`, which `tokens.css` maps to the roles. **Event, era, track and
   category colours are data** and are never themed; text on a data colour is near-black or white, whichever reads
@@ -69,7 +71,7 @@ Timeline, event, era, track, category, calendar, info box, *Filter…*, *Show al
 On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner buttons, form fields, menus).
 
 ## The timeline page
-- Top bar: the timeline's name, the save chip, then the tools on the right: the sun/moon button and **Edit**. On
+- Top bar: the timeline's name, the save chip, then the tools on the right: the colour theme swatch and **Edit**. On
   the deployed site a reader sees **Sign in…** (outlined) instead of Edit; signed in, their username (a text button
   that opens a menu: People…, Sign out) sits before Edit.
 - The save chip always shows the save state: the untouched sample (words only), saved (tick), not saved (“!” on the

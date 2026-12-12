@@ -22,7 +22,7 @@ npm run check    # types and tests
 npm run build    # static files in dist/, servable from any folder
 ```
 
-**Looking around.** Drag to pan, scroll to zoom, click an event or era to read about it. The buttons at the bottom right zoom, fit everything and go full screen; **Log scale**, on unless the timeline or `?scale=linear` says otherwise, compresses the deep past so 2.8 million years and the last decade fit on one screen. **Filter…** (the funnel beside them) hides whole tracks and categories: untick what you don't want, or press **Only** to see one alone, which is also what clicking the name of a lane does. Add `?tracks=ilrakhan&categories=war,realm` to the address to open the page that way. `[` and `]` step through events in order. The sun/moon button switches between light and dark; without it the page follows the system.
+**Looking around.** Drag to pan, scroll to zoom, click an event or era to read about it. The buttons at the bottom right zoom, fit everything and go full screen; **Log scale**, on unless the timeline or `?scale=linear` says otherwise, compresses the deep past so 2.8 million years and the last decade fit on one screen. **Filter…** (the funnel beside them) hides whole tracks and categories: untick what you don't want, or press **Only** to see one alone, which is also what clicking the name of a lane does. Add `?tracks=ilrakhan&categories=war,realm` to the address to open the page that way. `[` and `]` step through events in order. The round swatch in the top bar opens the colour theme menu, as on the wiki: an accent colour (a preset or your own) and Light, Dark or System (the default, which follows your device).
 
 **Editing.** Press **Edit**, then:
 

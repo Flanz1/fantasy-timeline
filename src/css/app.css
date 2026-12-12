@@ -17,6 +17,34 @@
 .tools::-webkit-scrollbar { display: none; }
 #edit-tools { display: contents; }
 
+/* Colour theme: the wiki's swatch and menu (Garmeley .quartz-plugins/wiki-theme/src/style.css), on our roles. The swatch is
+   a round button showing the accent; its menu lists the accent presets (a dot in each one's primary), Custom… and a
+   Light / Dark / System segmented button. Checked items get the tonal fill and the tick, never colour alone. */
+.topbar .theme-swatch { width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background-color: transparent; color: var(--md-sys-color-on-surface); }
+.topbar .theme-swatch[aria-expanded="true"] { background-color: var(--md-sys-color-secondary-container); }
+/* One hairline, so a pale accent still shows on the pale bar. */
+.theme-swatch > .dot { width: 20px; height: 20px; border-radius: 50%; background: var(--md-sys-color-primary); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent); }
+.theme-menu { position: fixed; inset: auto; margin: 0; padding: 8px 0; border: 0; border-radius: 8px; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); box-shadow: var(--app-shadow); font-size: 14px; max-height: calc(100vh - 80px); overflow-y: auto; }
+.theme-head { padding: 10px 16px 4px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.theme-menu .theme-item { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 40px; padding: 0 16px; border: 0; border-radius: 0; background-color: transparent; color: inherit; font-size: 14px; font-weight: 400; line-height: 20px; text-align: left; cursor: pointer; }
+.theme-menu .theme-item:hover { background-image: var(--app-hover); }
+.theme-menu .theme-item:focus-visible, .theme-menu .theme-mode:focus-visible { outline-offset: -2px; background-image: var(--app-hover); }
+.theme-menu .theme-item[aria-checked="true"] { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-weight: 600; }
+.theme-item[aria-checked="true"]::after, .theme-mode[aria-checked="true"]::before { content: ""; width: 16px; height: 16px; flex: none; background: currentColor; -webkit-mask: var(--app-tick) center / contain no-repeat; mask: var(--app-tick) center / contain no-repeat; }
+.theme-item[aria-checked="true"]::after { margin-left: auto; }
+.theme-item .dot { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2); }
+/* Custom…: the label lines up with the preset names; the colour well (the current accent) on the right, the tick after it. */
+.theme-menu .theme-custom { padding-left: 46px; }
+.theme-custom input[type=color] { margin: 0 0 0 auto; width: 36px; height: 28px; padding: 2px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; background: var(--md-sys-color-surface-container-high); cursor: pointer; }
+.theme-custom input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+.theme-custom input[type=color]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.theme-custom input[type=color]::-moz-color-swatch { border: 0; border-radius: 5px; }
+.theme-custom[aria-checked="true"]::after { margin-left: 0; }
+.theme-seg { display: flex; margin: 4px 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 999px; overflow: hidden; }
+.theme-menu .theme-mode { flex: 1 1 0; gap: 4px; min-height: 36px; padding: 0; border: 0; border-left: 1px solid var(--md-sys-color-outline); border-radius: 0; background-color: transparent; color: var(--md-sys-color-on-surface); font-size: 13px; font-weight: 500; }
+.theme-menu .theme-mode:first-child { border-left: 0; }
+.theme-menu .theme-mode[aria-checked="true"] { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
 /* ── The timeline ── */
 .stage { flex: auto; min-height: 180px; position: relative; background: var(--md-sys-color-surface); }
 .stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline-offset: -2px; }
@@ -128,6 +156,8 @@
   .field-row .check { flex-basis: 100%; margin-top: -4px; margin-bottom: 6px; }
 }
 @media (pointer: coarse) {
+  .topbar .theme-swatch { width: 44px; min-height: 44px; }
+  .theme-menu .theme-item, .theme-menu .theme-mode { min-height: 44px; }
   .corner button { min-height: 44px; }
   .corner button.icon { width: 44px; }
   .fpanel button, .frow label.check, .legend .lchip { min-height: 44px; }
