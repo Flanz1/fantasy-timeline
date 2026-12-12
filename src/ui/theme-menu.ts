@@ -5,7 +5,7 @@
  * page around the frame sets the colours (ui/embed-theme.ts) and nothing here runs.
  */
 import { DEFAULT_SEED, schemeFromSeed } from "./hct";
-import { ACCENT_STORE, MODE_STORE, PRESETS, PROP, cacheFor, nameOf, readCache, type Mode, type Vars } from "./theme-prefs";
+import { ACCENT_STORE, MODE_STORE, PRESETS, PROP, cacheFor, nameOf, readSeed, type Mode, type Vars } from "./theme-prefs";
 
 // ── Storage (it can throw in a private window or with site data off: then the choice lasts for this visit) ──
 const get = (k: string): string | null => {
@@ -33,7 +33,7 @@ export const modeShowing = (): "light" | "dark" =>
 
 // The accent chosen on this visit, so it lasts without storage.
 let seedNow: string | null = null;
-const currentSeed = (): string => seedNow ?? readCache(get(ACCENT_STORE))?.seed ?? DEFAULT_SEED;
+const currentSeed = (): string => seedNow ?? readSeed(get(ACCENT_STORE)) ?? DEFAULT_SEED;
 /** [data-theme] is the mode: index.html sets it from the saved choice (or ?theme= for one visit); none is System. */
 const currentMode = (): Mode => (root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : "system");
 
@@ -44,11 +44,17 @@ const applyVars = (vars: Vars | null): void => {
   if (vars) for (const [k, v] of Object.entries(vars)) s.setProperty(k, v);
 };
 
-/** Paints the chosen accent for the mode on screen (the default: tokens.css's Rosé Pine). */
+/**
+ * Paints the chosen accent for the mode on screen (the default: tokens.css's Rosé Pine). The palettes are always made
+ * again from the seed, and saved again when what is stored differs, so a change to hct.ts or the roles reaches readers
+ * who chose a colour before it, and a broken saved palette is repaired.
+ */
 export const paintAccent = (): void => {
   const seed = currentSeed();
-  const saved = readCache(get(ACCENT_STORE));
-  const cache = saved?.seed === seed ? saved : cacheFor(seed);
+  const cache = cacheFor(seed);
+  const raw = get(ACCENT_STORE);
+  const fresh = cache && JSON.stringify(cache);
+  if (raw !== null && raw !== fresh) set(ACCENT_STORE, fresh);
   applyVars(cache ? cache[modeShowing()] : null);
 };
 
@@ -118,6 +124,8 @@ export function wireThemeMenu(swatch: HTMLButtonElement, menu: HTMLElement, chan
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => chooseSeed(well.value.toLowerCase()));
   });
+  // A click on the well focuses it; when the picker closes, focus goes back to the row, so the arrow keys carry on from it.
+  well.addEventListener("change", () => custom.focus());
   const custom = el("label", { class: "theme-item theme-custom", role: "menuitemradio", tabindex: "0" }, "Custom…", well);
   custom.addEventListener("keydown", (ev) => {
     if (ev.key !== "Enter" && ev.key !== " ") return;
@@ -132,7 +140,9 @@ export function wireThemeMenu(swatch: HTMLButtonElement, menu: HTMLElement, chan
   };
   const seg = el("div", { class: "theme-seg", role: "group", "aria-label": "Mode" }, modeBtn("light", "Light"), modeBtn("dark", "Dark"), modeBtn("system", "System"));
 
-  menu.append(head("Accent colour"), ...presets, custom, head("Mode"), seg);
+  // The presets and Custom… are one named group, like the modes, so a screen reader announces "Accent colour".
+  const accents = el("div", { role: "group", "aria-label": "Accent colour" }, ...presets, custom);
+  menu.append(head("Accent colour"), accents, head("Mode"), seg);
 
   const focusable = () => [...menu.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
   const close = () => {
@@ -161,7 +171,8 @@ export function wireThemeMenu(swatch: HTMLButtonElement, menu: HTMLElement, chan
   });
   menu.addEventListener("keydown", (ev) => {
     const live = focusable();
-    const at = live.indexOf(document.activeElement as HTMLElement);
+    // The item holding focus, or holding the focused colour well (Custom…).
+    const at = live.indexOf(document.activeElement?.closest<HTMLElement>('[role="menuitemradio"]') as HTMLElement);
     const go = (n: number) => {
       ev.preventDefault();
       live[(n + live.length) % live.length]?.focus();

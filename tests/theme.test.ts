@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import css from "../src/css/tokens.css?raw";
 import { contrastRatio, onColour, parseColour, parseThemeMessage, themeParams, themeVars } from "../src/ui/embed-theme";
 import { DEFAULT_SCHEME, DEFAULT_SEED } from "../src/ui/hct";
-import { PRESETS, cacheFor, nameOf, readCache, varsFor } from "../src/ui/theme-prefs";
+import { PRESETS, cacheFor, nameOf, readCache, readSeed, varsFor } from "../src/ui/theme-prefs";
 
 function tokens(from: string, to: string): Map<string, string> {
   const block = css.slice(css.indexOf(from), css.indexOf(to));
@@ -116,6 +116,18 @@ describe("the colour theme menu (as on the wiki)", () => {
     expect(readCache(JSON.stringify({ seed: "red", light: c.light, dark: c.dark }))).toBeNull();
     expect(readCache(JSON.stringify({ seed: "#3f692b", light: { color: "#000000", "--app-ok": "url(x)" }, dark: c.dark }))).toBeNull();
     expect(readCache(JSON.stringify({ ...c, light: { ...c.light, "--x": "#000000" } }))).toEqual(c);
+  });
+
+  it("refuses incomplete palettes, but keeps their seed to make them again", () => {
+    const c = cacheFor("#3f692b")!;
+    const { ["--md-sys-color-on-primary"]: _gone, ...noOnPrimary } = c.light;
+    const partial = JSON.stringify({ seed: c.seed, light: { "--md-sys-color-primary": "#ffffff" }, dark: { "--app-tick": "#000000" } });
+    expect(readCache(partial)).toBeNull();
+    expect(readCache(JSON.stringify({ ...c, light: noOnPrimary }))).toBeNull();
+    expect(readCache(JSON.stringify({ seed: c.seed, light: c.light }))).toBeNull();
+    expect(readSeed(partial)).toBe("#3f692b");
+    expect(readSeed(JSON.stringify({ seed: "url(x)" }))).toBeNull();
+    expect(readSeed("{")).toBeNull();
   });
 
   it.each(PRESETS.slice(1))("keeps $name readable in light and dark", ({ seed }) => {

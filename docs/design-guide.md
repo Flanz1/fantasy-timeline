@@ -49,7 +49,7 @@ as one. New UI follows these rules; the design review checks plans and PRs again
 - **Outlined** (`.ghost`): the default for everything else.
 - **Text** (`.text`): low emphasis: More…, Cancel, Dismiss.
 - **Danger**: `ghost danger` (error text) in rows and forms; filled `danger` only in the confirm dialog.
-- Sizes: 40 px; 32 px in the top bar, the corner buttons and the edit form. State layers: hover 8%, focus and pressed
+- Sizes: 40 px; 32 px in the top bar (except the 40 px colour theme swatch, as on the wiki), the corner buttons and the edit form. State layers: hover 8%, focus and pressed
   10% of the content colour, plus the 2 px focus ring.
 - **Pressed toggles** (Log scale) use `aria-pressed`, `secondary-container` and a tick, never the primary fill.
 - **Button rows** sit on one line. When there's no room, the row scrolls sideways inside itself; buttons never wrap
@@ -100,7 +100,7 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
 
 ## Edit mode
 - Top bar: the name, the save chip, Undo, Redo (icon buttons, key in the tooltip, `aria-keyshortcuts`), **+ Event**,
-  **More…** (Export JSON, Import…, then Reset to sample…) and **Done**. No light/dark button while editing. Under
+  **More…** (Export JSON, Import…, then Reset to sample…) and **Done**. No colour theme swatch while editing. Under
   600 px the name is visually hidden. On the deployed site **Save** (tonal) sits before More…; it is disabled, with
   a title saying why, when there is nothing to save. Done stays the one filled button.
 - A hint bar at the bottom centre of the timeline names what is selected and the next step (light on dark in both

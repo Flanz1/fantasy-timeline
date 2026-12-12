@@ -44,6 +44,12 @@
 .theme-menu .theme-mode { flex: 1 1 0; gap: 4px; min-height: 36px; padding: 0; border: 0; border-left: 1px solid var(--md-sys-color-outline); border-radius: 0; background-color: transparent; color: var(--md-sys-color-on-surface); font-size: 13px; font-weight: 500; }
 .theme-menu .theme-mode:first-child { border-left: 0; }
 .theme-menu .theme-mode[aria-checked="true"] { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+/* Forced colours (Windows high contrast) drop backgrounds and box-shadows: the swatch keeps a ring and the ticks keep a
+   system colour, so the button and the checked items stay visible. */
+@media (forced-colors: active) {
+  .theme-swatch > .dot, .theme-item .dot { border: 2px solid ButtonText; }
+  .theme-item[aria-checked="true"]::after, .theme-mode[aria-checked="true"]::before { forced-color-adjust: none; background: CanvasText; }
+}
 
 /* ── The timeline ── */
 .stage { flex: auto; min-height: 180px; position: relative; background: var(--md-sys-color-surface); }
