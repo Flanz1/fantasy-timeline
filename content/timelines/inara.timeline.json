@@ -7042,6 +7042,22 @@
       "wiki": "Cities, Locations & Wonders/Cities/Nostroyan Cities/Izhevk"
     },
     {
+      "id": "first-mention-of-wormill",
+      "name": "First mention of Wormill",
+      "start": "~301PA",
+      "track": "ilrakhan",
+      "category": "founding",
+      "importance": 1,
+      "summary": "Wormill is a city and fortress on the Trinmo in the south of Meadland, the capital of the Duchy of Wargel and for over three centuries the seat of the Lords of Medlan. In its long history it has never fallen by force.",
+      "fields": [
+        {
+          "label": "First mentioned",
+          "value": "4th century PA"
+        }
+      ],
+      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Wormill"
+    },
+    {
       "id": "siegmar-ii-of-korsfall-calls-the-great-vassals-together",
       "name": "Siegmar II of Korsfall calls the great vassals together as the Great Ring, after the Sippring of the Auguri age",
       "start": "302PA",
@@ -8992,13 +9008,14 @@
     },
     {
       "id": "fasimir-the-great-enters-the-service-of-the-lords-of",
-      "name": "The arcanist Fasimir the Great enters the service of the Lords of Medlan and raises the river bridge of Wormill Keep",
+      "name": "The arcanist Fasimir the Great serves the Lords of Medlan and raises the river bridge of Wormill Keep",
       "start": "404PA",
+      "end": "425PA",
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "summary": "His work on Wormill Keep, carried out between 404PA and 425PA, earned Wartas I of Medlan the name \"the Builder\".",
-      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Medlan"
+      "summary": "Fasimir served Wartas I of Medlan at Wormill from 404PA to 425PA and raised the fortified bridge across the Trinmo that bears his name, the work that earned Wartas the name \"the Builder\".",
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Fasimir the Great"
     },
     {
       "id": "death-of-dagrin-longhand",
