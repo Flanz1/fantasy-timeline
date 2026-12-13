@@ -72,7 +72,7 @@ const MAX_ITEMS: Readonly<Record<string, number>> = {
  * Why `data` is too big to check against the schema, or null. Only what the schema would look into is counted: a list
  * under a field it doesn't know is refused by the schema without looking inside it.
  */
-export function sizeProblem(data: unknown): string | null {
+function sizeProblem(data: unknown): string | null {
   let entries = 0;
   const tooMany = `A timeline holds at most ${MAX_ENTRIES} list entries and fields in all.`;
   const walk = (v: unknown, at: string, key: string, depth: number): string | null => {

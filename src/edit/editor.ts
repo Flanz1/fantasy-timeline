@@ -177,6 +177,11 @@ export class Editor implements Delegate {
     return sel.type === "event" ? r.events.find((e) => e.ev.id === sel.id) : r.eras.find((e) => e.era.id === sel.id);
   }
 
+  /** The selected item as the document holds it (`find` gives it as resolved). */
+  private rawOf(sel: NonNullable<Selection>, doc = this.host.getDoc()): TimelineEvent | Era | undefined {
+    return (sel.type === "event" ? doc.events : (doc.eras ?? [])).find((e) => e.id === sel.id);
+  }
+
   private moveGesture(sel: NonNullable<Selection>, x0: number): Gesture | null {
     const { view } = this.host;
     const item = this.find(sel);
@@ -310,7 +315,7 @@ export class Editor implements Delegate {
     this.clearInvalid();
     const sel = this.host.view.selection;
     const item = sel ? this.find(sel) : undefined;
-    const raw = sel ? (sel.type === "event" ? this.host.getDoc().events.find((e) => e.id === sel.id) : this.host.getDoc().eras?.find((e) => e.id === sel.id)) : undefined;
+    const raw = sel ? this.rawOf(sel) : undefined;
     if (!sel || !raw) return false;
     this.host.panel.replaceChildren(sel.type === "event" ? eventForm.call(this, raw as TimelineEvent, item as REvent | undefined) : eraForm.call(this, raw as Era));
     this.refreshHints();
@@ -325,7 +330,7 @@ export class Editor implements Delegate {
     const sel = this.host.view.selection;
     const form = this.host.panel.querySelector("form.inspector");
     if (!sel || !form) return false;
-    const raw: TimelineEvent | Era | undefined = (sel.type === "event" ? this.host.getDoc().events : (this.host.getDoc().eras ?? [])).find((e) => e.id === sel.id);
+    const raw = this.rawOf(sel);
     if (!raw) return false;
     const set = (name: string, value: string) => {
       const el = form.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`);
@@ -359,8 +364,7 @@ export class Editor implements Delegate {
     const sel = this.host.view.selection;
     if (!sel) return;
     const doc = this.host.getDoc();
-    const list: (TimelineEvent | Era)[] = sel.type === "event" ? doc.events : (doc.eras ?? []);
-    const cur = list.find((e) => e.id === sel.id);
+    const cur = this.rawOf(sel, doc);
     if (!cur) return;
     const next: Record<string, unknown> = { ...cur };
     for (const [k, v] of Object.entries(changes)) {

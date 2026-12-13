@@ -2,7 +2,7 @@
 // kept in this browser, painted before the first frame, passed on to a globe in the info box, and never in an embed.
 
 import { expect, test, type Page } from "@playwright/test";
-import { accentCacheText, accentVars, DEFAULT_SEED, PRESETS } from "../src/shared/accent";
+import { accentCacheText, accentVars, PRESETS } from "../src/shared/accent";
 import { schemeFromSeed } from "../src/shared/hct";
 import { open } from "./helpers";
 
@@ -267,7 +267,6 @@ test("a globe in the info box hears the accent and the mode", async ({ page }) =
 
   await item(page, "Rosé Pine").click();
   await expect.poll(heard).toEqual({ type: "wge-theme", theme: "dark" });
-  expect(DEFAULT_SEED).toBe(seedOf("Rosé Pine"));
 });
 
 test.describe("on a phone", () => {

@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { MAX_TIMELINE_BODY, handle, returnAllowed } from "../worker/src/handler";
 import { logError } from "../worker/src/http";
 import { HttpError } from "../worker/src/types";
-import { ANN, API, SITE, ann, call, doc, env, keyPem, logged, tokenFor, useTimelineApi } from "./worker-harness";
+import { ANN, API, SITE, ann, call, doc, env, logged, tokenFor, useTimelineApi } from "./worker-harness";
 
 useTimelineApi();
 
@@ -22,7 +22,6 @@ describe("sign-in", () => {
 
 describe("sessions", () => {
   it("logs an unexpected error by its name only, and answers 500", async () => {
-    env.APP_PRIVATE_KEY = await keyPem;
     const token = await tokenFor(ANN, "ann");
     const up = async () => {
       throw new RangeError(`upstream exploded at https://api.github.com/?token=${token}`);
@@ -51,7 +50,6 @@ describe("sessions", () => {
   });
 
   it("answers an HttpError with its own message, even when its extra fields name one", async () => {
-    env.APP_PRIVATE_KEY = await keyPem;
     const up = async () => {
       throw new HttpError(409, "The real message.", { message: "Not this one.", conflict: true });
     };

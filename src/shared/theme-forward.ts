@@ -26,9 +26,9 @@ export function themeMessage(theme: string | undefined, vars: { bg?: string; on?
 }
 
 /** The origin to post to for a frame's `src`: its own, or null when it is not an http(s) address. Never "*". */
-export function frameOrigin(src: string, base?: string): string | null {
+export function frameOrigin(src: string): string | null {
   try {
-    const u = new URL(src, base);
+    const u = new URL(src);
     return u.protocol === "https:" || u.protocol === "http:" ? u.origin : null;
   } catch {
     return null;

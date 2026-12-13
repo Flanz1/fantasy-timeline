@@ -8,7 +8,7 @@ import { filterKeys, isFiltering, matcher, NONE, NO_FILTER, prune, toggleOnly, t
 import { resolveDoc, type REra, type REvent, type Resolved } from "../core/model";
 import type { TimelineDoc } from "../core/types";
 import { makeScale, type Scale, type ScaleKind } from "./scale";
-import type { makeTicks } from "./ticks";
+import type { Tick } from "./ticks";
 import { colorOf, fitText, measure, pack, rowY } from "./layout";
 import { draw, drawAxis, drawEras, drawEvents, drawLaneLabels, eraRect, refreshTheme, textOn } from "./draw";
 import { hitTest, trackAt } from "./hit";
@@ -404,7 +404,7 @@ export class TimelineView {
   }
 
   /** The axis band starting at y0. The top copy is the bottom one mirrored: its line and ticks sit on its lower edge. @internal */
-  drawAxis(ticks: ReturnType<typeof makeTicks>, y0: number, top: boolean): void {
+  drawAxis(ticks: Tick[], y0: number, top: boolean): void {
     drawAxis.call(this, ticks, y0, top);
   }
 

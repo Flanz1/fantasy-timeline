@@ -32,8 +32,6 @@ export interface AccentCache {
 }
 
 const HEX = /^#[0-9a-f]{6}$/;
-/** The only custom properties the cache may set (index.html's inline script checks the same pattern). */
-export const ROLE_PROPERTY = /^--(md-sys-color|app)-[a-z-]+$/;
 
 export const isSeed = (s: unknown): s is string => typeof s === "string" && HEX.test(s);
 
@@ -81,14 +79,6 @@ export function readAccentSeed(raw: string | null): string | null {
  */
 export function accentCacheStale(raw: string | null): boolean {
   return raw !== null && raw !== accentCacheText(readAccentSeed(raw) ?? DEFAULT_SEED);
-}
-
-/** The roles from a cached value that are safe to set: known property names with #rrggbb values (what the inline script accepts). */
-export function cleanVars(v: unknown): Vars {
-  const out: Vars = {};
-  if (!v || typeof v !== "object") return out;
-  for (const [k, c] of Object.entries(v as Record<string, unknown>)) if (ROLE_PROPERTY.test(k) && typeof c === "string" && HEX.test(c)) out[k] = c;
-  return out;
 }
 
 /** The preset's name, or "Custom". */

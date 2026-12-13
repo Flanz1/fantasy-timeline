@@ -12,7 +12,6 @@
 .save-chip[data-state="failed"] { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); border-color: transparent; }
 .save-chip[data-state="unsaved"] { background: var(--app-warn-container); color: var(--app-on-warn-container); border-color: transparent; }
 .save-chip[data-state="saving"] { padding-left: 10px; }
-.save-chip[hidden] { display: none; }
 /* Sample and Saving are words only here; under 600 px their icon (.narrow) is the compact indicator. Saving's turns,
    unless the reader asks for less motion (then it stays still: the words in the status still say it). */
 .save-chip .narrow { display: none; }
@@ -56,7 +55,6 @@
 /* Colour legend: one line under the axis naming what each event colour stands for. It scrolls sideways inside itself;
    an entry works as Only. A hidden entry is struck through and its swatch hollow, so it is never colour alone. */
 .legend { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px 8px; overflow-x: auto; scrollbar-width: thin; background: var(--md-sys-color-surface); border-top: 1px solid var(--md-sys-color-outline-variant); }
-.legend[hidden] { display: none; }
 .legend .lchip { flex: none; gap: 6px; min-height: 28px; padding: 0 10px; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; background-color: transparent; color: var(--md-sys-color-on-surface-variant); border-color: transparent; }
 .legend .lchip .swatch { width: 12px; height: 12px; background-color: var(--sw); }
 .legend .lchip[data-off] .lname { text-decoration: line-through; }

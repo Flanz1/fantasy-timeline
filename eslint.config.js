@@ -5,7 +5,7 @@ import globals from "globals";
 
 export default tseslint.config(
   // The Worker's schema validators are generated (scripts/build-worker-validators.mjs).
-  { ignores: ["dist/", "node_modules/", ".wrangler/", "playwright-report/", "test-results/", "public/", "worker/src/generated/"] },
+  { ignores: ["dist/", "node_modules/", ".wrangler/", "playwright-report/", "test-results/", "worker/src/generated/"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

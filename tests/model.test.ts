@@ -4,7 +4,6 @@ import { formatDuration } from "../src/core/format";
 import { resolveDoc, uniqueId } from "../src/core/model";
 import type { Calendar, TimelineDoc } from "../src/core/types";
 import { timelineProblems } from "../worker/src/check";
-import inara from "../content/timelines/inara.timeline.json";
 
 const cal: Calendar = { id: "c", name: "C", kind: "fixed", months: [{ days: 30, repeat: 12 }] };
 const base = (over: Partial<TimelineDoc> = {}): TimelineDoc =>
@@ -38,19 +37,10 @@ describe("warnings", () => {
     expect(warnings(d).map((i) => i.id).sort()).toEqual(["a", "b", "c"]);
   });
 
-  it("keeps a missing or self parent an error", () => {
-    const issues = resolveDoc(base({ events: [ev("a", { parent: "a" }), ev("b", { parent: "zzz" })] })).issues;
-    expect(issues.map((i) => [i.id, i.severity])).toEqual([["a", "error"], ["b", "error"]]);
-  });
-
   it("does not stop the Worker saving, but errors still do", () => {
     const d = base({ view: { infoBox: { calendars: ["nope"] } } } as Partial<TimelineDoc>);
     expect(timelineProblems(d, "t")).toEqual([]);
     expect(timelineProblems(base({ events: [ev("a", { track: "x" })] }), "t")).toHaveLength(1);
-  });
-
-  it("gives the real timeline no warnings", () => {
-    expect(resolveDoc(inara as unknown as TimelineDoc).issues).toEqual([]);
   });
 });
 

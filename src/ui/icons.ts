@@ -40,8 +40,8 @@ export function setIcon(button: HTMLElement, name: IconName): void {
 }
 
 /** Fills every `<button data-icon="…">` in the page. */
-export function fillIcons(root: ParentNode = document): void {
-  for (const el of root.querySelectorAll<HTMLElement>("[data-icon]")) {
+export function fillIcons(): void {
+  for (const el of document.querySelectorAll<HTMLElement>("[data-icon]")) {
     const name = el.dataset.icon as IconName;
     if (name in PATHS) setIcon(el, name);
   }

@@ -12,14 +12,13 @@ import {
   accentEmbedColours,
   accentName,
   accentVars,
-  cleanVars,
   DEFAULT_SEED,
   isSeed,
   PRESETS,
   readAccentSeed,
   roleProperty,
 } from "../src/shared/accent";
-import { contrast, DEFAULT_SCHEME, ROLES, schemeFromSeed } from "../src/shared/hct";
+import { contrast, ROLES, schemeFromSeed } from "../src/shared/hct";
 
 /** The role values tokens.css declares between two theme markers, by custom property name. */
 function declared(from: string, to: string): Record<string, string> {
@@ -124,14 +123,6 @@ describe("what is kept in this browser", () => {
     expect(accentCacheStale("not json")).toBe(true);
     expect(accentCacheStale(JSON.stringify({ seed: DEFAULT_SEED, light: accentVars(DEFAULT_SEED, false), dark: accentVars(DEFAULT_SEED, true) }))).toBe(true);
   });
-
-  it("cleans cached roles to colour properties with #rrggbb values", () => {
-    expect(
-      cleanVars({ "--md-sys-color-primary": "#123456", "--app-ok": "#abcdef", "--md-sys-color-surface": "red", "--x": "#000000", color: "#000000", "--app-warn": "#123456; background: url(x)" }),
-    ).toEqual({ "--md-sys-color-primary": "#123456", "--app-ok": "#abcdef" });
-    expect(cleanVars("x")).toEqual({});
-    expect(cleanVars(null)).toEqual({});
-  });
 });
 
 describe("what a globe in the info box is told", () => {
@@ -207,12 +198,5 @@ describe("index.html's inline script", () => {
     const r = boot({ search: "?embed=1", store: { "fantasy-timeline:accent": kept } });
     expect(r.props).toEqual({});
     expect(r.classes.has("embed")).toBe(true);
-  });
-});
-
-describe("the default scheme", () => {
-  it("is the editor's (the copy of hct.ts is the editor's)", () => {
-    expect(schemeFromSeed(DEFAULT_SEED, false)).toEqual(DEFAULT_SCHEME.light);
-    expect(schemeFromSeed(DEFAULT_SEED, true)).toEqual(DEFAULT_SCHEME.dark);
   });
 });

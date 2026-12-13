@@ -72,5 +72,5 @@ Without `VITE_API` (local `npm run dev`, CI builds, forks) the page never talks 
 - [worker/src/index.ts](../../worker/src/index.ts), [worker/src/handler.ts](../../worker/src/handler.ts) — the API: `handler.ts` is the router; the routes are in `auth.ts`, `account.ts`, `timelines.ts` and `people.ts`, and the shared pieces in `types.ts`, `http.ts`, `github.ts` and `session.ts`; an unexpected error is logged (`logError`) and answered with a plain 500
 - [src/view/infobox.ts](../../src/view/infobox.ts), [src/view/links.ts](../../src/view/links.ts) — the globe iframe and the wiki excerpt
 - [.github/workflows/](../../.github/workflows) — `ci.yml`, `e2e.yml`, `deploy.yml`, `api.yml`, `copies.yml`, `wiki-theme.yml`
-- [.github/actions/setup/action.yml](../../.github/actions/setup/action.yml) — the setup every job runs after its checkout: Node 22 with the npm cache, then `npm ci` (optional `install-args`)
+- [.github/actions/setup/action.yml](../../.github/actions/setup/action.yml) — the setup every job runs after its checkout: Node 22 with the npm cache, then `npm ci`
 - [docs/backend.md](../backend.md) — secrets, variables (including the two `…_DEPLOY_REQUIRED` switches) and one-time setup

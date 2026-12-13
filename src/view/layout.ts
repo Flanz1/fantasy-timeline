@@ -53,13 +53,13 @@ export function pack(this: TimelineView): void {
   // A hidden track has no lane, unless the selected event (which always shows) is in it.
   const inUse = new Set(events.map(keyOf));
   const hidden = this.filter.tracks;
-  const defs: { track: string | null; name: string; color?: string }[] = tracks
+  const defs: { track: string | null; name: string }[] = tracks
     .filter((t) => !hidden.has(t.id) || inUse.has(t.id))
-    .map((t) => ({ track: t.id, name: t.name, color: t.color }));
+    .map((t) => ({ track: t.id, name: t.name }));
   const laneIndex = new Map(defs.map((d, i) => [d.track as string, i]));
   const loose = inUse.has(NONE) || (this.showLooseLane && !hidden.has(NONE));
   // With every track hidden there is still one lane to draw on; it has no name.
-  if (loose || !defs.length) defs.push({ track: null, name: loose && tracks.length ? "No track" : "", color: undefined });
+  if (loose || !defs.length) defs.push({ track: null, name: loose && tracks.length ? "No track" : "" });
   const laneOf = (e: REvent) => laneIndex.get(keyOf(e)) ?? defs.length - 1;
 
   // Share the height out in whole rows: one each, the rest by how busy a lane is.
