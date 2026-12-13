@@ -28735,6 +28735,16 @@
       "importance": 2,
       "summary": "Hynek's son Milos, a boy of six, is Count of Forrington and heir to the Riverthrone. Elric of Thulmouth, the senior count of the Alliance, rules for him, and Baron Roderick of Aldale keeps the command in the field.",
       "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#The Situation at the End of May 927PA"
+    },
+    {
+      "id": "darkblood-raids",
+      "name": "Lurgak and the Darkblood Clan raid southern Grachy",
+      "start": "927PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "summary": "Changed by a fae-tainted brew, the ogre chieftain Lurgak leads his clan out of the Grachwood to raid the villages of southern Grachy, and is slain with it at the Askewaters later that year.",
+      "wiki": "Dramatis Personae/Scoundrels & Villains/Lurgak"
     }
   ],
   "integrations": {
