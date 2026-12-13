@@ -1970,6 +1970,17 @@
       "wiki": "Nation Entries/Historical Realms/Underlands/Tur Enzal"
     },
     {
+      "id": "quarrel-of-the-keepers-and-the-reckoners",
+      "name": "Quarrel of the Keepers and the Reckoners over the Elven Calendar",
+      "start": "1010BA",
+      "end": "596BA",
+      "track": "behera",
+      "category": "learning",
+      "importance": 1,
+      "summary": "Elven priest-astronomers of the Tomb Cities find that Sarhen returns later against the seasons than in the records of Merenkhar. The Keepers hold that the year belongs to the star, the Reckoners that it belongs to the seasons.",
+      "wiki": "Cultures & Traditions/Traditions/Calendars#The Slipping Year"
+    },
+    {
       "id": "first-mention-of-spurshey-swamp-settlements-in-danbry",
       "name": "First Mention of Spurshey swamp settlements in Danbry from Vahri records",
       "start": "1004BA",
@@ -2266,6 +2277,16 @@
       "wiki": "Cities, Locations & Wonders/Cities/Elbae Cities/Ikara"
     },
     {
+      "id": "tazmerel-of-alparak-traces-the-slipping-of-the-elven-year",
+      "name": "Tazmerel of Alparak traces the slipping of the Elven year to a slow turning of the pole of the sky",
+      "start": "780BA",
+      "track": "behera",
+      "category": "learning",
+      "importance": 1,
+      "summary": "Her proof is that Ennar, the star now called Malham, stood well away from the pole in the oldest records.",
+      "wiki": "Cultures & Traditions/Traditions/Calendars#The Slipping Year"
+    },
+    {
       "id": "neyadastes",
       "name": "Neyadastes",
       "start": "~758BA",
@@ -2461,6 +2482,16 @@
       "track": "behera",
       "category": "peoples",
       "importance": 1
+    },
+    {
+      "id": "a-guest-star-blazes-up-brighter-than-sarhen",
+      "name": "A guest star blazes up in the sky, brighter than Sarhen, and fades over some months",
+      "start": "645BA",
+      "track": "world",
+      "category": "sky",
+      "importance": 1,
+      "summary": "Tripparch of Nyleikos, unable to tell from the older records whether a star had ever stood there, resolves to chart every star he can see.",
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Tripparch"
     },
     {
       "id": "earliest-known-record-of-sunborn-settlements-in-the",
@@ -2692,6 +2723,16 @@
       "start": "600BA",
       "track": "nirydia",
       "importance": 1
+    },
+    {
+      "id": "reckoning-of-rahaz",
+      "name": "The Reckoning of Rahaz fixes the Elven new year to the seasons",
+      "start": "596BA",
+      "track": "behera",
+      "category": "learning",
+      "importance": 2,
+      "summary": "Issued under Rahaz I, it orders the new year moved one day earlier against the return of Sarhen every 140 years.",
+      "wiki": "Cultures & Traditions/Traditions/Calendars#The Slipping Year"
     },
     {
       "id": "orestis",
