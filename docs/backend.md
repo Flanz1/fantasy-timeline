@@ -59,7 +59,7 @@ Base address `https://timeline-api.garmeley.com`. Authentication: `Authorization
 route except `/`, `/auth/*` and `OPTIONS`. Errors are JSON `{ "message": "…" }` with the HTTP status (other fields an
 error carries never replace its `message`); an unexpected one is a `500` and is logged (Workers Logs) as
 `timeline API: <where>:` and the error's name only, never its message or stack (either can hold an address or a
-token), the way the globe's admin API logs. `TIMELINE_API_DEBUG` set in a local Node run (the
+token), the request or a token, the way the globe's admin API logs. `TIMELINE_API_DEBUG` set in a local Node run (the
 tests) also prints the whole error.
 CORS allows the origins in `SITE_URLS`. Rate limit per caller IP: 20 requests a minute on `/auth/*`, 900 a minute on
 the rest (`429` with `Retry-After: 60`).
