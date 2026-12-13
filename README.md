@@ -118,6 +118,7 @@ The page can be dropped into a wiki note the same way the globe is, as an iframe
 | `event` | open with this event selected |
 | `from`, `to` | visible range, as date strings |
 | `scale` | `linear` or `log` |
+| `tracks`, `categories` | show only these, as comma-separated ids |
 | `eras`, `infobox` | `0` hides that part |
 | `theme` | `light` or `dark`; embedded also `auto` (the default: follow the reader's system) |
 | `accent`, `panel`, `text` | embedded only: those colours, as hex with `#` written `%23` |
@@ -126,4 +127,4 @@ The page can be dropped into a wiki note the same way the globe is, as an iframe
 
 The embedded page takes its colours the way the globe embed does, from the same four tokens (`--wge-bg`, `--wge-on`, `--wge-accent`, `--wge-on-accent`), so a host page that styles the globe styles the timeline too; by default they are the wiki's own colours ([`docs/wiki-theme.md`](docs/wiki-theme.md)). It posts `{ type: "wge-theme-request" }` to its parent on load and accepts a `{ type: "wge-theme", theme, panel, text, accent }` reply; colours in the URL win over the page's. It also posts `{ type: "ft-select", event }` to its parent when the selection changes: an intended hook for any page that frames the timeline. It goes to `"*"` (the parent is unknown) and carries only the selected event's id, or `null` when nothing or an era is selected.
 
-Still to come: `tracks`, `categories` and `calendar` parameters.
+Still to come: a `calendar` parameter.

@@ -31,10 +31,10 @@ export function openDialog(dlg: HTMLDialogElement, done: (accepted: boolean) => 
 }
 
 /** Asks for one line of text. Resolves to null when the dialog is closed without an answer. */
-export function askText(opts: { title: string; label: string; action: string; value?: string }): Promise<string | null> {
+export function askText(opts: { title: string; label: string; action: string }): Promise<string | null> {
   return new Promise((resolve) => {
     const { dlg, body, foot } = buildDialog(opts.title);
-    const input = h("input", { type: "text", name: "value", value: opts.value ?? "", required: true, autocomplete: "off", autofocus: true });
+    const input = h("input", { type: "text", name: "value", required: true, autocomplete: "off", autofocus: true });
     body.append(h("label", null, opts.label, input));
     foot.append(
       h("button", { type: "button", class: "text", onclick: () => dlg.close("") }, "Cancel"),

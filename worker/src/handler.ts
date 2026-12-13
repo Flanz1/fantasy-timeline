@@ -26,7 +26,7 @@ import { deleteTimeline, listTimelines, readTimeline, saveTimeline, timelineId }
 import { HttpError, type Env, type Upstream } from "./types";
 
 // What tests and index.ts import from here.
-export type { Env, KV, Session, Upstream } from "./types";
+export type { Env, KV, Session } from "./types";
 export { MAX_TIMELINE_BODY, returnAllowed } from "./http";
 export { resetCaches } from "./session";
 

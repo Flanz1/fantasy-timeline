@@ -27,7 +27,7 @@ import { renderSaveChip } from "./page/save-chip";
 import { replaceDoc, type SwapOptions } from "./page/swap";
 import { setupTheme } from "./page/theme";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
-import { wireFilter } from "./ui/filter";
+import { wireFilter, type FilterHost } from "./ui/filter";
 import { wireLegend } from "./ui/legend";
 import { fillIcons } from "./ui/icons";
 import { wireMenu } from "./ui/menu";
@@ -72,8 +72,9 @@ fillIcons();
 const view = new TimelineView($("stage"));
 const panel = $("panel");
 const dock = $("dock");
-const filterUi = wireFilter($<HTMLButtonElement>("filter"), $("filter-panel"), { doc: () => docState.doc, get: () => view.filter, set: (f) => view.setFilter(f) });
-const legendUi = wireLegend($("legend"), { doc: () => docState.doc, get: () => view.filter, set: (f) => view.setFilter(f) });
+const filterHost: FilterHost = { doc: () => docState.doc, get: () => view.filter, set: (f) => view.setFilter(f) };
+const filterUi = wireFilter($<HTMLButtonElement>("filter"), $("filter-panel"), filterHost);
+const legendUi = wireLegend($("legend"), filterHost);
 view.onFilterChange = () => {
   filterUi.refresh();
   legendUi.refresh();
@@ -422,7 +423,6 @@ async function saveToSite(over = false): Promise<void> {
 
 /** The session ended under the page (it expired, or the signing key changed). Unsaved changes stay in this browser. */
 function signedOut(): void {
-  session.cancelRenew();
   sessionStore.clear();
   session.clear();
   if (docState.editing) setEditing(false);

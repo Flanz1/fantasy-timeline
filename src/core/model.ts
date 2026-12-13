@@ -58,7 +58,7 @@ export interface Resolved {
 const DEFAULT_BAND = "eras";
 
 function message(e: unknown): string {
-  return e instanceof DateError || e instanceof Error ? e.message : String(e);
+  return e instanceof Error ? e.message : String(e);
 }
 
 function duplicates(ids: string[]): string[] {

@@ -48,8 +48,8 @@ const tiny = (more: Partial<TimelineDoc> = {}): TimelineDoc => ({
   events: [{ id: "a", name: "A", start: "5", track: "t", category: "k" }],
   ...more,
 });
-// The rules that refuse a timeline. Warnings (issues with severity "warning", where the model has them) are left out.
-const errors = (doc: TimelineDoc) => resolveDoc(doc).issues.filter((i) => (i as { severity?: string }).severity !== "warning");
+// The rules that refuse a timeline: issues with severity "error". Warnings are left out.
+const errors = (doc: TimelineDoc) => resolveDoc(doc).issues.filter((i) => i.severity === "error");
 const messages = (doc: TimelineDoc) => errors(doc).map((i) => i.message);
 
 describe("model rules", () => {

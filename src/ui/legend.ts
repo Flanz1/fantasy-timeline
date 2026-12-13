@@ -1,17 +1,11 @@
 // The colour legend: a strip under the timeline naming what each event colour stands for. Each entry works as the
 // filter's Only: click it to show that category (or track) alone, again to bring the rest back.
 
-import { filterKeys, legendEntries, toggleOnly, type Filter, type LegendEntry } from "../core/filter";
-import type { TimelineDoc } from "../core/types";
+import { filterKeys, legendEntries, toggleOnly, type LegendEntry } from "../core/filter";
 import { h } from "../shared/dom";
+import type { FilterHost } from "./filter";
 
-export interface LegendHost {
-  doc(): TimelineDoc;
-  get(): Filter;
-  set(f: Filter): void;
-}
-
-export function wireLegend(strip: HTMLElement, host: LegendHost): { refresh(): void } {
+export function wireLegend(strip: HTMLElement, host: FilterHost): { refresh(): void } {
   let shape = "";
   let items: { entry: LegendEntry; button: HTMLButtonElement }[] = [];
 

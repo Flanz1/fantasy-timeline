@@ -1,4 +1,4 @@
-// An in-memory GitHub for the timeline API's tests: the handful of endpoints worker/src/handler.ts calls, over one
+// An in-memory GitHub for the timeline API's tests: the handful of endpoints the Worker (worker/src/) calls, over one
 // repository's files. Pass `mock.fetch` to handle() as its upstream.
 
 export interface MockCommit {

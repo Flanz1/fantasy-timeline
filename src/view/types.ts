@@ -33,7 +33,6 @@ export interface Delegate {
 export interface Lane {
   track: string | null;
   name: string;
-  color?: string;
   y: number;
   h: number;
   rows: number;

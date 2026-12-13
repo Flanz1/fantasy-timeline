@@ -4,7 +4,7 @@ import type { TimelineView } from "./timeline";
 import { formatDay } from "../core/format";
 import { isFiltering } from "../core/filter";
 import type { REra } from "../core/model";
-import { makeTicks } from "./ticks";
+import { makeTicks, type Tick } from "./ticks";
 import { ERA_ROW, AXIS_H, BAR_H, FOOT, FONT, FONT_SMALL, LANE_FONT, contrastOn } from "./metrics";
 
 /** Text colour on a bar: the theme's own pair for the accent, else whichever of dark and light reads better. */
@@ -245,7 +245,7 @@ export function drawEras(this: TimelineView): void {
 }
 
 /** The axis band starting at y0. The top copy is the bottom one mirrored: its line and ticks sit on its lower edge. */
-export function drawAxis(this: TimelineView, ticks: ReturnType<typeof makeTicks>, y0: number, top: boolean): void {
+export function drawAxis(this: TimelineView, ticks: Tick[], y0: number, top: boolean): void {
   const { ctx, w, theme: t } = this;
   ctx.fillStyle = t.bg;
   ctx.fillRect(0, y0, w, AXIS_H);

@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import timelineSchema from "../schema/timeline.schema.json";
 import { describeSchemaErrors } from "../src/core/schema-errors.js";
 import type { TimelineDoc } from "../src/core/types";
-import { MAX_ENTRIES, MAX_EVENTS, MAX_SCHEMA_ERRORS, MAX_SCHEMA_LINE, sizeProblem } from "../worker/src/check";
+import { MAX_ENTRIES, MAX_EVENTS, MAX_SCHEMA_ERRORS, MAX_SCHEMA_LINE } from "../worker/src/check";
 import { ANN, NEW, OWNER, access, ann, ben, call, doc, gh, owner, useTimelineApi } from "./worker-harness";
 
 useTimelineApi();
@@ -165,7 +165,6 @@ describe("saving a timeline", () => {
       const rows = Array.from({ length: 100 }, () => ({}));
       const nested = await save({ ...doc(), events: Array.from({ length: 1_100 }, () => ({ fields: rows })) });
       expect(nested.body.message).toBe(`A timeline holds at most ${MAX_ENTRIES} list entries and fields in all.`);
-      expect(sizeProblem(doc())).toBeNull();
       // A list under a field the schema doesn't know isn't counted: the schema refuses the field without looking inside.
       const unknown = await save({ ...doc(), extra: Array(MAX_EVENTS + 1).fill(0) });
       expect(unknown.body.schemaErrors).toEqual([`${path}: (top level) has an unknown field "extra"`]);

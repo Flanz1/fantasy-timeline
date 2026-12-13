@@ -57,7 +57,7 @@ export function useTimelineApi(): void {
     vi.unstubAllEnvs();
   });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     resetCaches();
     resetRateLimits();
     gh = new MockGitHub(REPO);
@@ -65,12 +65,12 @@ export function useTimelineApi(): void {
     gh.put("content/access.json", access([[ANN, "ann", ["edit"]], [BEN, "ben", []], [CAT, "cat", ["edit", "users"]]]));
     waiting = new MemoryKV();
     logged = vi.spyOn(console, "error").mockImplementation(() => {});
-    env = { REPO, BRANCH: "master", OWNER_ID: String(OWNER), SITE_URLS: SITE, APP_ID: "123", APP_PRIVATE_KEY: "unused", APP_CLIENT_ID: "client", APP_CLIENT_SECRET: "secret", SESSION_KEY: "k".repeat(40), WAITING: waiting };
+    env = { REPO, BRANCH: "master", OWNER_ID: String(OWNER), SITE_URLS: SITE, APP_ID: "123", APP_PRIVATE_KEY: await keyPem, APP_CLIENT_ID: "client", APP_CLIENT_SECRET: "secret", SESSION_KEY: "k".repeat(40), WAITING: waiting };
   });
 }
 
 // The App's JWT needs a real RSA key; one is made once for each test file.
-export const keyPem = (async () => {
+const keyPem = (async () => {
   const pair = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const der = new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey));
   return `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...der))}\n-----END PRIVATE KEY-----`;
@@ -82,7 +82,6 @@ export const tokenFor = (id: number, login: string, over: Partial<Session> = {})
 // The tests read whatever the API answered (body.message, body.schemaErrors, …) without a type for every route.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function call(method: string, path: string, opts: { as?: [number, string]; token?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<{ status: number; body: any; headers: Headers }> {
-  env.APP_PRIVATE_KEY = await keyPem;
   const token = opts.token ?? (opts.as ? await tokenFor(...opts.as) : undefined);
   const r = await handle(
     new Request(`${API}${path}`, {
