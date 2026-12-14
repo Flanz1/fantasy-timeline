@@ -165,6 +165,66 @@ describe("fit and reveal", () => {
   });
 });
 
+describe("reveal and the lanes", () => {
+  const crowd = Array.from({ length: 9 }, (_, i) => ev(`c${i}`, "915PA", { track: "b" }));
+  const low = () => {
+    const v = fakeView(docWith({ tracks: TRACKS, events: [...EVENTS, ...crowd] }), { scale: "linear", h: 150 });
+    v.pack();
+    return v;
+  };
+  const row = (v: FakeView, id: string) => v.rowY(v.placed.find((p) => p.r.ev.id === id)!);
+
+  it("scrolls down to the row of an event below the view, and back up to one above it", () => {
+    const v = low();
+    expect(row(v, "c2")).toBeGreaterThan(v.h);
+    v.reveal({ type: "event", id: "c2" });
+    expect(v.scrollY).toBeGreaterThan(0);
+    expect(row(v, "c2") + 13).toBeLessThanOrEqual(v.h - 4);
+    expect(row(v, "c2") - 13).toBeGreaterThanOrEqual(v.bodyTop);
+    v.reveal({ type: "event", id: "first" });
+    expect(row(v, "first") - 13).toBeGreaterThanOrEqual(v.bodyTop + 4);
+    expect(v.revealing).toBeNull();
+  });
+
+  it("leaves the lanes where they are when the event is in sight", () => {
+    const v = low();
+    v.reveal({ type: "event", id: "first" });
+    expect(v.scrollY).toBe(0);
+  });
+
+  it("scrolls to the button of the group an event is behind", () => {
+    const v = low();
+    const g = v.groupOf("c7")!;
+    expect(g.hidden.map((r) => r.ev.id)).toContain("c7");
+    v.reveal({ type: "event", id: "c7" });
+    // The row of buttons is the last of the lane, so the lane's foot is in view.
+    const lane = v.lanes[1];
+    expect(lane.y + lane.h - v.scrollY).toBeLessThanOrEqual(v.h + 8);
+    expect(lane.y + lane.h - v.scrollY).toBeGreaterThan(v.h - 20);
+  });
+
+  it("opens the lane of an event that is in a collapsed one", () => {
+    const v = low();
+    v.toggleCollapsed("b");
+    v.pack();
+    expect(v.placementOf("c1")).toEqual({ type: "collapsed", track: "b" });
+    v.reveal({ type: "event", id: "c1" });
+    expect(v.isCollapsed("b")).toBe(false);
+    expect(v.placementOf("c1")).toEqual({ type: "drawn", track: "b" });
+    expect(row(v, "c1") + 13).toBeLessThanOrEqual(v.h - 4);
+  });
+
+  it("only moves through time for an era", () => {
+    const v = fakeView(docWith({ tracks: TRACKS, eras: [{ id: "age", name: "An age", start: "600PA", end: "610PA" }], events: [...EVENTS, ...crowd] }), { scale: "linear", h: 150 });
+    v.pack();
+    v.scrollTo(30);
+    v.zoomBy(0.05, v.w);
+    v.reveal({ type: "era", id: "age" });
+    expect(v.scrollY).toBe(30);
+    expect(v.dayToX(v.resolved.eras[0].start)).toBeGreaterThan(0);
+  });
+});
+
 describe("step", () => {
   it("moves the selection to the next and previous event in time, round the ends", () => {
     const v = fakeView(docWith({ events: [EVENTS[2], EVENTS[0], EVENTS[1]] }), { scale: "linear" });

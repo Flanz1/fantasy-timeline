@@ -30,6 +30,20 @@ export function formatYearCompact(cal: CalendarRt, y: number): string {
   return `${num} ${suffix}`;
 }
 
+/** The years a period covers, short enough to write on its bar: "910 – 919 PA", "30 BA – 12 PA", "922 PA". */
+export function formatYearsCompact(cal: CalendarRt, start: number, end: number): string {
+  const ya = cal.yearOf(start);
+  const yb = cal.yearOf(end);
+  const b = formatYearCompact(cal, yb);
+  if (ya === yb) return b;
+  const a = formatYearCompact(cal, ya);
+  const side = cal.yearNumber(ya).side;
+  const suffix = side === "after" ? cal.after : cal.before;
+  // Both on the same side of the count: say which side once.
+  if (suffix && side === cal.yearNumber(yb).side) return `${a.slice(0, -suffix.length - 1)} – ${b}`;
+  return `${a} – ${b}`;
+}
+
 /** A date for reading, at the given precision. */
 export function formatDay(cal: CalendarRt, day: number, precision: Precision): string {
   const parts = cal.partsOf(day);
@@ -45,6 +59,13 @@ export function formatRange(cal: CalendarRt, start: number, end: number, precisi
   const a = formatDay(cal, start, p);
   const b = formatDay(cal, end, p);
   return a === b ? a : `${a} – ${b}`;
+}
+
+/** A stretch of days, short: its years ("910 – 919 PA", "905 PA"), or its days when it is only part of one year. */
+export function formatSpanCompact(cal: CalendarRt, start: number, end: number): string {
+  const y = cal.yearOf(start);
+  const whole = start === cal.yearStart(y) && end === cal.yearStart(y + 1) - 1;
+  return y !== cal.yearOf(end) || whole ? formatYearsCompact(cal, start, end) : formatRange(cal, start, end, "day");
 }
 
 /** A date string that parses back to the same period: "927-3-14PA". */

@@ -138,8 +138,8 @@ test("double-clicking an empty lane adds an event there", async ({ page }) => {
     for (let y = r.height - 40; y > 0; y -= 4)
       for (let x = r.width / 2; x < r.width - 20; x += 8) {
         const hit = view.hitTest(x, y);
-        // The corner buttons float over the canvas, so check nothing else is on top of the spot.
-        if (hit.type === "lane" && !hit.label && document.elementFromPoint(x + r.left, y + r.top) === view.canvas) return { x: x + r.left, y: y + r.top };
+        // The corner buttons and the lane headings float over the canvas, so check nothing else is on top of the spot.
+        if (hit.type === "lane" && document.elementFromPoint(x + r.left, y + r.top) === view.canvas) return { x: x + r.left, y: y + r.top };
       }
     return null;
   });

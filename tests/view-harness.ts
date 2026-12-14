@@ -1,6 +1,7 @@
 // A TimelineView with no page around it, for testing the view's maths. The constructor (canvas, ResizeObserver, theme
 // probe, pointer listeners) is skipped; text is measured at CHAR_W per character, and frames never run, so nothing is
-// drawn. Windows change at once, as they do for someone who asked for reduced motion.
+// drawn. Windows change at once and lanes take their height at once, as they do for someone who asked for reduced
+// motion. There is no scroll container either: `scrollY` is a plain number.
 
 import { afterEach, vi } from "vitest";
 import { NO_FILTER } from "../src/core/filter";
@@ -47,13 +48,27 @@ export function fakeView(doc: TimelineDoc, opts: { w?: number; h?: number; scale
     u1: 1,
     lanes: [],
     placed: [],
+    where: new Map(),
     packKey: "",
+    collapsedLanes: new Set(),
+    moreRowLanes: new Set(),
+    laneVersion: 0,
+    zones: new Map(),
+    easing: false,
+    contentH: 0,
+    coarse: false,
+    revealing: null,
+    gliding: false,
+    spacerH: -1,
+    scrollY: 0,
+    bottomPad: 12,
     docVersion: 0,
     filterVersion: 0,
     shown: [],
     shownKey: "",
     trackKeys: [],
     textW: new Map(),
+    fits: new Map(),
     selection: null,
     delegate: null,
     showEras: true,
@@ -61,6 +76,8 @@ export function fakeView(doc: TimelineDoc, opts: { w?: number; h?: number; scale
     onSelect: () => {},
     filter: NO_FILTER,
     onFilterChange: () => {},
+    onGroup: () => {},
+    onPeriods: () => {},
     frame: 0,
     anim: 0,
     theme: { ...THEME },

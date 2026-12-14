@@ -1,7 +1,6 @@
-// Input: pointer, wheel and keyboard handling, and hover. These functions run as methods of `TimelineView` (see timeline.ts, which delegates to them).
+// Input: pointer, wheel, scroll and keyboard handling, and hover. These functions run as methods of `TimelineView` (see timeline.ts, which delegates to them).
 
 import type { TimelineView } from "./timeline";
-import { NONE } from "../core/filter";
 import type { Hit, Gesture } from "./types";
 
 export function bindInput(this: TimelineView): void {
@@ -21,6 +20,7 @@ export function bindInput(this: TimelineView): void {
     pointers.set(e.pointerId, p);
     c.setPointerCapture(e.pointerId);
     this.tip.hidden = true;
+    this.revealing = null;
     if (pointers.size >= 2) {
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
@@ -56,7 +56,11 @@ export function bindInput(this: TimelineView): void {
     if (!down.moved && Math.hypot(p.x - down.x, p.y - down.y) < 4) return;
     down.moved = true;
     if (gesture) gesture.move(p.x, p.y);
-    else this.panBy(last.x - p.x);
+    else {
+      this.panBy(last.x - p.x);
+      // A finger scrolls the lanes itself (touch-action: pan-y), except in edit mode, where the view has to.
+      if (e.pointerType !== "touch" || this.delegate) this.scrollBy(last.y - p.y);
+    }
   });
 
   const end = (e: PointerEvent) => {
@@ -69,8 +73,7 @@ export function bindInput(this: TimelineView): void {
       }
       else if (!down.moved) {
         const hit = down.hit;
-        if (hit.label) this.focusTrack(hit.track ?? null);
-        else this.select(hit.type === "event" || hit.type === "era" ? { type: hit.type, id: hit.id! } : null);
+        this.select(hit.type === "event" || hit.type === "era" ? { type: hit.type, id: hit.id! } : null);
       }
     }
     if (pointers.size === 0) {
@@ -86,26 +89,34 @@ export function bindInput(this: TimelineView): void {
     this.tip.hidden = true;
   });
 
-  c.addEventListener(
+  // The wheel scrolls the lanes, as it scrolls any page; the browser does that itself. Sideways (or with Shift) it
+  // moves through time, and with Ctrl or Cmd (which is also what a pinch on a touchpad sends) it zooms.
+  const scroller: HTMLElement = this.scroller ?? c;
+  scroller.addEventListener(
     "wheel",
     (e) => {
-      e.preventDefault();
-      const p = pos(e);
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
-        this.panBy(e.deltaX || e.deltaY);
-      } else {
-        const unit = e.deltaMode === 1 ? 32 : 1;
-        this.zoomBy(Math.exp((e.deltaY * unit) / (e.ctrlKey ? 120 : 420)), p.x);
-      }
+      const unit = e.deltaMode === 1 ? 32 : 1;
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        this.zoomBy(Math.exp((e.deltaY * unit) / 120), pos(e).x);
+      } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
+        e.preventDefault();
+        this.panBy((e.deltaX || e.deltaY) * unit);
+      } else this.revealing = null;
     },
     { passive: false },
   );
+  scroller.addEventListener("scroll", () => {
+    const y = scroller.scrollTop;
+    // The browser rounds a position the view set to whole pixels: that is not a scroll, and the view keeps its own number.
+    if (Math.abs(y - this.scrollY) < 1) return;
+    this.scrollY = y;
+    this.invalidate();
+  });
 
   c.addEventListener("dblclick", (e) => {
     const p = pos(e);
     const hit = this.hitTest(p.x, p.y);
-    // The two clicks already focused the track and brought the rest back.
-    if (hit.label) return;
     if (this.delegate?.dblclick(hit, p.x, p.y)) return;
     if (hit.type === "event" || hit.type === "era") this.reveal({ type: hit.type, id: hit.id! });
     else this.zoomBy(0.5, p.x);
@@ -117,14 +128,18 @@ export function bindInput(this: TimelineView): void {
       return;
     }
     const step = e.shiftKey ? this.w * 0.5 : 80;
+    const rise = e.shiftKey ? (this.h - this.bodyTop) * 0.5 : 80;
     if (e.key === "ArrowLeft") this.panBy(-step);
     else if (e.key === "ArrowRight") this.panBy(step);
+    else if (e.key === "ArrowUp") this.scrollBy(-rise);
+    else if (e.key === "ArrowDown") this.scrollBy(rise);
     else if (e.key === "+" || e.key === "=") this.zoomBy(0.7);
     else if (e.key === "-" || e.key === "_") this.zoomBy(1 / 0.7);
     else if (e.key === "Home") this.fit();
     else if (e.key === "Escape") this.select(null);
     else if (e.key === "[" || e.key === "]") this.step(e.key === "]" ? 1 : -1);
     else return;
+    if (e.key.startsWith("Arrow")) this.revealing = null;
     e.preventDefault();
   });
 }
@@ -150,18 +165,12 @@ export function hover(this: TimelineView, x: number, y: number): void {
   let cursor = "grab";
   if (hit.edge) cursor = "ew-resize";
   else if (hit.type === "event" || hit.type === "era") cursor = this.delegate ? "move" : "pointer";
-  else if (hit.label) cursor = "pointer";
   else if (this.delegate && (hit.type === "lane" || hit.type === "strip")) cursor = "crosshair";
   this.canvas.style.cursor = cursor;
 
   let name: string | undefined;
   if (hit.type === "event") name = this.resolved.events.find((e) => e.ev.id === hit.id)?.ev.name;
   else if (hit.type === "era") name = this.resolved.eras.find((e) => e.era.id === hit.id)?.era.name;
-  else if (hit.label) {
-    const key = hit.track ?? NONE;
-    const alone = !this.filter.tracks.has(key) && this.trackKeys.every((k) => k === key || this.filter.tracks.has(k));
-    name = alone ? "Show all tracks" : `Show only ${this.lanes.find((l) => l.track === (hit.track ?? null))?.name ?? "this track"}`;
-  }
   if (!name) {
     this.tip.hidden = true;
     return;

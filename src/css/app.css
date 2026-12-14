@@ -24,7 +24,40 @@
 
 /* ── The timeline ── */
 .stage { flex: auto; min-height: 180px; position: relative; background: var(--md-sys-color-surface); }
-.stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline-offset: -2px; }
+/* The timeline scrolls its lanes up and down inside .ft-scroll. The canvas sticks to the top and is redrawn for where
+   the lanes are scrolled to; the spacer under it makes the container as tall as the lanes. The scrollbar's room is
+   always kept, so the canvas does not change width (and repack) when the lanes start to overflow. The browser must not
+   "anchor" the scroll to anything in here (overflow-anchor): the lanes change height as the view pans, and the view
+   keeps the scroll position itself. A finger scrolls the lanes (pan-y); everything else it does on the canvas is the
+   view's. */
+.ft-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: auto; overflow-anchor: none; scrollbar-width: thin; scrollbar-gutter: stable; scrollbar-color: var(--md-sys-color-outline-variant) transparent; }
+.ft-scroll canvas { position: sticky; top: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; outline-offset: -2px; }
+.ft-spacer { pointer-events: none; }
+/* Lane headings and "+N events" buttons, over the canvas. The layer has no height and sticks to the top; the view
+   places what is in it by transform, clipped to the lanes (src/view/overlay.ts). Only the controls take the pointer. */
+.ft-layer { position: sticky; top: 0; z-index: 1; height: 0; }
+.ft-overlay { position: absolute; left: 0; right: 0; overflow: clip; pointer-events: none; }
+.ft-lane { position: absolute; left: 0; top: 0; width: 100%; height: 0; }
+.ft-head { display: flex; align-items: center; gap: 2px; width: max-content; max-width: 100%; height: 36px; padding: 2px 8px 0 4px; }
+.ft-head button, .ft-group { pointer-events: auto; }
+.ft-head .ft-toggle { width: 28px; min-height: 28px; padding: 0; color: var(--md-sys-color-on-surface-variant); }
+.ft-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 6px; font-size: 16px; font-weight: 600; line-height: 28px; color: var(--md-sys-color-on-surface); }
+.ft-head button.ft-name { flex: 0 1 auto; display: block; min-height: 28px; border: 0; border-radius: 8px; background-color: transparent; }
+.ft-count { padding: 0 6px; font-size: 13px; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
+.ft-head .ft-chip { position: relative; min-height: 26px; padding: 0 10px; font-size: 12px; color: var(--md-sys-color-on-surface-variant); border-color: var(--md-sys-color-outline-variant); background-color: var(--md-sys-color-surface); }
+.ft-head .ft-rows { position: relative; min-height: 26px; padding: 0 10px; font-size: 12px; }
+/* The width is set by the view, which packed the buttons by it; the font is the one it measured with. */
+.ft-group { position: absolute; left: 0; top: 0; height: 26px; min-height: 0; padding: 0; font: 500 12px system-ui, "Segoe UI", sans-serif; color: var(--md-sys-color-on-surface-variant); border-color: var(--md-sys-color-outline-variant); background-color: var(--md-sys-color-surface-container-high); }
+@media (pointer: coarse) {
+  .ft-head { height: 46px; }
+  .ft-head .ft-toggle { width: 44px; min-height: 44px; }
+  .ft-head button.ft-name { min-height: 44px; }
+  .ft-head .ft-chip, .ft-head .ft-rows { min-height: 36px; }
+  /* 44 px to hit, without making the pills taller than their rows. */
+  .ft-head .ft-chip::after, .ft-head .ft-rows::after { content: ""; position: absolute; inset: -4px 0; }
+  .ft-group { min-height: 0; }
+  .ft-group::after { content: ""; position: absolute; inset: -9px 0; }
+}
 .tip { position: absolute; z-index: 2; max-width: 320px; padding: 4px 8px; border-radius: 8px; background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 
 /* Corner buttons: bottom right, above the axis. The only controls an embed shows. */

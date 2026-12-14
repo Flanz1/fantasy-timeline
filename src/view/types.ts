@@ -11,8 +11,6 @@ export interface Hit {
   edge?: "start" | "end";
   /** Track id of the lane, or null for the lane of events without a track. */
   track?: string | null;
-  /** Set when the pointer is on the name of a lane: a click there shows that track alone. */
-  label?: boolean;
   band?: string;
 }
 
@@ -30,26 +28,99 @@ export interface Delegate {
   key(e: KeyboardEvent): boolean;
 }
 
+/** The events one "+N events" button stands for: those with no room for a title at this zoom. */
+export interface GroupInfo {
+  /** Track id of the lane, or null for the lane of events without a track. */
+  track: string | null;
+  trackName: string;
+  /** First and last day the group covers, inclusive. */
+  start: number;
+  end: number;
+  /** The events that are not drawn, in order of time. */
+  hidden: REvent[];
+  /** The events of the same stretch of time that are drawn, in order of time. */
+  labelled: REvent[];
+}
+
+/** The periods of a lane that are not drawn, among those that touch the visible window. */
+export interface PeriodsInfo {
+  track: string | null;
+  trackName: string;
+  /** The visible window, in days. */
+  start: number;
+  end: number;
+  /** Most important first, then in order of time. */
+  periods: REvent[];
+}
+
+/** Where a shown event is at this zoom. */
+export type Placement =
+  | { type: "drawn"; track: string | null }
+  | { type: "group"; track: string | null; group: GroupInfo }
+  /** A period with no row: it is in the list behind the lane's "+N periods" chip. */
+  | { type: "periods"; track: string | null }
+  /** Its lane is collapsed, so nothing of it is drawn. */
+  | { type: "collapsed"; track: string | null };
+
+/** A group as the view keeps it: what the page is told, plus where its button goes. */
+export interface Group extends GroupInfo {
+  /** Stable while the zoom is: the lane and the first stretch of time the group was made from. */
+  key: string;
+  lane: number;
+  /** Left edge and width of the button, in zoom space (pixels from u = 0). */
+  x: number;
+  w: number;
+  text: string;
+  /** The stretches of time merged into this group. */
+  buckets: Set<string>;
+}
+
 export interface Lane {
   track: string | null;
   name: string;
+  /** Top edge and height in content space: the lane is on screen at `y - scrollY`. */
   y: number;
   h: number;
-  rows: number;
+  /** Height of the heading. */
+  head: number;
+  collapsed: boolean;
+  moreRows: boolean;
+  /** Heights of the rows of periods, of events and of "+N events" buttons, as drawn now (they ease to what the view holds). */
+  periodH: number;
+  eventH: number;
+  overH: number;
+  /** Every shown event of the lane. */
+  events: REvent[];
+  /** The periods that are not drawn. */
+  periods: REvent[];
+  groups: Group[];
+  /** Something found no row that "More rows" could give it. */
+  crowded: boolean;
 }
 
+/** An event or period that is drawn. */
 export interface Placed {
   r: REvent;
   lane: number;
-  /** -1: no room at this zoom; drawn as a faint tick at the foot of the lane. */
+  /** Row among the lane's periods, or among its events. */
   row: number;
-  /** Extents in zoom space (pixels from u = 0). */
+  period: boolean;
+  /** Extents of the dot or bar in zoom space (pixels from u = 0). */
   xa: number;
   xb: number;
+  /** Right end of everything drawn for it, its text included. */
+  xr: number;
   label: string;
   labelW: number;
-  labelMode: "inside" | "right" | "none";
+  font: string;
+  /** The dates written after a period's name; empty when there is no room for them. */
+  dates: string;
+  datesW: number;
+  /** A period's name is inside its bar, after it, or inside and cut short. An event's title is always after its dot. */
+  labelMode: "inside" | "right" | "cut";
   color: string;
+  /** An event with no colour of its own and no category: a ring instead of a dot. */
+  hollow: boolean;
 }
 
 export interface Theme {
