@@ -9510,6 +9510,43 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten II#The Proclamation of 427"
     },
     {
+      "id": "siegmar-v",
+      "name": "Siegmar V",
+      "start": "~427PA",
+      "end": "469PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "summary": "Siegmar V, remembered as \"the last Tree\", was King of Korsfall from 458PA until his death in 469PA and the last ruler of the House von Weide.",
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 427PA, Korsfall"
+        },
+        {
+          "label": "Died",
+          "value": "469PA"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Korsfall"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Korsfall"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Weide"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/SIegmar V"
+    },
+    {
       "id": "ralond-of-erbil-defeats-vulg",
       "name": "Ralond of Erbil defeats Vulg",
       "start": "428PA",
@@ -10209,6 +10246,16 @@
       "wiki": "Nation Entries/Nations of Nirydia/Jorvistan"
     },
     {
+      "id": "tragedy-of-rogsee",
+      "name": "Tragedy of Rogsee: the royal barge capsizes on Lake Rog during the All-Crowns, and both sons of Siegmar V of Korsfall drown",
+      "start": "465PA",
+      "track": "ilrakhan",
+      "category": "disaster",
+      "importance": 1,
+      "summary": "Princes Torvald and Wilhelm drowned, and Siegmar never recovered from their loss. It was said that \"the lake took the helm, then the heirs\".",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/SIegmar V#The Tragedy of Rogsee"
+    },
+    {
       "id": "the-seventeen-sons-of-gav-raise-the-eye-of-zuhur-on",
       "name": "The Seventeen Sons of Gav raise the Eye of Zuhur on Gavivag Isle, only the youngest, Miodas, survives the casting",
       "start": "466PA",
@@ -10282,20 +10329,34 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tibor I#Reign"
     },
     {
+      "id": "consecration-of-rogsee-abbey",
+      "name": "Consecration of Rogsee Abbey",
+      "start": "469PA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 1,
+      "summary": "Siegmar V endowed the abbey on the shore of Lake Rog in memory of his sons. It was consecrated only weeks before his death.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/SIegmar V#Final Years"
+    },
+    {
       "id": "death-of-siegmar-v-the-last-tree-the-last-of-the-house",
       "name": "Death of Siegmar V \"the last Tree\", the last of the House von Weide",
       "start": "469PA",
       "track": "ilrakhan",
-      "importance": 1
+      "importance": 1,
+      "category": "politics",
+      "summary": "Siegmar died at Korsfall with no son to follow him, ending the line of Torvald I after more than two centuries.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/SIegmar V#Death, Succession and Legacy"
     },
     {
       "id": "gernot-i-von-kor-takes-the-throne-of-korsfall",
-      "name": "Gernot I von Kor takes the throne of Korsfall",
+      "name": "Gernot I von Kor, castellan of Korsfall Keep, takes the throne of Korsfall on a disputed deathbed claim",
       "start": "469PA",
       "track": "ilrakhan",
       "category": "war",
       "importance": 2,
-      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/SIegmar V#Death, Succession and Legacy",
+      "summary": "Gernot declared that the dying Siegmar V had named him successor. Only three men were present to hear it, and no testament was ever sealed."
     },
     {
       "id": "empire-of-pravazik-is-formed-around-the-bay-of-arishi",
@@ -12848,7 +12909,8 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1,
-      "wiki": "Nation Entries/Nations of Ilrakhan/Othir Nations/Tintarol"
+      "wiki": "Nation Entries/Nations of Ilrakhan/Othir Nations/Tintarol",
+      "summary": "The Archduke of Morelle of the day is said to have undertaken it \"in loving remembrance of great King Siegmar\"."
     },
     {
       "id": "khulki",
