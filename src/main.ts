@@ -75,7 +75,7 @@ const panel = $("panel");
 const dock = $("dock");
 const filterHost: FilterHost = { doc: () => docState.doc, get: () => view.filter, set: (f) => view.setFilter(f) };
 const filterUi = wireFilter($<HTMLButtonElement>("filter"), $("filter-panel"), filterHost);
-const reader = wireReader({ view, editing: () => docState.editing });
+const reader = wireReader({ view, editing: () => docState.editing, redraw: renderPanel });
 view.onFilterChange = () => {
   filterUi.refresh();
   reader.refresh();
@@ -131,12 +131,13 @@ function hasSelection(): boolean {
 
 /**
  * The details. Reading, they are closed until an event or era is selected (never open with ?infobox=0, or when the
- * timeline says so); About has what they used to say with nothing selected. Editing, the dock is always there: the
- * form of what is selected, or the overview with its issues and "+ Event".
+ * timeline says so); About has what they used to say with nothing selected. In the Chronicle the selected event's row
+ * opens with them instead. Editing, the dock is always there: the form of what is selected, or the overview with its
+ * issues and "+ Event".
  */
 function renderPanel(): void {
   const off = params.get("infobox") === "0" || docState.doc.view?.infoBox?.show === false;
-  dock.hidden = !docState.editing && (off || !hasSelection());
+  dock.hidden = !docState.editing && (off || !hasSelection() || reader.inChronicle());
   reader.sync();
   renderHint();
   if (dock.hidden) {

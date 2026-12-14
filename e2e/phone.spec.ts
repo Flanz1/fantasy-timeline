@@ -109,11 +109,14 @@ test("on a wide screen Sample and Saving stay words only", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+/** A phone opens on the Chronicle (e2e/chronicle.spec.ts); these are about the timeline, which a link can ask for. */
+const TIMELINE = "./?view=timeline";
+
 test.describe("the timeline on a phone", () => {
   test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
 
   test("nothing scrolls sideways, the view bar is under the timeline and every track can be reached", async ({ page }) => {
-    const errors = await open(page);
+    const errors = await open(page, TIMELINE);
     expect(await page.evaluate(() => window.__ft!.view.coarse)).toBe(true);
     expect(await overflow(page)).toEqual(FITS);
     expect(await cutOff(page)).toEqual([]);
@@ -145,7 +148,7 @@ test.describe("the timeline on a phone", () => {
   });
 
   test("a group's list is a sheet; choosing from it opens the details as a sheet, with the way back to the list", async ({ page }) => {
-    const errors = await open(page);
+    const errors = await open(page, TIMELINE);
     // A button wholly in sight that stands for a few events, so its group is still there once one of them is drawn.
     const key = await page.evaluate(() => {
       const view = window.__ft!.view;

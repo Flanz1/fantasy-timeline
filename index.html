@@ -65,6 +65,11 @@
            timeline; in an embed there is no find bar, and main.ts moves the view bar (with Filter…) into the corner. -->
       <div id="bars" class="bars">
         <div id="findbar" class="findbar" role="group" aria-label="Find">
+          <!-- Timeline or Chronicle: the same events along a date axis, or as a list to read (src/page/chronicle.ts). -->
+          <div id="view-switch" class="seg" role="group" aria-label="View as">
+            <button id="view-timeline" type="button" aria-pressed="true" aria-label="Timeline" title="Timeline: events along a date axis"><span class="ico" data-icon="timeline"></span><span class="w">Timeline</span></button>
+            <button id="view-chronicle" type="button" aria-pressed="false" aria-label="Chronicle" title="Chronicle: events as a list to read, year by year"><span class="ico" data-icon="list"></span><span class="w">Chronicle</span></button>
+          </div>
           <div class="search">
             <span class="ico" data-icon="search"></span>
             <input id="search" type="search" placeholder="Search events" aria-label="Search events" aria-controls="search-panel" autocomplete="off" spellcheck="false" />
@@ -78,6 +83,7 @@
             <button class="ghost icon" id="jump-go" type="submit" data-icon="arrow-right" aria-label="Jump" title="Jump to this year (Enter)"></button>
             <p id="year-error" class="field-error" role="alert" hidden></p>
           </form>
+          <button class="ghost" id="under" type="button" aria-haspopup="dialog" hidden></button>
           <button class="ghost icon" id="zoom-out" type="button" data-icon="minus" aria-label="Zoom out" title="Zoom out (−)"></button>
           <button class="ghost icon" id="zoom-in" type="button" data-icon="plus" aria-label="Zoom in" title="Zoom in (+)"></button>
           <button class="ghost icon" id="fit" type="button" data-icon="fit" aria-label="Fit everything" title="Fit everything (Home)"></button>
@@ -87,6 +93,8 @@
       </div>
       <div class="work">
         <main id="stage" class="stage"></main>
+        <!-- The Chronicle: the same events as a list, in place of the timeline (src/ui/chronicle.ts fills it). -->
+        <div id="chronicle" class="chron" role="region" aria-label="Chronicle" tabindex="-1" hidden></div>
         <p id="hint" class="hintbar" aria-live="polite" hidden></p>
         <!-- Details: closed until something is selected. A sidebar beside the timeline, a sheet under it at phone
              width, and the dock under it that holds the form while editing. -->

@@ -12,6 +12,10 @@ const PATHS = {
   "chevron-up": "M4 10l4-4 4 4",
   "chevron-down": "M4 6l4 4 4-4",
   "chevron-left": "M10 4L6 8l4 4",
+  "chevron-right": "M6 4l4 4-4 4",
+  /** Timeline: an axis with ticks and two bars under it. Chronicle: a list. */
+  timeline: "M1.5 4h13M4 4v3M9 4v3M12.5 4v3M2.5 10h6M5 13h8",
+  list: "M2.5 3.5h.01M2.5 8h.01M2.5 12.5h.01M6 3.5h8M6 8h8M6 12.5h8",
   "arrow-right": "M3 8h10M9 4l4 4-4 4",
   search: "M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM10.5 10.5L14 14",
   info: "M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0zM8 7.5V11M8 5v.5",

@@ -71,8 +71,8 @@ timeline:
 - More…, labels and `…` follow design-core.
 
 ## Names (use exactly these)
-Timeline, event, period, era, track, category, calendar, details, *Search events*, *Filter…*, *About*, *Show all*,
-*Only*, *Jump to year*, *Zoom out*, *Zoom in*, *Fit everything*, *Log scale*, *Full screen*, *More rows*,
+Timeline, Chronicle, event, period, era, track, category, calendar, details, *Search events*, *Filter…*, *About*,
+*Show all*, *Only*, *Show on timeline*, *N periods under way in 904 PA…*, *Jump to year*, *Zoom out*, *Zoom in*, *Fit everything*, *Log scale*, *Full screen*, *More rows*,
 *+N events*, *+N periods…*, *Close details*, *Previous*, *Next*, *Export JSON*, *Import…*, *Reset to sample…*; on
 the deployed site also *Sign in…*, *Sign out*, *Save*, *People…* and *Discard my changes…* (which takes the place of
 *Reset to sample…*).
@@ -105,11 +105,22 @@ reaches past them, measured from inside the 1 px border).
   including a circled i for Sample and a spinner for Saving. The spinner stays still with reduced motion.
   Keep the words in the accessibility tree (`role="status"`) and in the tooltip. Check a slow save at 375 px.
 - **Find bar and view bar**: one line between the top bar and the timeline, 32 px controls. Find, on the left:
-  *Search events* (a search field), *Filter…* and *About*. View, on the right: *Jump to year* (a field and its arrow
-  button), *Zoom out*, *Zoom in*, *Fit everything*, *Log scale* (a toggle) and *Full screen*. Icon-only ones have
-  `aria-label` and `title`; those with a key name it in the tooltip. At 900 px and below Filter… and About keep only
-  their icons (and their names). At 700 px and below the find bar stays on top and the view bar goes under the
-  timeline, scrolling sideways inside itself. Nothing in either bar floats over the timeline.
+  *Timeline / Chronicle* (one segmented button), *Search events* (a search field), *Filter…* and *About*. View, on
+  the right: *Jump to year* (a field and its arrow button), *Zoom out*, *Zoom in*, *Fit everything*, *Log scale* (a
+  toggle) and *Full screen*. Icon-only ones have `aria-label` and `title`; those with a key name it in the tooltip.
+  At 1100 px and below the switch keeps only its icons, at 900 px and below so do Filter… and About (all keep their
+  names). At 700 px and below the
+  find bar stays on top and the view bar goes under the timeline, scrolling sideways inside itself. Nothing in either
+  bar floats over the timeline.
+- **Timeline / Chronicle**: the same events two ways. The half that is showing is tonal (`aria-pressed`), with no
+  tick: a tick marks a toggle that is on, and this is a choice between two. The two share the filter, the selected
+  event and the place in time, so switching never loses the reader: the Chronicle opens on the selected event, else
+  on the first year in the timeline's window, and the timeline comes back on the selected event, else with the year
+  at the top of the list a quarter of the way in (exactly where it was when the list was not scrolled). What the
+  reader chose is kept in this browser. Without a choice a phone (700 px and below) opens on the Chronicle and
+  anything wider on the Timeline; `?view=timeline` or `?view=chronicle` says which and wins; a link to a place on the
+  timeline (`?event=`, `?from=&to=`, `?scale=`) opens the Timeline unless the reader has chosen. Edit mode and embeds
+  are always the Timeline, and have no switch.
 - **The timeline**, top to bottom: the era strip, one date axis, then the tracks. The strip and the axis are pinned;
   the tracks scroll up and down under them, so every track is read against the same dates. There is no axis at the
   bottom and none per track.
@@ -164,12 +175,37 @@ reaches past them, measured from inside the 1 px border).
   and below they are a sheet under the timeline (46% of the room, 70% with the arrow), never over it; an event chosen
   from a "+N events" list there has a back button to that list ("900 – 904 PA, 7 events"), because the list made
   way for the sheet. `?infobox=0`, or a timeline that says so, keeps them closed.
+- **The Chronicle** is a list to read, oldest first, in one column (820 px at most): a section for every year
+  something starts in, in the calendar of the axis. The year stays in sight while its rows scroll by, at the left of
+  them with what it holds on two lines ("2 events", "1 period begins"), and as a bar across the top at 700 px and
+  below. An era's name, on a band tinted with its colour, comes before the year it begins in (and the era in force
+  heads the list); up to ten skipped years get a quiet line ("861 – 863 PA: no events", "… with this filter" when one
+  is on), and a longer silence shows in the headings themselves.
+  - A **row** is a button with the event's full name, wrapped and never cut (bold from importance 4, muted at 1), and
+    a line of small print: a period's years and how long it ran, or *still going*; then the track and the category. A
+    moment has a dot in its colour (a ring when it has none); a period a small bar, which fades out to the right while
+    it is still going, so the two are told apart without colour. Within a year the weightiest come first.
+  - Pressing a row **opens it in place**: outlined, with the details under the name (date, calendars, summary, fields,
+    wiki excerpt, globe) and *Show on timeline*. One row is open at a time, and it is the selection; pressing it again
+    or Escape closes it. There is no sidebar and no sheet in the Chronicle. The row that was pressed stays under the
+    pointer when another closes above it.
+  - **What else is going on** is not in the year's own list, which holds only what starts then: *N periods under way
+    in 904 PA…* in the view bar counts the periods that began before the year at the top of the list and still run in
+    it, and opens them as a list (those ending that year first, then by category). Choosing one goes to its own row.
+    At 1100 px and below the button says "297 under way…"; its name stays whole.
+  - Zoom, Fit everything and Log scale are not offered: there is nothing to zoom. *Jump to year* scrolls the list to
+    the year (or the next one that has a section) and puts the focus on its heading; *Search events* opens the row of
+    what was chosen; the filter applies as it does to the timeline, and a filter that leaves nothing says so with
+    *Show all*.
+  - Keys: the list is one Tab stop. Up, Down, Home and End move between rows, Enter or Space opens one, `[` and `]`
+    step to the row before or after the open one, Escape closes it.
 - **Floating panels** (Filter, a list, search results) are popovers placed by `src/ui/popover.ts`: under what opened
   them, above when there is no room, never past the edge of the timeline. At 700 px and below Filter and the lists
   are sheets along the bottom.
-- **Breakpoints**: 1000 px (narrower details), 900 px (icon-only Filter… and About), 700 px (phone: view bar under
-  the timeline, details and panels as sheets, one more row of events, shorter titles, and the page opens on the
-  start of the timeline's range rather than all of it), 600 px (compact top bar and save chip).
+- **Breakpoints**: 1100 px (icon-only Timeline / Chronicle, "N under way…"), 1000 px (narrower details), 900 px
+  (icon-only Filter… and About), 700 px (phone: the page opens on the Chronicle, whose year headings are bars across the top; view bar under
+  the timeline, details and panels as sheets, one more row of events, shorter titles, and the timeline opens on the
+  start of its range rather than all of it), 600 px (compact top bar and save chip).
 
 ## Edit mode
 - Top bar: the name, the save chip, Undo, Redo (icon buttons, key in the tooltip, `aria-keyshortcuts`), **+ Event**,
@@ -237,6 +273,9 @@ file that is not a timeline.
   "+N events" buttons in Tab order, each named in full ("6 more events in Ilrakhan, 900 – 904 PA"). A control that
   gets the focus by Tab is scrolled into sight. The lists, Search events and the details give every event's full
   name as text.
+- The Chronicle is the whole timeline as text: a region named *Chronicle*, eras and years as headings, every event a
+  button with `aria-expanded` whose name is its title and small print. While it shows, the timeline behind it is
+  `inert` and out of the accessibility tree.
 - Text from a timeline or the wiki reaches the page as text only, never as HTML; a data colour is set as a style
   property, never as markup.
 - Icon-only buttons have `aria-label` and `title`. Live status text uses `aria-live="polite"`.
@@ -252,6 +291,8 @@ motion. No element wider than the screen at 375 px. Also check:
 - the timeline as it opens at 1440 x 900: names and dates readable without a click, nothing over the tracks, a period
   and an event told apart in the same track; then a crowded track with *More rows*, an open "+N events" list and the
   details of an event chosen from it, at each width;
+- the Chronicle at each width: a year's heading staying in sight, a row open with its details, the list under *N
+  periods under way…*, and the way there and back with an event selected and with none;
 - the wheel over the timeline (scrolls the tracks), with Ctrl (zooms) and with Shift (moves through time), and that
   the last track can be reached at every width, in an embed clear of the pill;
 - the save chip's saved, saving (slow the save), not-saved and sample states at 375 px, and at 600 px, the edge of the

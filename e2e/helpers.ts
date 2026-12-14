@@ -25,7 +25,9 @@ export async function open(page: Page, path = "./"): Promise<string[]> {
     if (m.type() === "error") errors.push(`console: ${m.text()}`);
   });
   await page.goto(path);
-  await expect(page.locator("#stage canvas[role=application]")).toBeVisible();
+  // The timeline, or the Chronicle in its place (a phone opens on that): the canvas is there either way.
+  await expect(page.locator("#stage canvas[role=application]")).toBeAttached();
+  await expect(page.locator("#stage:visible, #chronicle:visible")).toBeVisible();
   await expect(page.locator("#title")).not.toHaveText("");
   await settle(page);
   return errors;

@@ -1,6 +1,7 @@
 // Reading the timeline: the details beside it (closed until something is selected), the lists behind the "+N events"
 // buttons and the "+N periods…" chips, Search events, Jump to year and About. The view tells this file what was
-// pressed; this file opens the panels of src/ui with plain data and sends the choices back to the view.
+// pressed; this file opens the panels of src/ui with plain data and sends the choices back to the view. With the
+// Chronicle showing in place of the timeline (src/page/chronicle.ts), a choice goes to its list instead.
 
 import { matcher, NO_FILTER } from "../core/filter";
 import { formatYearCompact } from "../core/format";
@@ -11,6 +12,7 @@ import { eventRow, groupList, groupSummary, periodList, wireListPanel } from "..
 import { isPhone } from "../ui/popover";
 import { searchEvents, wireSearch } from "../ui/search";
 import type { GroupInfo, TimelineView } from "../view/timeline";
+import { wireViewMode } from "./chronicle";
 import { $ } from "./env";
 
 /** A little longer than the view takes to glide to what `reveal` asked for. */
@@ -19,14 +21,18 @@ const GLIDE_MS = 320;
 export interface Reader {
   /** The timeline or the filter changed: what the search found and what About says may have, too. */
   refresh(): void;
-  /** The selection changed, or the details were drawn again. */
+  /** The selection changed, edit mode did, or the details were drawn again. */
   sync(): void;
+  /** The page shows the Chronicle, or is about to: its rows open with the details, so there are none beside it. */
+  inChronicle(): boolean;
 }
 
-export function wireReader({ view, editing }: { view: TimelineView; editing: () => boolean }): Reader {
+export function wireReader({ view, editing, redraw }: { view: TimelineView; editing: () => boolean; /** Draws the details again, then calls `sync()`. */ redraw: () => void }): Reader {
   const stage = view.root;
   const selectedEvent = () => (view.selection?.type === "event" ? view.selection.id : null);
-  const toCanvas = () => view.canvas.focus({ preventScroll: true });
+  /** Where the focus rests when a panel closes: the timeline, or the Chronicle's list when that is showing. */
+  const rest = (): HTMLElement => (mode.chronicle ? mode.rest() : view.canvas);
+  const toCanvas = () => rest().focus({ preventScroll: true });
 
   // ---- details: Close, Previous, Next ------------------------------------------
 
@@ -49,7 +55,8 @@ export function wireReader({ view, editing }: { view: TimelineView; editing: () 
 
   // ---- the lists behind "+N events" and "+N periods…" ---------------------------
 
-  const lists = wireListPanel($("list-panel"), () => view.canvas);
+  const lists = wireListPanel($("list-panel"), rest);
+  const mode = wireViewMode({ view, editing, lists, changed: redraw });
   const within = () => stage.getBoundingClientRect();
   const backButton = $("details-back");
   /** The group the selected event was chosen from, at phone width: the details offer the way back to its list. */
@@ -121,8 +128,11 @@ export function wireReader({ view, editing }: { view: TimelineView; editing: () 
     current: selectedEvent,
     pick(id) {
       const sel = { type: "event" as const, id };
-      view.select(sel);
-      view.reveal(sel);
+      if (mode.chronicle) mode.show(id);
+      else {
+        view.select(sel);
+        view.reveal(sel);
+      }
       syncBack();
       // Chosen from the list, the focus was on a row that is gone now.
       if (document.activeElement !== searchInput) toCanvas();
@@ -145,6 +155,7 @@ export function wireReader({ view, editing }: { view: TimelineView; editing: () 
       return { day };
     },
     go(day) {
+      if (mode.chronicle) return mode.goDay(day);
       // The zoom stays; the year comes a quarter of the way in from the left, with what follows it in view.
       view.showDay(day, 0.25);
       toCanvas();
@@ -169,6 +180,7 @@ export function wireReader({ view, editing }: { view: TimelineView; editing: () 
 
   return {
     refresh() {
+      mode.sync();
       search.refresh();
       // A dot on About when something could not be placed, and its name says so: never the dot alone.
       const n = errors().length;
@@ -178,8 +190,10 @@ export function wireReader({ view, editing }: { view: TimelineView; editing: () 
       about.title = label;
     },
     sync() {
+      mode.sync();
       syncBack();
       lists.mark(selectedEvent());
     },
+    inChronicle: () => mode.chronicle,
   };
 }

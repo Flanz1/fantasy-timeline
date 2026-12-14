@@ -33,6 +33,7 @@ flowchart LR
     CONF["conflict.ts<br/>conflictDetails"]
     RENEW["renew.ts<br/>keepFresh"]
     READER["reader.ts<br/>wireReader: details, lists,<br/>search, jump, About"]
+    MODE["chronicle.ts<br/>wireViewMode: Timeline or<br/>Chronicle, and what they share"]
     CORNER["corner.ts<br/>wireCorner: view bar,<br/>the embed's pill"]
   end
 
@@ -72,6 +73,7 @@ flowchart LR
     FUI["filter.ts<br/>wireFilter"]
     LISTS["lists.ts<br/>groupList, periodList,<br/>wireListPanel"]
     FIND["search.ts + jump.ts<br/>wireSearch, wireJump"]
+    CHRON["chronicle.ts<br/>chronicleOf, underWay,<br/>wireChronicle: the list"]
     ABOUT["about.ts<br/>aboutDialog"]
     POP["popover.ts<br/>placeBy, isPhone"]
   end
@@ -152,6 +154,14 @@ flowchart LR
   LISTS --> FMT
   FCORE --> FIND
   PANEL -->|"sync"| READER
+  READER -->|"sync; a choice made in a panel"| MODE
+  MODE -->|"redraw: the details open or close"| PANEL
+  MODE -->|"shownEvents, select, reveal, showDay"| TV
+  MODE -->|"chronicleOf, underWayList; the open row"| CHRON
+  MODE -->|"renderInfo, bare"| INFO
+  MODE --> LISTS
+  STORE --> MODE
+  CHRON --> FMT
   CORNER -->|"zoomBy, fit, setScale, bottomPad"| TV
 
   SETEDIT -.->|"view.delegate"| ED
@@ -193,6 +203,8 @@ flowchart LR
 | pack cache (`lanes`, `placed`, `where`, `packKey`, `zoomKey`) | `TimelineView` | [src/view/timeline.ts](../../src/view/timeline.ts) |
 | whether the details are open (`#dock[hidden]`: closed unless something is selected or the page is in edit mode) | `renderPanel` | [src/main.ts](../../src/main.ts) |
 | the open list and the way back to it from the details at phone width (`back`) | `wireReader` | [src/page/reader.ts](../../src/page/reader.ts) |
+| Timeline or Chronicle (`chosen`, kept in this browser under `fantasy-timeline:view`; what shows is `on`, never the Chronicle in an embed or while editing) | `wireViewMode` | [src/page/chronicle.ts](../../src/page/chronicle.ts) |
+| which row of the Chronicle is open: none of its own, it is the view's `selection` | `TimelineView` | [src/ui/chronicle.ts](../../src/ui/chronicle.ts) (`sync`) |
 | undo and redo history | `History`, held by `Editor` | [src/edit/history.ts:6](../../src/edit/history.ts) |
 
 ## Files
@@ -209,7 +221,8 @@ flowchart LR
 - [src/page/conflict.ts](../../src/page/conflict.ts): `conflictDetails`, `lossLines`: what **Replace theirs** would overwrite
 - [src/page/renew.ts](../../src/page/renew.ts): `keepFresh`, session renewal (tab-only sessions too)
 - [src/page/corner.ts](../../src/page/corner.ts): `wireCorner`: the view bar (zoom, Fit everything, Log scale, Full screen) and the arrow that makes the details taller; in an embed it moves the bar, with Filter…, into the corner of the timeline and sets `view.bottomPad`
-- [src/page/reader.ts](../../src/page/reader.ts): `wireReader`: Close details, Previous and Next, the lists behind "+N events" and "+N periods…", Search events, Jump to year, About
+- [src/page/reader.ts](../../src/page/reader.ts): `wireReader`: Close details, Previous and Next, the lists behind "+N events" and "+N periods…", Search events, Jump to year, About. With the Chronicle showing, what was chosen in a panel goes to its list instead of the timeline
+- [src/page/chronicle.ts](../../src/page/chronicle.ts): `wireViewMode`: the Timeline / Chronicle switch, what a page opens as (`?view=`, the reader's kept choice, a phone's default), going from one to the other at the same place in time, and "N periods under way…". It gives the list of [src/ui/chronicle.ts](../../src/ui/chronicle.ts) the view's events, filter and selection, and the details through `renderInfo`
 - [src/shared/dom.ts](../../src/shared/dom.ts): `h` element helper
 - [src/shared/embed-theme.ts](../../src/shared/embed-theme.ts): embed theme and colour parsing
 - [src/shared/theme-forward.ts](../../src/shared/theme-forward.ts): `themeMessage`, `frameOrigin` (the message for the info-box globe, and the one origin it may be sent to)
@@ -238,6 +251,7 @@ flowchart LR
 - [src/ui/lists.ts](../../src/ui/lists.ts): `groupList`, `periodList`, `eventRow` (plain data from the model) and `wireListPanel` (the floating list)
 - [src/ui/search.ts](../../src/ui/search.ts): `searchEvents`, `wireSearch`
 - [src/ui/jump.ts](../../src/ui/jump.ts): `parseYear`, `wireJump`
+- [src/ui/chronicle.ts](../../src/ui/chronicle.ts): `chronicleOf`, `underWay`, `underWayList` (plain data from the model: the years, their rows, the era headings, the periods under way) and `wireChronicle` (the list: one row open, the year at the top, the keys)
 - [src/ui/about.ts](../../src/ui/about.ts): `aboutDialog`, `aboutLabel`
 - [src/ui/popover.ts](../../src/ui/popover.ts): `placeBy`, `isPhone` (700 px, the same number as the stylesheet's)
 - [src/edit/editor.ts](../../src/edit/editor.ts): `Editor`, host callbacks `getDoc` and `setDoc(doc, transient)`, `blocker`
