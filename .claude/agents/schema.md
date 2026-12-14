@@ -11,6 +11,10 @@ Extends `AGENTS.md`; `AGENTS.md` wins on workflow/PR/CI rules, this playbook win
 - Own `schema/timeline.schema.json`, `schema/access.schema.json`, the data types in `src/core/types.ts` (and the access types in `src/core/access.ts`), `content/timelines/*.timeline.json` and `scripts/validate.mjs`.
 - Own backwards-compatibility guarantees between saved timeline files, `src/core/`, `src/view/` and `src/edit/`.
 
+## No written descriptions in the Inara timeline
+- `content/timelines/inara.timeline.json` carries no prose: never add a `summary` to an event or era, a document `description`, or a `fields` row that holds sentences (such as "Complete Timeline"), whether written by an agent or copied from the wiki. The info box already shows an excerpt of the linked wiki note.
+- `fields` holds only short infobox values copied from the note (Born, Capital, Formed and the like). Names stay short, in the wiki's wording.
+
 ## Compatibility & verification
 - Architecture: `docs/architecture/` has the diagrams for this area (see its `README.md`). A PR that moves a boundary here updates its diagram in the same change.
 - Prefer additive, backwards-compatible schema changes so existing timeline files and older copies saved in a browser still load.
