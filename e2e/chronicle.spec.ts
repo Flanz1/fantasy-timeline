@@ -275,10 +275,21 @@ test("Jump to year, Search events and the filter work on the list", async ({ pag
     const n = (id: string) => doc.events.filter((e) => e.track === id).length;
     return [...(doc.tracks ?? [])].sort((a, b) => n(a.id) - n(b.id)).find((t) => n(t.id) > 0)!.id;
   });
+  // With the focus in the list, part of the way down it: the list is built again there, and the focus is on a row
+  // that is in sight, not back at the start.
+  await pane(page).locator('.fc-row[tabindex="0"]').focus();
+  const before = (await topYear(page))!.year;
   await page.evaluate((id) => window.__ft!.view.focusTrack(id), track);
   const left = await page.evaluate(() => window.__ft!.view.shownEvents().length);
   expect(left).toBeLessThan(all);
   await expect(rows(page)).toHaveCount(left);
+  expect((await topYear(page))!.year).toBeGreaterThanOrEqual(before);
+  const kept = await page.evaluate(() => {
+    const el = document.activeElement as HTMLElement;
+    const list = document.getElementById("chronicle")!.getBoundingClientRect();
+    return { row: el.classList.contains("fc-row"), stop: el.tabIndex, inSight: el.getBoundingClientRect().top >= list.top - 1 && el.getBoundingClientRect().top < list.bottom };
+  });
+  expect(kept).toEqual({ row: true, stop: 0, inSight: true });
   await expect(pane(page).locator(".fc-top")).toContainText(" of ");
   const tracks = await pane(page).locator(".fc-item").evaluateAll(
     (items, id) => items.every((li) => window.__ft!.getDoc().events.find((e) => e.id === (li as HTMLElement).dataset.id)!.track === id),

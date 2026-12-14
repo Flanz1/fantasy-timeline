@@ -189,8 +189,8 @@ export interface ChronicleHost {
 }
 
 export interface Chronicle {
-  /** Builds the list again, scrolled to its start, with the selected event's row open. */
-  render(): void;
+  /** Builds the list again with the selected event's row open, scrolled to its start, or to `year` when one is given. */
+  render(year?: number | null): void;
   /** Empties it, so nothing is left running in a list nobody sees. */
   clear(): void;
   /** Opens the selected event's row and closes any other. A row that has just opened is brought into sight. */
@@ -375,7 +375,22 @@ export function wireChronicle(root: HTMLElement, host: ChronicleHost): Chronicle
     grown.observe(more);
   };
 
-  const render = () => {
+  /** Scrolls to a year's section, or to the first one after it; null when the list has none. */
+  const toYear = (year: number): Section | null => {
+    if (!sections.length) return null;
+    let at = sections.findIndex((s) => s.year >= year);
+    if (at < 0) at = sections.length - 1;
+    const section = sections[at];
+    // The heading of an era that begins with this year comes along; so does the line about the years skipped,
+    // when the year asked for is one of them.
+    let first: Element = section.el;
+    while (first.previousElementSibling?.classList.contains("fc-era")) first = first.previousElementSibling;
+    if (section.year !== year && first.previousElementSibling?.classList.contains("fc-gap")) first = first.previousElementSibling;
+    root.scrollTop += first.getBoundingClientRect().top - root.getBoundingClientRect().top - (first === section.el ? 0 : 8);
+    return section;
+  };
+
+  const render = (year?: number | null) => {
     const data = host.data();
     sections = [];
     rows = [];
@@ -404,6 +419,8 @@ export function wireChronicle(root: HTMLElement, host: ChronicleHost): Chronicle
     root.replaceChildren(col);
     root.scrollTop = 0;
     setOpen(host.selected());
+    // Built again where it was, before the tab stop is chosen: it is a row that is in sight there.
+    if (year !== undefined && year !== null) toYear(year);
     rove();
     if (hadFocus) (stop ?? root).focus({ preventScroll: true });
     tell();
@@ -508,16 +525,8 @@ export function wireChronicle(root: HTMLElement, host: ChronicleHost): Chronicle
     },
     has: (id) => items.has(id),
     goYear(year, focus = false) {
-      if (!sections.length) return;
-      let at = sections.findIndex((s) => s.year >= year);
-      if (at < 0) at = sections.length - 1;
-      const section = sections[at];
-      // The heading of an era that begins with this year comes along; so does the line about the years skipped,
-      // when the year asked for is one of them.
-      let first: Element = section.el;
-      while (first.previousElementSibling?.classList.contains("fc-era")) first = first.previousElementSibling;
-      if (section.year !== year && first.previousElementSibling?.classList.contains("fc-gap")) first = first.previousElementSibling;
-      root.scrollTop += first.getBoundingClientRect().top - root.getBoundingClientRect().top - (first === section.el ? 0 : 8);
+      const section = toYear(year);
+      if (!section) return;
       if (focus) section.head.focus({ preventScroll: true });
       if (!root.contains(document.activeElement) || focus) rove();
       tell();

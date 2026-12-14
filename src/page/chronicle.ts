@@ -164,9 +164,10 @@ export function wireViewMode(o: {
     seen.observe(stage);
   }
 
-  function build(): void {
+  /** Builds the list: at its start, or with `top` (the year that was at the top) at the top again. */
+  function build(top: number | null = null): void {
     drawn = { resolved: view.resolved, filter: view.filter, shown: view.shownEvents().length };
-    list.render();
+    list.render(top);
   }
 
   function paint(): void {
@@ -186,7 +187,9 @@ export function wireViewMode(o: {
       entered = null;
       placing = true;
       const mine = ++turn;
-      queueMicrotask(() =>
+      queueMicrotask(() => {
+        // Left again already (a link that opens edit mode): there is nothing to wait for.
+        if (mine !== turn) return;
         whenSized(() => {
           if (mine !== turn) return;
           placing = false;
@@ -194,8 +197,8 @@ export function wireViewMode(o: {
           const id = selected();
           if (!id || !list.show(id)) list.goYear(leftYear());
           entered = list.topYear();
-        }),
-      );
+        });
+      });
       return;
     }
     // Left before it was taken anywhere, the list says nothing about where the reader is.
@@ -235,9 +238,7 @@ export function wireViewMode(o: {
     // it in sight under a filter that would hide it), and the selection has moved on or onto it.
     if (drawn?.resolved !== view.resolved || drawn.filter !== view.filter || drawn.shown !== shown.length || (id !== null && !list.has(id) && shown.some((e) => e.ev.id === id))) {
       // Built again where it was: the year at the top stays at the top.
-      const top = placing ? null : list.topYear();
-      build();
-      if (top !== null) list.goYear(top);
+      build(placing ? null : list.topYear());
     }
     list.sync();
     paintChip();
