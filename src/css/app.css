@@ -208,7 +208,7 @@
 @media (max-width: 900px) {
   /* No room for the words: Filter… and About keep their icons and their names. */
   #filter .w, #about .w { display: none; }
-  #filter, #about { width: 32px; padding: 0; }
+  #filter, #filter[data-on], #about { width: 32px; padding: 0; }
 }
 @media (max-width: 720px) {
   /* The arrow's room moves from the dock to the overview and the form. */

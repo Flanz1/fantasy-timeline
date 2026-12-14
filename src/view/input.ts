@@ -103,7 +103,9 @@ export function bindInput(this: TimelineView): void {
       down = null;
       autoAt = null;
       pinch = 0;
-      this.hover(p.x, p.y);
+      // A finger has no hover: nothing would take the tooltip away again.
+      if (e.pointerType === "touch") this.tip.hidden = true;
+      else this.hover(p.x, p.y);
     }
   };
   c.addEventListener("pointerup", end);

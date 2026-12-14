@@ -187,7 +187,8 @@ class RowSet {
  * is panned to; only the heights do.
  */
 export function pack(this: TimelineView): void {
-  const key = `${this.docVersion}|${this.w}|${this.ppu}|${this.scale.kind}|${this.selId("event") ?? ""}|${this.showLooseLane}|${this.filterVersion}|${this.laneVersion}`;
+  // The zoom is rounded: panning moves both ends of the window, which shifts their difference by a rounding error.
+  const key = `${this.docVersion}|${this.w}|${this.ppu.toPrecision(9)}|${this.scale.kind}|${this.selId("event") ?? ""}|${this.showLooseLane}|${this.filterVersion}|${this.laneVersion}`;
   if (key !== this.packKey) {
     this.packKey = key;
     repack.call(this);
@@ -391,7 +392,9 @@ function repack(this: TimelineView): void {
     };
     for (const g of [...groups.values()].sort((a, b) => a.x - b.x)) {
       const prev = out.groups[out.groups.length - 1];
-      if (prev && g.x < prev.x + prev.w + GROUP_GAP) {
+      // On the log scale a later stretch can take a shorter step of years than the one before it, inside its days:
+      // that one joins it too. (Zoomed in to days, two columns may both count the day they meet on; that is no overlap.)
+      if (prev && (g.x < prev.x + prev.w + GROUP_GAP || g.start < prev.end)) {
         prev.hidden.push(...g.hidden);
         prev.start = Math.min(prev.start, g.start);
         prev.end = Math.max(prev.end, g.end);
@@ -404,7 +407,12 @@ function repack(this: TimelineView): void {
     }
     const groupOfBucket = new Map<string, Group>();
     for (const g of out.groups) for (const k of g.buckets) groupOfBucket.set(k, g);
-    for (const [r, k] of labelled) groupOfBucket.get(k)?.labelled.push(r);
+    // A drawn event is listed with the button of its own stretch, else with the one whose days hold it (a button
+    // that took in its neighbours stands for the days between them too).
+    for (const [r, k] of labelled) {
+      const day = Math.floor((r.start + r.end + 1) / 2);
+      (groupOfBucket.get(k) ?? out.groups.find((g) => g.start <= day && day <= g.end))?.labelled.push(r);
+    }
     for (const g of out.groups) {
       g.hidden.sort(byTime);
       g.labelled.sort(byTime);

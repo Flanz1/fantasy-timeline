@@ -275,10 +275,13 @@ export class TimelineView {
   }
 
   private anim = 0;
+  /** Where a glide under way started and where it ends, so a resize in the middle of it can keep both to scale. */
+  private glide: { from: [number, number]; to: [number, number] } | null = null;
   private setWindow(a: number, b: number, animate: boolean): void {
     cancelAnimationFrame(this.anim);
     [a, b] = this.clampWindow(a, b);
     this.gliding = false;
+    this.glide = null;
     this.opening = null;
     if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.u0 = a;
@@ -287,16 +290,20 @@ export class TimelineView {
       return;
     }
     this.gliding = true;
-    const from = [this.u0, this.u1];
+    const glide = (this.glide = { from: [this.u0, this.u1], to: [a, b] });
     const t0 = performance.now();
     const step = (t: number) => {
       const k = Math.min(1, (t - t0) / 260);
       const e = 1 - (1 - k) ** 3;
-      this.u0 = from[0] + (a - from[0]) * e;
-      this.u1 = from[1] + (b - from[1]) * e;
+      const { from, to } = glide;
+      this.u0 = from[0] + (to[0] - from[0]) * e;
+      this.u1 = from[1] + (to[1] - from[1]) * e;
       this.invalidate();
       if (k < 1) this.anim = requestAnimationFrame(step);
-      else this.gliding = false;
+      else {
+        this.gliding = false;
+        this.glide = null;
+      }
     };
     this.anim = requestAnimationFrame(step);
   }
@@ -613,7 +620,12 @@ export class TimelineView {
     // The first width: the view opens on the timeline's own range as that width allows.
     if (this.resolved && opening) [this.u0, this.u1] = this.clampWindow(...openingWindow(opening[0], opening[1], width));
     // Keep the scale, not the range: a wider window shows more time.
-    else if (this.resolved && grew !== 1) this.u1 = this.u0 + span * grew;
+    else if (this.resolved && grew !== 1) {
+      this.u1 = this.u0 + span * grew;
+      // So does a glide under way (the details open beside the timeline as it moves to what was chosen): without
+      // this its next frame would put the old range back into the new width, and change the zoom.
+      for (const ends of this.glide ? [this.glide.from, this.glide.to] : []) ends[1] = ends[0] + (ends[1] - ends[0]) * grew;
+    }
     this.draw();
   }
 

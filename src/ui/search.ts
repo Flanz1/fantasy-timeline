@@ -103,8 +103,12 @@ export function wireSearch(input: HTMLInputElement, panel: HTMLElement, host: Se
     panel.style.maxHeight = `${Math.round(Math.max(120, Math.min(460, window.innerHeight - r.bottom - 14)))}px`;
   };
 
+  /** Set while the focus is handed back to the field after Escape, which must not open the results again. */
+  let quiet = false;
   input.addEventListener("input", render);
-  input.addEventListener("focus", render);
+  input.addEventListener("focus", () => {
+    if (!quiet) render();
+  });
   input.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && isOpen()) {
       // The first Escape closes the results and keeps what was typed.
@@ -127,8 +131,10 @@ export function wireSearch(input: HTMLInputElement, panel: HTMLElement, host: Se
     const firstRow = panel.querySelector(".lrow, button");
     if (e.key === "Escape" || (e.key === "ArrowUp" && document.activeElement === firstRow)) {
       e.preventDefault();
-      if (e.key === "Escape") close();
+      quiet = e.key === "Escape";
+      if (quiet) close();
       input.focus({ preventScroll: true });
+      quiet = false;
     } else rowKeys(panel, e);
   });
   // A click anywhere else, or the focus leaving for somewhere else, closes the results.

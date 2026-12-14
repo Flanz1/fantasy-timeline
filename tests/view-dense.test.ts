@@ -271,3 +271,33 @@ describe.each(["log", "linear"] as const)("a dense timeline on the %s scale", (s
     expect(cut.some((p) => !p.period)).toBe(true);
   });
 });
+
+describe("the stretches of years on the log scale", () => {
+  // On the log scale a year is wider the nearer it is to the present, so of two neighbouring stretches the earlier can
+  // need ten years to fit a button where the later needs five: the later must then join the earlier, not sit inside it.
+  const crowd = (): TimelineDoc =>
+    docWith({
+      tracks: [{ id: "a", name: "Alpha" }],
+      events: Array.from({ length: 60 }, (_, y) => Array.from({ length: 7 }, (_, i) => ({ id: `y${800 + y}-${i}`, name: `Year ${800 + y}, ${i}`, start: `${800 + y}PA`, track: "a", importance: 1 + (i % 5) }))).flat(),
+    });
+
+  it("never lets two buttons stand for the same days, and lists every drawn event of a button's days", () => {
+    const v = fakeView(crowd(), { scale: "log", w: 1440, h: 900 });
+    let buttons = 0;
+    for (let step = 0; step < 90; step++) {
+      v.pack();
+      accountFor(v);
+      expectNoOverlap(v);
+      const groups = [...v.lanes[0].groups].sort((x, y) => x.x - y.x);
+      buttons += groups.length;
+      for (let i = 1; i < groups.length; i++) expect(groups[i].start, `step ${step}: ${groups[i - 1].start}–${groups[i - 1].end} then ${groups[i].start}–${groups[i].end}`).toBeGreaterThanOrEqual(groups[i - 1].end);
+      for (const p of v.placed) {
+        if (p.period) continue;
+        const of = groups.filter((g) => g.start <= middle(p.r) && middle(p.r) <= g.end);
+        if (of.length) expect(of.some((g) => g.labelled.includes(p.r)), `step ${step}: ${p.r.ev.id}`).toBe(true);
+      }
+      v.zoomBy(0.95, v.w * 0.7);
+    }
+    expect(buttons).toBeGreaterThan(90);
+  });
+});

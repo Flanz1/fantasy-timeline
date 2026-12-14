@@ -229,6 +229,10 @@ export function syncOverlay(this: TimelineView): void {
       els.root.remove();
       overlay.lanes.delete(key);
     }
-    for (const lane of this.lanes) box.append(overlay.lanes.get(lane.track ?? NONE)!.root);
+    // Only what is out of place moves: moving an element takes the focus from a button inside it.
+    this.lanes.forEach((lane, i) => {
+      const root = overlay.lanes.get(lane.track ?? NONE)!.root;
+      if (box.children[i] !== root) box.insertBefore(root, box.children[i] ?? null);
+    });
   }
 }

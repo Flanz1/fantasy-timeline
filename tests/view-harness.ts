@@ -62,6 +62,7 @@ export function fakeView(doc: TimelineDoc, opts: { w?: number; h?: number; scale
     coarse: false,
     revealing: null,
     gliding: false,
+    glide: null,
     spacerH: -1,
     scrollY: 0,
     bottomPad: 12,

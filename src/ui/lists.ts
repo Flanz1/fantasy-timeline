@@ -181,15 +181,20 @@ const MAX_HEIGHT = 460;
  */
 export function wireListPanel(panel: HTMLElement, rest: () => HTMLElement): ListPanel {
   let now: ListOpen | null = null;
-  let closed = { key: "", at: 0 };
+  /** The list a press on its own opener is about to close (a press outside a popover closes it): the click of that press must not open it again. */
+  let pressed = "";
   const isOpen = () => panel.matches(":popover-open");
   const place = () => {
     if (now && isOpen()) placeBy(panel, now.opener, { within: now.within?.(), maxHeight: MAX_HEIGHT });
   };
 
-  panel.addEventListener("beforetoggle", (e) => {
-    if ((e as ToggleEvent).newState === "closed" && now) closed = { key: now.key, at: performance.now() };
-  });
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      pressed = now && isOpen() && e.target instanceof Node && now.opener.contains(e.target) ? now.key : "";
+    },
+    true,
+  );
   panel.addEventListener("toggle", (e) => {
     if ((e as ToggleEvent).newState !== "closed") return;
     const was = now;
@@ -197,7 +202,7 @@ export function wireListPanel(panel: HTMLElement, rest: () => HTMLElement): List
     panel.replaceChildren();
     // The focus goes back to what opened the list, unless it has already gone somewhere else.
     if (!was || (document.activeElement && document.activeElement !== document.body)) return;
-    (was.opener.isConnected ? was.opener : rest()).focus({ preventScroll: true });
+    (was.opener.isConnected && was.opener.getClientRects().length ? was.opener : rest()).focus({ preventScroll: true });
   });
   panel.addEventListener("keydown", (e) => {
     rowKeys(panel, e);
@@ -205,11 +210,11 @@ export function wireListPanel(panel: HTMLElement, rest: () => HTMLElement): List
 
   return {
     open(o) {
-      // The click that asks for it again is the click that just closed it.
-      if (!isOpen() && closed.key === o.key && performance.now() - closed.at < 400) {
-        closed = { key: "", at: 0 };
-        return;
-      }
+      // The click that asks for it again is the click that just closed it. Only that one: closed with Escape, the
+      // next click opens it, however soon.
+      const closedIt = !isOpen() && pressed === o.key;
+      pressed = "";
+      if (closedIt) return;
       now = o;
       const close = h("button", { class: "text icon", type: "button", "aria-label": "Close", title: "Close (Esc)", onclick: () => panel.hidePopover() }, icon("close"));
       panel.replaceChildren(
