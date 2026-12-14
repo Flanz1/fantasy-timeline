@@ -345,8 +345,8 @@
       "track": "world",
       "category": "sky",
       "importance": 1,
-      "summary": "The heat of the Sun strips Thecla of its air, leaving the bare core of a giant.",
-      "wiki": "Cosmology/Planets/Thecla"
+      "summary": "Thrown onto a stretched path that dips close to the fierce young Sun, the light giant Thecla is stripped of its air, leaving a bare core whose path the Sun slowly rounds off.",
+      "wiki": "Cosmology/Planets/Thecla#Origin"
     },
     {
       "id": "vodal-drifts-outward",
@@ -6733,6 +6733,31 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Morelle"
     },
     {
+      "id": "brethren-of-the-sword",
+      "name": "Brethren of the Sword",
+      "start": "288PA",
+      "end": "493PA",
+      "track": "ilrakhan",
+      "category": "founding",
+      "importance": 2,
+      "summary": "A sworn order of Korsfall, formed after the death of Torvald I to guard his sword Ecksgram. It grew into a paramilitary order with castles, mines and mints until King Karl I broke it by force.",
+      "fields": [
+        {
+          "label": "Founded",
+          "value": "288PA"
+        },
+        {
+          "label": "Disbanded",
+          "value": "493PA, by force"
+        },
+        {
+          "label": "Seat",
+          "value": "Winschaft Castle, Drakeshills"
+        }
+      ],
+      "wiki": "Organisations/Brethren of the Sword"
+    },
+    {
       "id": "ralzig-of-mitrad",
       "name": "Ralzig of Mitrad",
       "start": "289PA",
@@ -6806,7 +6831,7 @@
       "track": "behera",
       "category": "war",
       "importance": 3,
-      "wiki": "Timeline/Era of Thunders"
+      "wiki": "Politics/Political Periods and Eras/Era of Thunders"
     },
     {
       "id": "riarang",
@@ -8961,6 +8986,43 @@
       "wiki": "Organisations/Monastic Orders/Broken Fingers"
     },
     {
+      "id": "gernot-i",
+      "name": "Gernot I",
+      "start": "401PA",
+      "end": "480PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "summary": "Gernot I was King of Korsfall from 469PA until his death in 480PA, the first king of the House von Kor and the founder of the Meadi system of administration.",
+      "fields": [
+        {
+          "label": "Born",
+          "value": "401PA, Korsfall"
+        },
+        {
+          "label": "Died",
+          "value": "480PA, Korsfall"
+        },
+        {
+          "label": "Occupation",
+          "value": "Castellan of Korsfall Keep, King of Korsfall"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Korsfall"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Kor"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Gernot I"
+    },
+    {
       "id": "natan-x-irontail-begins-the-natani-military-reforms",
       "name": "Natan X \"Irontail\" begins the Natani military reforms",
       "start": "402PA",
@@ -10355,8 +10417,19 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 2,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/SIegmar V#Death, Succession and Legacy",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Gernot I#Accession",
       "summary": "Gernot declared that the dying Siegmar V had named him successor. Only three men were present to hear it, and no testament was ever sealed."
+    },
+    {
+      "id": "willow-affair",
+      "name": "Willow Affair",
+      "start": "469PA",
+      "end": "494PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "summary": "The long quarrel over the succession of Korsfall between the new House von Kor and the du Jera of Dirneux, who held Siegher du Jera to be the rightful heir of the Willows.",
+      "wiki": "Politics/Willow Affair"
     },
     {
       "id": "empire-of-pravazik-is-formed-around-the-bay-of-arishi",
@@ -10438,6 +10511,43 @@
       "wiki": "Politics/Wars and Conflicts/War of the Bulls#Course of the War"
     },
     {
+      "id": "tormas-i",
+      "name": "Tormas I",
+      "start": "~471PA",
+      "end": "526PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "summary": "Tormas I, called \"the Just\", was King of Korsfall from 498PA until his death in 526PA and the third king of the House von Kor.",
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 471PA, Korsfall"
+        },
+        {
+          "label": "Died",
+          "value": "526PA, Korsfall"
+        },
+        {
+          "label": "Occupation",
+          "value": "Drost of Korsfall, King of Korsfall"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Korsfall"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Kor"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I"
+    },
+    {
       "id": "kastock-and-the-jarls-of-the-eastern-shore-of-melmers",
       "name": "Kastock and the jarls of the eastern shore of Melmers Bay swear to Valund Baeling",
       "start": "472PA",
@@ -10515,6 +10625,16 @@
       "category": "war",
       "importance": 1,
       "wiki": "Nation Entries/Historical Realms/Nirydia/Zepria"
+    },
+    {
+      "id": "death-of-gernot-i",
+      "name": "Death of Gernot I von Kor at the age of seventy-nine, his son Karl I becomes King of Korsfall",
+      "start": "480PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "He left a crown secure in the hands of his house but not yet accepted by all of the realm.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Gernot I#Death, Succession and Legacy"
     },
     {
       "id": "brother-holmgeir-of-rillberg-founds-the-brothers-of-the",
@@ -10895,13 +11015,14 @@
     },
     {
       "id": "king-karl-i-von-kor-disbands-the-brethren-of-the-sword",
-      "name": "King Karl I von Kor disbands the Brethren of the Sword by force",
+      "name": "Siege of Winschaft Castle: King Karl I von Kor breaks the Brethren of the Sword by force, and Ecksgram is lost",
       "start": "493PA",
+      "parent": "willow-affair",
       "track": "ilrakhan",
-      "category": "politics",
+      "category": "war",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Torvald I#Ecksgram",
-      "summary": "The order formed to guard the sword Ecksgram had grown too powerful for the new dynasty."
+      "wiki": "Politics/Willow Affair#The Siege of Winschaft",
+      "summary": "The most radical brothers held out at Winschaft for nearly three months under Ottokar von Suld. An unknown brother carried Ecksgram away before the castle fell."
     },
     {
       "id": "cimfon",
@@ -10939,6 +11060,17 @@
       "track": "ilrakhan",
       "importance": 2,
       "wiki": "Nation Entries/Historical Realms/Ilrakhan/Urland"
+    },
+    {
+      "id": "siegher-du-jera-renounces-his-claim",
+      "name": "Siegher du Jera, the Willow pretender, renounces his claim to Korsfall and takes vows at Rogsee Abbey",
+      "start": "494PA",
+      "parent": "willow-affair",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "Without the Brethren the cause of the Sapling had neither sword nor silver.",
+      "wiki": "Politics/Willow Affair#Trials and Aftermath"
     },
     {
       "id": "leveli-conquest-of-central-amurez-conclave-of-495",
@@ -11002,6 +11134,16 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Nation Entries/Historical Realms/Ilrakhan/Urland"
+    },
+    {
+      "id": "death-of-karl-i",
+      "name": "Death of Karl I von Kor, his son Tormas I \"the Just\" becomes King of Korsfall",
+      "start": "498PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "Tormas succeeded without dispute, the first von Kor king whose right to the crown was no longer openly denied by any great house.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I#Reign"
     },
     {
       "id": "ogrelords-splinter",
@@ -11095,6 +11237,16 @@
       "wiki": "Relics & Artifacts/Band of the Frog"
     },
     {
+      "id": "tormas-i-sends-the-first-royal-inquirers",
+      "name": "King Tormas I of Korsfall sends the first royal inquirers into his domains",
+      "start": "501PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "They heard complaints against the officers of the Crown and had the power to fine or remove them.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I#The Inquirers and the Great Ordinance"
+    },
+    {
       "id": "boris-uprising-in-vihr-kasimir-i-breaks-the-rebellion",
       "name": "Boris Uprising in Vihr, Kasimir I breaks the rebellion of his son Boris, the zi Brediv lose Breza to House Dibrevi",
       "start": "503PA",
@@ -11102,6 +11254,16 @@
       "category": "war",
       "importance": 2,
       "wiki": "Dramatis Personae/Political Figures/Historical/Vihri Royals/Boris Szinmo#The Boris Uprising"
+    },
+    {
+      "id": "great-ordinance-of-tormas-i",
+      "name": "The Great Ordinance of Tormas I sets the first written rules for royal officers in Korsfall",
+      "start": "503PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "It forbade royal officers to accept gifts, to gamble or to buy land in their districts, and made them swear to do justice to rich and poor alike.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I#The Inquirers and the Great Ordinance"
     },
     {
       "id": "death-of-marlina-i",
@@ -11394,12 +11556,24 @@
       "wiki": "Religions/Gethric Faith/The Saints/Tytus"
     },
     {
+      "id": "tormas-i-forbids-the-candle-oath",
+      "name": "King Tormas I forbids the Candle Oath in the royal domain of Korsfall, but the ban is never enforced",
+      "start": "515PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "summary": "He held that trial by combat was not justice but the rule of the stronger. The old nobility and much of the Gethric clergy resisted.",
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I#The Candle Oath"
+    },
+    {
       "id": "great-raalbrug-fire",
-      "name": "Great Raalbrug Fire",
+      "name": "Great Raalbrug Fire, in which the exiled Meadi pretender Siegher du Jera dies",
       "start": "516PA",
       "track": "ilrakhan",
       "category": "disaster",
-      "importance": 1
+      "importance": 1,
+      "summary": "With Siegher, who had lived at Raalbrug as an exile, the last claim of the Willows came to an end.",
+      "wiki": "Politics/Willow Affair#Trials and Aftermath"
     },
     {
       "id": "baeling-empire-is-declared-erik-i-is-crowned-emperor-by",
@@ -11426,15 +11600,6 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 2
-    },
-    {
-      "id": "karl-ii-the-seer-king-becomes-king-of-korsfall",
-      "name": "Karl II \"the Seer King\" becomes King of Korsfall",
-      "start": "519PA",
-      "track": "ilrakhan",
-      "category": "politics",
-      "importance": 1,
-      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
     },
     {
       "id": "the-duke-of-battvia-declares-himself-prince-formation",
@@ -11615,6 +11780,16 @@
       "start": "524PA",
       "track": "nirydia",
       "importance": 1
+    },
+    {
+      "id": "karl-ii-the-seer-king-becomes-king-of-korsfall",
+      "name": "Death of Tormas I \"the Just\", his son Karl II \"the Seer King\" becomes King of Korsfall",
+      "start": "526PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I#Death, Succession and Legacy",
+      "summary": "Tormas died of a fever at Korsfall after a largely peaceful reign of twenty-eight years."
     },
     {
       "id": "palus-argestes-creates-the-first-waxborn",
@@ -21707,7 +21882,7 @@
       "track": "behera",
       "category": "politics",
       "importance": 3,
-      "wiki": "Timeline/Period of the Bleeding Heron"
+      "wiki": "Politics/Political Periods and Eras/Period of the Bleeding Heron"
     },
     {
       "id": "death-of-ras-vormil-ii-axebreaker-of-vihr-jerziv-ii",
@@ -23902,7 +24077,7 @@
           "value": "The Crisis of the Untouched breaks out in Tizin-Kol. The Crisis of the Untouched ends."
         }
       ],
-      "wiki": "Timeline/Crisis of the Untouched"
+      "wiki": "Politics/Political Periods and Eras/Crisis of the Untouched"
     },
     {
       "id": "the-gri-zi-taar-is-officially-recognised-as-a-subject",
