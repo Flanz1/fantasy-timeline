@@ -135,6 +135,16 @@ describe("eras and skipped years", () => {
     expect(outline(chronicleOf(edge, edge.events).items)).toEqual(["900 PA", "gap: 901 – 910 PA: no events", "911 PA", "923 PA"]);
   });
 
+  it("counts across the turn of the calendar, which has no year zero", () => {
+    const turn = resolved([ev("a", "3BA"), ev("b", "1PA"), ev("c", "2BA", { end: "2PA" })]);
+    expect(outline(chronicleOf(turn, turn.events).items)).toEqual(["3 BA", "2 BA", "gap: 1 BA: no events", "1 PA"]);
+    const row = years(chronicleOf(turn, turn.events).items)[1].entries[0];
+    expect(row.meta).toBe("2 BA – 2 PA · 3 years · Alpha");
+    const y1 = turn.axisCal.yearOf(turn.events.find((e) => e.ev.id === "b")!.start);
+    expect(ids(underWay(turn, turn.events, y1).running)).toEqual(["c"]);
+    expect(ids(underWay(turn, turn.events, y1 + 1).ending)).toEqual(["c"]);
+  });
+
   it("says a gap is the filter's when one is on", () => {
     const some = chronicleOf(r, r.events.filter((e) => e.ev.id !== "c"), { bands: [], filtered: true });
     expect(outline(some.items)).toEqual(["898 PA", "gap: 899 PA: no events with this filter", "900 PA", "gap: 901 – 903 PA: no events with this filter", "904 PA", "920 PA", "932 PA"]);

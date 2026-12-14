@@ -62,11 +62,18 @@ export function wireViewMode(o: {
   /** What the page shows now. */
   let on = false;
   /** What the list was last built from: another timeline or another filter, and it is built again. */
-  let drawn: { resolved: unknown; filter: unknown } | null = null;
+  let drawn: { resolved: unknown; filter: unknown; shown: number } | null = null;
   /** The year the list opened on. Left there, going back leaves the timeline exactly where it was. */
   let entered: number | null = null;
   /** The year at the top of the list. */
   let year: number | null = null;
+  /**
+   * Counts the times the list has been shown. A list that has been built but not yet taken to its place in time is
+   * `placing`: the place is found once whatever asked for the Chronicle has finished (as the page starts, the address
+   * is still being read: its range, its filter, its event), and only if the list is still that one.
+   */
+  let turn = 0;
+  let placing = false;
 
   const wanted = () => !embedded && !o.editing() && chosen === "chronicle";
   const selected = () => (view.selection?.type === "event" ? view.selection.id : null);
@@ -158,7 +165,7 @@ export function wireViewMode(o: {
   }
 
   function build(): void {
-    drawn = { resolved: view.resolved, filter: view.filter };
+    drawn = { resolved: view.resolved, filter: view.filter, shown: view.shownEvents().length };
     list.render();
   }
 
@@ -177,22 +184,30 @@ export function wireViewMode(o: {
       paint();
       build();
       entered = null;
-      const id = selected();
-      if (id && list.show(id)) entered = list.topYear();
-      else {
+      placing = true;
+      const mine = ++turn;
+      queueMicrotask(() =>
         whenSized(() => {
-          // Still as it was built, and not scrolled since: the reader has not been anywhere yet.
-          if (!on || pane.scrollTop !== 0) return;
-          list.goYear(leftYear());
+          if (mine !== turn) return;
+          placing = false;
+          // On the selected event; with none, where the timeline is.
+          const id = selected();
+          if (!id || !list.show(id)) list.goYear(leftYear());
           entered = list.topYear();
-        });
-      }
+        }),
+      );
       return;
     }
-    const top = list.topYear();
+    // Left before it was taken anywhere, the list says nothing about where the reader is.
+    const top = placing ? null : list.topYear();
+    turn++;
+    placing = false;
+    // What had the focus in the list is about to go: the focus goes to the timeline, not nowhere.
+    const hadFocus = pane.contains(document.activeElement);
     on = false;
     paint();
     list.clear();
+    if (hadFocus) view.canvas.focus({ preventScroll: true });
     drawn = null;
     year = null;
     chip.hidden = true;
@@ -215,9 +230,12 @@ export function wireViewMode(o: {
     if (wanted() !== on) return apply();
     if (!on) return;
     const id = selected();
-    if (drawn?.resolved !== view.resolved || drawn.filter !== view.filter || (id !== null && !list.has(id) && view.shownEvents().some((e) => e.ev.id === id))) {
+    const shown = view.shownEvents();
+    // Another timeline or another filter; or the selected event shows only because it is selected (the timeline keeps
+    // it in sight under a filter that would hide it), and the selection has moved on or onto it.
+    if (drawn?.resolved !== view.resolved || drawn.filter !== view.filter || drawn.shown !== shown.length || (id !== null && !list.has(id) && shown.some((e) => e.ev.id === id))) {
       // Built again where it was: the year at the top stays at the top.
-      const top = list.topYear();
+      const top = placing ? null : list.topYear();
       build();
       if (top !== null) list.goYear(top);
     }

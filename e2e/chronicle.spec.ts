@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { open, settle } from "./helpers";
+import { frames, open, settle } from "./helpers";
 
 // The Chronicle: the timeline's events as a list to read, a section a year, in place of the timeline. The switch in
 // the find bar, what the two share (the filter, the selected event, the place in time), the row that opens with the
@@ -13,6 +13,12 @@ const rows = (page: Page) => pane(page).locator(".fc-row");
 const openItem = (page: Page) => pane(page).locator(".fc-item.open");
 const selection = (page: Page) => page.evaluate(() => window.__ft!.view.selection);
 const pressed = (page: Page, id: string) => page.locator(`#view-${id}`).getAttribute("aria-pressed");
+/** Opens another address (or the same one again) and waits for the page to have started: before that, the markup alone would pass for the timeline. */
+const go = async (page: Page, path?: string) => {
+  if (path === undefined) await page.reload();
+  else await page.goto(path);
+  await settle(page);
+};
 const toChronicle = async (page: Page) => {
   await page.locator("#view-chronicle").click();
   await expect(pane(page)).toBeVisible();
@@ -143,11 +149,14 @@ test("a row opens in place with the details, one at a time, and the timeline sho
   await expect(openItem(page)).toHaveCount(0);
   expect(await selection(page)).toBeNull();
 
-  // Show on timeline: the same event, selected and in sight, with the details beside it.
+  // Show on timeline: the same event, selected and in sight, with the details beside it. The button goes with the
+  // list, and the focus goes to the timeline.
   await row(second.id).click();
-  await openItem(page).getByRole("button", { name: "Show on timeline" }).click();
+  await openItem(page).getByRole("button", { name: "Show on timeline" }).focus();
+  await page.keyboard.press("Enter");
   await expect(stage(page)).toBeVisible();
   await expect(pane(page)).toBeHidden();
+  expect(await page.evaluate(() => document.activeElement === window.__ft!.view.canvas)).toBe(true);
   expect(await pressed(page, "timeline")).toBe("true");
   expect(await selection(page)).toEqual({ type: "event", id: second.id });
   await expect(page.locator("#dock")).toBeVisible();
@@ -282,6 +291,14 @@ test("Jump to year, Search events and the filter work on the list", async ({ pag
   await page.evaluate((id) => window.__ft!.view.focusTrack(id), track);
   await toChronicle(page);
   await expect(rows(page)).toHaveCount(all);
+  // A filter that leaves nothing says so, and Show all brings the list back with the focus still in it.
+  await page.evaluate(() => window.__ft!.view.setFilter({ tracks: new Set(window.__ft!.view.trackKeys), categories: new Set() }));
+  await expect(rows(page)).toHaveCount(0);
+  await expect(page.locator("#under")).toBeHidden();
+  await pane(page).getByRole("button", { name: "Show all" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(rows(page)).toHaveCount(all);
+  expect(await page.evaluate(() => document.activeElement?.classList.contains("fc-row"))).toBe(true);
 
   // Having read on to another year, with nothing selected: the timeline comes back with that year a quarter of the
   // way in, at the zoom it had.
@@ -353,23 +370,54 @@ test("the choice is kept, a link can say which, and an embed and edit mode are a
   await expect(page.locator("#view-switch")).toBeVisible();
 
   // Opened again, the page is as the reader left it; a link that says which wins, and changes nothing that is kept.
-  await page.reload();
+  await go(page);
   await expect(pane(page)).toBeVisible();
   expect(await pressed(page, "chronicle")).toBe("true");
-  await page.goto("./?view=timeline");
+  await go(page, "./?view=timeline");
   await expect(stage(page)).toBeVisible();
   await expect(pane(page)).toBeHidden();
-  await page.goto("./");
+  await go(page, "./");
   await expect(pane(page)).toBeVisible();
   await toTimeline(page);
-  await page.reload();
+  await go(page);
   await expect(stage(page)).toBeVisible();
   await expect(pane(page)).toBeHidden();
-  await page.goto("./?view=chronicle");
+  await go(page, "./?view=chronicle");
   await expect(pane(page)).toBeVisible();
 
+  // A link to a range of the timeline, for a reader who chose the Chronicle: the list opens on the start of the range.
+  const from = await pane(page).locator(".fc-year").evaluateAll((s) => {
+    const all = s.map((el) => ({ year: Number((el as HTMLElement).dataset.year), label: el.querySelector(".fc-yh")!.firstChild!.textContent!.trim() }));
+    const last = all[all.length - 1];
+    // A year the timeline writes as a plain number, well before the range the page opens on by itself.
+    const plain = all.filter((y) => /^\d+ [A-Za-z]+$/.test(y.label) && y.label.split(" ")[1] === last.label.split(" ")[1] && y.year < last.year - 200);
+    return plain[Math.floor(plain.length / 2)];
+  });
+  const [n, letters] = from.label.split(" ");
+  await go(page, `./?view=chronicle&from=${n}${letters}&to=${Number(n) + 20}${letters}`);
+  await expect(pane(page)).toBeVisible();
+  expect((await topYear(page))?.year).toBe(from.year);
+  // With a filter in the link too, the list still opens there, on what the filter leaves.
+  const some = await page.evaluate(() => window.__ft!.getDoc().tracks![0].id);
+  await go(page, `./?view=chronicle&tracks=${some}&from=${n}${letters}&to=${Number(n) + 20}${letters}`);
+  expect(await rows(page).count()).toBe(await page.evaluate(() => window.__ft!.view.shownEvents().length));
+  expect((await topYear(page))?.year).toBeGreaterThanOrEqual(from.year);
+  expect((await topYear(page))?.year).toBeLessThan(from.year + 200);
+
+  // A link to an event opens its row, wherever in the list it is: the very first row too, which is in sight before
+  // the list has been taken anywhere.
+  const ends = await pane(page).locator(".fc-item").evaluateAll((items) => [items[0], items[items.length - 1]].map((li) => (li as HTMLElement).dataset.id!));
+  for (const id of ends) {
+    await go(page, `./?view=chronicle&event=${id}`);
+    await expect(openItem(page)).toHaveAttribute("data-id", id);
+    await settle(page);
+    await frames(page);
+    expect(await inSight(page, `.fc-item[data-id="${id}"]`), id).toBe(true);
+    expect(await selection(page)).toEqual({ type: "event", id });
+  }
+
   // Embedded, there is no Chronicle, whatever the link says.
-  await page.goto("./?embed=1&view=chronicle");
+  await go(page, "./?embed=1&view=chronicle");
   await expect(stage(page)).toBeVisible();
   await expect(pane(page)).toBeHidden();
   await expect(page.locator("#view-switch")).toBeHidden();
@@ -431,13 +479,13 @@ test.describe("on a phone", () => {
     await expect(page.locator("#list-panel")).toBeHidden();
 
     // Links to a place on the timeline open the timeline, as they always have.
-    await page.goto(`./?event=${target.id}`);
+    await go(page, `./?event=${target.id}`);
     await expect(stage(page)).toBeVisible();
     await expect(pane(page)).toBeHidden();
     expect(await selection(page)).toEqual({ type: "event", id: target.id });
-    await page.goto("./?scale=linear");
+    await go(page, "./?scale=linear");
     await expect(stage(page)).toBeVisible();
-    await page.goto("./?view=timeline");
+    await go(page, "./?view=timeline");
     await expect(stage(page)).toBeVisible();
     await expect(pane(page)).toBeHidden();
     expect(errors).toEqual([]);

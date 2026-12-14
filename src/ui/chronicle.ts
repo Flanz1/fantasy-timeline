@@ -53,7 +53,8 @@ const GAP_MAX = 10;
 
 const importance = (e: REvent): number => e.ev.importance ?? 3;
 const plural = (n: number, one: string, many = `${one}s`): string => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
-const byWeight = (a: REvent, b: REvent): number => importance(b) - importance(a) || a.start - b.start || (a.ev.id < b.ev.id ? -1 : a.ev.id > b.ev.id ? 1 : 0);
+const byId = (a: REvent, b: REvent): number => (a.ev.id < b.ev.id ? -1 : a.ev.id > b.ev.id ? 1 : 0);
+const byWeight = (a: REvent, b: REvent): number => importance(b) - importance(a) || a.start - b.start || byId(a, b);
 
 /** What a row says about when: nothing for a moment dated to the year its section is headed with. */
 function entryWhen(e: REvent, cal: CalendarRt): string {
@@ -122,7 +123,7 @@ export function chronicleOf(r: Resolved, shown: readonly REvent[], opts: { bands
       const when = e.open ? `${circa}${formatYearCompact(cal, from)} – present` : circa + formatYearsCompact(cal, e.start, e.end);
       items.push({ kind: "era", id: e.era.id, name: e.era.name, when, color: e.era.color ?? null });
     }
-    const list = byYear.get(y)!.sort((a, b) => importance(b) - importance(a) || a.start - b.start || lane(a) - lane(b) || (a.ev.id < b.ev.id ? -1 : 1));
+    const list = byYear.get(y)!.sort((a, b) => importance(b) - importance(a) || a.start - b.start || lane(a) - lane(b) || byId(a, b));
     const events = list.filter((e) => e.point && !e.ev.ongoing).length;
     items.push({ kind: "year", year: y, label: formatYearCompact(cal, y), events, periods: list.length - events, entries: list.map((e) => entryOf(r, e)) });
     prev = y;
@@ -398,10 +399,13 @@ export function wireChronicle(root: HTMLElement, host: ChronicleHost): Chronicle
       const level = data.items.some((it) => it.kind === "era") ? "h3" : "h2";
       for (const it of data.items) col.append(it.kind === "year" ? yearEl(it, level) : it.kind === "era" ? eraEl(it) : h("p", { class: "fc-gap" }, it.text));
     }
+    // What had the focus in the old list goes with it: the focus stays in the list.
+    const hadFocus = root.contains(document.activeElement);
     root.replaceChildren(col);
     root.scrollTop = 0;
     setOpen(host.selected());
     rove();
+    if (hadFocus) (stop ?? root).focus({ preventScroll: true });
     tell();
   };
 
@@ -466,6 +470,9 @@ export function wireChronicle(root: HTMLElement, host: ChronicleHost): Chronicle
   return {
     render,
     clear() {
+      // Nothing that was waiting on a scroll reports a year once the list is gone.
+      cancelAnimationFrame(frame);
+      clearTimeout(settle);
       sections = [];
       rows = [];
       items.clear();
