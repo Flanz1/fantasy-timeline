@@ -764,6 +764,16 @@
       "wiki": "The World/Behera/Itharia"
     },
     {
+      "id": "halflings-emerge-in-sertova",
+      "name": "The first Halflings emerge in Sertova",
+      "start": "~11000BA",
+      "track": "ilrakhan",
+      "category": "peoples",
+      "importance": 2,
+      "summary": "Descendants of Trogs who left the caverns for the hills of western Sertova; they first emerged more than twelve thousand years ago.",
+      "wiki": "Intelligent Races/Deepfolk/Halfling#Origins"
+    },
+    {
       "id": "diastic-reversal",
       "name": "Diastic Reversal",
       "start": "11000BA",
