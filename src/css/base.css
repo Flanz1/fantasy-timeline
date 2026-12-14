@@ -61,6 +61,8 @@ label.check input { margin: 0; width: 18px; height: 18px; }
 /* Badges: small M3 chips (outlined, 8 px). A swatch carries the data colour; the words carry the meaning. */
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 8px; font-size: 12px; line-height: 20px; font-weight: 500; border: 1px solid var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; border: 1px solid color-mix(in srgb, var(--md-sys-color-on-surface) 30%, transparent); }
+/* Nothing has this colour to show: a ring (a category with no colour, the events with no category). */
+.swatch.none { background: transparent; border: 2px solid var(--md-sys-color-outline); }
 
 /* Dialogs: 28 px radius on surface-container-high (M3). Title and Close in the header, the main action in a footer
    that stays visible, primary on the right. */

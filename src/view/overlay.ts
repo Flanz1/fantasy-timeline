@@ -53,7 +53,7 @@ export function periodsInView(this: TimelineView, lane: Lane): PeriodsInfo {
   return { track: lane.track, trackName: lane.name, start, end, periods };
 }
 
-const groupInfo = (g: Group): GroupInfo => ({ track: g.track, trackName: g.trackName, start: g.start, end: g.end, hidden: [...g.hidden], labelled: [...g.labelled] });
+export const groupInfo = (g: Group): GroupInfo => ({ track: g.track, trackName: g.trackName, start: g.start, end: g.end, hidden: [...g.hidden], labelled: [...g.labelled] });
 
 function setText(el: HTMLElement, text: string): void {
   if (el.textContent !== text) el.textContent = text;
@@ -152,7 +152,10 @@ export function syncOverlay(this: TimelineView): void {
     // The heading: what it says only changes with the lane's state and with what is in view.
     const inView = lane.collapsed ? lane.events.reduce((n, r) => n + Number(touches(r, start, end)), 0) : -1;
     const undrawn = lane.collapsed ? 0 : lane.periods.reduce((n, r) => n + Number(touches(r, start, end)), 0);
-    const moreRows = !lane.collapsed && (lane.crowded || lane.moreRows);
+    // "More rows" is offered where it would show something: a "+N events" button in view, or a period in view that
+    // found no row. A period wider than the view gets no row however many there are. Once on, it stays to turn off.
+    const wants = lane.groups.some((g) => g.x - off + g.w > 0 && g.x - off < this.w) || lane.rowless.some((r) => touches(r, start, end));
+    const moreRows = !lane.collapsed && (wants || lane.moreRows);
     const filter = many ? [...this.filter.tracks].join(",") : "";
     const shows = [lane.name, lane.collapsed, many, filter, inView, undrawn, moreRows, lane.moreRows, lane.head].join("|");
     if (shows !== els.shows) {

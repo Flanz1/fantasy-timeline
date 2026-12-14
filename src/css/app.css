@@ -1,4 +1,4 @@
-/* The page: top bar, the timeline with its corner buttons and hint, and the info box. */
+/* The page: top bar, the find and view bars, the timeline with the details beside it, and the edit dock. */
 #app { height: 100%; display: flex; flex-direction: column; }
 
 /* ── Top bar: name, save chip, then the tools. One line; the tools scroll inside themselves when there is no room. ── */
@@ -22,8 +22,37 @@
 .tools::-webkit-scrollbar { display: none; }
 #edit-tools { display: contents; }
 
-/* ── The timeline ── */
-.stage { flex: auto; min-height: 180px; position: relative; background: var(--md-sys-color-surface); }
+/* ── Find bar and view bar: one line above the timeline, 32 px controls. Find: Search events, Filter…, About. View:
+   Jump to year, zoom, Fit everything, Log scale, Full screen. Nothing here floats over the timeline. ── */
+.bars { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 12px; background: var(--md-sys-color-surface); border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.findbar, .viewbar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.findbar { flex: 1 1 240px; }
+.viewbar { flex: none; }
+.findbar button, .viewbar button, .dock-bar button, .dock-foot button, .dock-back { min-height: 32px; padding: 0 12px; font-size: 13px; line-height: 18px; }
+.findbar button.icon, .viewbar button.icon, .dock-bar button.icon { width: 32px; padding: 0; }
+.findbar input, .viewbar input { min-height: 32px; padding: 4px 12px; font-size: 14px; }
+.ico { display: inline-flex; flex: none; }
+.ico svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.search { position: relative; flex: 0 1 300px; min-width: 120px; }
+.search .ico { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--md-sys-color-on-surface-variant); pointer-events: none; }
+.search .ico svg { width: 16px; height: 16px; }
+.search input { padding-left: 32px; }
+/* The browser's own clear button is not in the theme's colours; Escape and the keyboard clear the field. */
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.jump { position: relative; display: flex; align-items: center; gap: 4px; margin: 0; }
+.jump input { width: 124px; }
+/* What is wrong with the year, under its field. */
+.field-error { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; width: max-content; max-width: 240px; margin: 0; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-error); font-size: 12px; line-height: 16px; box-shadow: var(--app-shadow); }
+/* A filter is on: the tonal fill of a pressed toggle, how much is showing in words, and a dot, so it is never colour
+   alone. About carries the same dot when something could not be placed (its name says so). */
+#filter[data-on] { position: relative; padding-right: 16px; background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-color: transparent; }
+#filter[data-on]::after, #about[data-alert]::after { content: ""; position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--md-sys-color-primary); }
+#about[data-alert] { position: relative; }
+#about[data-alert]::after { background: var(--md-sys-color-error); }
+
+/* ── The timeline, and the details beside it ── */
+.work { flex: 1 1 auto; min-height: 0; display: flex; }
+.stage { flex: 1 1 0; min-width: 0; min-height: 180px; position: relative; background: var(--md-sys-color-surface); }
 /* The timeline scrolls its lanes up and down inside .ft-scroll. The canvas sticks to the top and is redrawn for where
    the lanes are scrolled to; the spacer under it makes the container as tall as the lanes. The scrollbar's room is
    always kept, so the canvas does not change width (and repack) when the lanes start to overflow. The browser must not
@@ -60,18 +89,9 @@
 }
 .tip { position: absolute; z-index: 2; max-width: 320px; padding: 4px 8px; border-radius: 8px; background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 
-/* Corner buttons: bottom right, above the axis. The only controls an embed shows. */
-.corner { position: absolute; z-index: 3; right: 8px; bottom: 52px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--md-sys-color-surface-container-high); border: 1px solid var(--md-sys-color-outline-variant); }
-.corner button { min-height: 32px; padding: 0 12px; font-size: 13px; line-height: 18px; background-color: transparent; color: var(--md-sys-color-on-surface); border-color: transparent; }
-.corner button.icon { width: 32px; padding: 0; }
-.corner button[aria-pressed="true"] { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-/* A filter is on: the tonal fill of a pressed toggle, plus a dot so it is never colour alone. */
-.corner button[data-on] { position: relative; background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-.corner button[data-on]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--md-sys-color-primary); }
-.embed .corner { background: var(--wge-panel); -webkit-backdrop-filter: var(--wge-blur); backdrop-filter: var(--wge-blur); }
-
-/* Filter panel: floats above the corner buttons. Tracks beside categories; one under the other at phone width. */
-.fpanel { position: fixed; inset: auto; right: 8px; margin: 0; width: max-content; max-width: calc(100vw - 16px); padding: 8px 8px 8px 16px; overflow: auto; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); box-shadow: var(--app-shadow); }
+/* ── Floating panels: Filter, the lists behind "+N events" and "+N periods…", and what a search found. Popovers placed
+   by src/ui/popover.ts; at phone width those with .sheet are sheets along the bottom, over a scrim. ── */
+.fpanel { position: fixed; inset: auto; margin: 0; width: max-content; max-width: calc(100vw - 16px); padding: 8px 8px 8px 16px; overflow: auto; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); box-shadow: var(--app-shadow); }
 .fhead { display: flex; align-items: center; gap: 12px; }
 .fhead h2 { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 600; }
 .fsum { flex: 1; font-variant-numeric: tabular-nums; }
@@ -85,51 +105,83 @@
 .fpanel button { min-height: 32px; padding: 0 12px; font-size: 13px; line-height: 18px; }
 .fpanel > p { margin: 8px 8px 8px 0; }
 
-/* Colour legend: one line under the axis naming what each event colour stands for. It scrolls sideways inside itself;
-   an entry works as Only. A hidden entry is struck through and its swatch hollow, so it is never colour alone. */
-.legend { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px 8px; overflow-x: auto; scrollbar-width: thin; background: var(--md-sys-color-surface); border-top: 1px solid var(--md-sys-color-outline-variant); }
-.legend .lchip { flex: none; gap: 6px; min-height: 28px; padding: 0 10px; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; background-color: transparent; color: var(--md-sys-color-on-surface-variant); border-color: transparent; }
-.legend .lchip .swatch { width: 12px; height: 12px; background-color: var(--sw); }
-.legend .lchip[data-off] .lname { text-decoration: line-through; }
-.legend .lchip[data-off] .swatch { background-color: transparent; border: 2px solid var(--sw); }
-.embed .legend { display: none; }
+/* A list of events: a title and Close, then rows. A row is a button with the event's dot (a ring when it has no
+   colour), its full name, wrapped, and the small print under it. The selected event's row is tonal and bold. */
+.lpanel { position: fixed; inset: auto; margin: 0; padding: 0; width: 380px; max-width: calc(100vw - 16px); max-height: min(56vh, 460px); overflow: hidden; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); box-shadow: var(--app-shadow); }
+.lpanel:popover-open { display: flex; flex-direction: column; }
+.lhead { flex: none; display: flex; align-items: flex-start; gap: 8px; padding: 12px 8px 8px 16px; }
+.lhead > div { flex: 1; min-width: 0; }
+.lhead h2 { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.lhead button { min-height: 32px; }
+.lhead button.icon { width: 32px; }
+.lsum { flex: none; padding: 10px 16px 2px; }
+.lbody { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 8px 8px; }
+.lbody h3 { margin: 8px 8px 2px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+.lrow { display: flex; align-items: baseline; justify-content: flex-start; gap: 10px; width: 100%; min-height: 0; padding: 7px 8px; border: 0; border-radius: 8px; background-color: transparent; color: var(--md-sys-color-on-surface); font-size: 14px; font-weight: 400; line-height: 1.35; text-align: left; white-space: normal; }
+.lrow:focus-visible { outline-offset: -2px; }
+.lrow[aria-current="true"] { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.lrow[aria-current="true"] .lname { font-weight: 600; }
+.lrow[aria-current="true"] .lmeta { color: inherit; }
+.ldot { position: relative; top: -1px; flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.ldot.none { border: 2px solid var(--md-sys-color-outline); }
+.ltext { flex: 1; min-width: 0; }
+.lname { display: block; overflow-wrap: anywhere; }
+.lmeta { display: block; font-size: 12px; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.lempty { padding: 16px; }
+.lempty p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.lempty button { min-height: 32px; padding: 0 12px; font-size: 13px; }
 
-/* Hint bar: names what is selected and the next step. Light on dark in both themes. */
-.hintbar { position: absolute; z-index: 3; left: 50%; bottom: 56px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); margin: 0; padding: 6px 14px; border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant); background: var(--app-hint-bg); color: var(--app-hint-on); font-size: 13px; line-height: 18px; text-align: center; pointer-events: none; }
+/* Hint bar (edit mode): names what is selected and the next step, on its own line between the timeline and the form,
+   so it covers nothing. Light on dark in both themes. */
+.hintbar { flex: none; margin: 0; padding: 4px 16px; background: var(--app-hint-bg); color: var(--app-hint-on); font-size: 13px; line-height: 18px; text-align: center; }
 .hintbar b { font-weight: 600; margin-right: 8px; }
-/* No room beside the corner buttons: the hint sits above them. */
-@media (max-width: 1100px) { .hintbar { bottom: 100px; } }
-@media (max-width: 1100px) and (pointer: coarse) { .hintbar { bottom: 112px; } }
 
-/* ── Info box ──
-   The dock keeps one height whatever the box shows, so the timeline never jumps; the arrow at its top right makes it
-   taller (upwards) and back. The box scrolls inside the dock. When the page is short the dock gives way, not the timeline. */
-.dock { flex: 0 1 auto; min-height: 0; position: relative; height: min(208px, 45%); background: var(--md-sys-color-surface-container-low); border-top: 1px solid var(--md-sys-color-outline-variant); }
-.dock .dock-toggle { position: absolute; z-index: 1; top: 8px; right: 20px; width: 32px; min-height: 32px; padding: 0; background-color: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface-variant); }
-.panel { display: flex; gap: 16px; height: 100%; overflow: auto; padding: 12px 60px 16px 16px; }
-.info-text, .info-empty { flex: 1 1 0; min-width: 0; max-width: 78ch; }
+/* ── Details ──
+   Reading: closed until an event or era is selected, then a sidebar beside the timeline (a sheet under it at phone
+   width, see below). Close at its top right, the text and then the globe in a column that scrolls, and Previous / Next
+   along its foot. Editing: the dock under the timeline (further down). */
+.dock { flex: none; position: relative; display: flex; flex-direction: column; width: 360px; min-height: 0; background: var(--md-sys-color-surface-container-low); border-left: 1px solid var(--md-sys-color-outline-variant); }
+.dock-bar { position: absolute; z-index: 1; top: 6px; right: 8px; display: flex; gap: 2px; }
+.dock-bar button { background-color: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface-variant); }
+#expand { display: none; }
+.dock-back { flex: none; align-self: flex-start; max-width: calc(100% - 108px); margin: 10px 0 0 4px; overflow: hidden; text-overflow: ellipsis; justify-content: flex-start; }
+.panel { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; }
+.dock-foot { flex: none; display: flex; gap: 8px; padding: 8px 16px 12px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.dock-foot button { flex: 1 1 0; }
+.info-text, .info-empty { flex: none; min-width: 0; max-width: 78ch; }
 .panel h2 { margin: 4px 0; font-size: 16px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
 .panel p { margin: 4px 0; }
-.info-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 22px; font-size: 12px; }
+/* The first line keeps clear of Close (and of the expand arrow beside it on a phone). */
+.info-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; padding-right: 36px; font-size: 12px; }
 .info-date { font-weight: 500; font-variant-numeric: tabular-nums; }
 .info-date .muted { font-weight: 400; }
 .info-cals, .info-fields { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 6px 0; font-size: 13px; }
 .info-cals dt, .info-fields dt { color: var(--md-sys-color-on-surface-variant); }
-.info-cals dd, .info-fields dd { margin: 0; font-variant-numeric: tabular-nums; }
+.info-cals dd, .info-fields dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .info-summary { font-size: 14px; }
 .info-wiki { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--md-sys-color-surface-container-high); font-size: 13px; }
 .info-wiki p:empty { display: none; }
-/* The globe frame: a locator map beside the text. Wide enough for the embed to lay itself out (it hides its own
-   locator under 320 px), and exactly as tall as the info box, so the box does not scroll just to show it. */
-.info-globe { flex: 0 0 clamp(320px, 32%, 440px); align-self: stretch; min-height: 0; border-radius: 12px; overflow: hidden; background: var(--app-map-bg); }
+/* The globe frame: a locator map under the text, as wide as the details themselves, so the embed has the 320 px it
+   needs to lay itself out (it hides its own locator under that). */
+.info-globe { flex: none; width: auto; margin: 0 -16px; aspect-ratio: 4 / 3; min-height: 0; overflow: hidden; background: var(--app-map-bg); }
+.info-globe:last-child { margin-bottom: -16px; }
 .info-globe iframe { display: block; width: 100%; height: 100%; border: 0; }
 .warnings { color: var(--app-warn); }
 .issues { margin: 8px 0 0; padding-left: 18px; }
 .info-empty .empty { margin-top: 10px; }
+@media (max-width: 1000px) { .dock { width: 320px; } }
 
-/* ── Edit form (replaces the info box while editing) ── */
-.editing .dock { height: min(256px, 55%); }
-.dock.expanded { height: 70%; }
+/* ── Editing: the dock under the timeline holds the form (or, with nothing selected, the overview). It keeps one
+   height whatever it shows, so the timeline never jumps; the arrow at its top right makes it taller (upwards) and
+   back. The form scrolls inside the dock. When the page is short the dock gives way, not the timeline. ── */
+.editing .work { flex-direction: column; }
+.editing .dock { flex: 0 1 auto; width: auto; height: min(256px, 55dvh); border-left: 0; border-top: 1px solid var(--md-sys-color-outline-variant); border-radius: 0; }
+.editing .dock.expanded { height: 70dvh; }
+.editing .dock-bar { top: 8px; right: 20px; }
+.editing #expand { display: inline-flex; }
+.editing #details-close, .editing .dock-foot, .editing .dock-back { display: none; }
+.editing .panel { flex-direction: row; gap: 16px; padding: 12px 60px 16px 16px; }
+.editing .info-empty { flex: 1 1 0; }
 .inspector { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 24px; width: 100%; }
 .inspector-main { flex: 2 1 360px; min-width: 0; }
 .inspector-side { flex: 1 1 300px; min-width: 0; }
@@ -141,23 +193,60 @@
 .reading { font-size: 12px; font-variant-numeric: tabular-nums; margin: -4px 0 10px !important; }
 .inspector-actions { display: flex; justify-content: flex-end; }
 
-/* ── Embedded: no bar and no settings; the corner buttons and the info box only ── */
-.embed .topbar, .embed .banner { display: none; }
+/* ── Embedded: no top bar, no find bar and no Jump to year. The view bar is a pill in the bottom right corner of the
+   timeline, with Filter… in it (src/page/corner.ts moves both there): the only thing that lies over the timeline,
+   which keeps room under its last track for it. ── */
+.embed .topbar, .embed .banner, .embed .bars, .embed .jump, .embed #filter .w { display: none; }
+.embed .viewbar { position: absolute; z-index: 3; right: 16px; bottom: 8px; max-width: calc(100% - 24px); gap: 2px; padding: 3px; overflow-x: auto; scrollbar-width: none; border-radius: 999px; border: 1px solid var(--md-sys-color-outline-variant); background: var(--wge-panel); -webkit-backdrop-filter: var(--wge-blur); backdrop-filter: var(--wge-blur); }
+.embed .viewbar button { background-color: transparent; color: var(--md-sys-color-on-surface); border-color: transparent; }
+.embed .viewbar button[aria-pressed="true"], .embed #filter[data-on] { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.embed #filter { width: 32px; padding: 0; }
 /* Embedded, secondary text takes the full text colour (tokens.css, --wge-muted), so size and weight tell a term from
    its value. */
 .embed .info-cals dt, .embed .info-fields dt { font-size: 12px; font-weight: 500; }
 
-@media (max-width: 720px) {
-  /* The arrow's room moves from the box to the text and the form, so the globe frame keeps the full width. */
-  .panel { flex-direction: column; padding-right: 16px; }
-  .info-text, .info-empty { flex: none; padding-right: 44px; }
-  .inspector { padding-right: 44px; }
-  .info-globe { flex: none; width: 100%; aspect-ratio: 4 / 3; }
+@media (max-width: 900px) {
+  /* No room for the words: Filter… and About keep their icons and their names. */
+  #filter .w, #about .w { display: none; }
+  #filter, #about { width: 32px; padding: 0; }
 }
-@media (max-width: 600px) {
+@media (max-width: 720px) {
+  /* The arrow's room moves from the dock to the overview and the form. */
+  .editing .panel { flex-direction: column; padding-right: 16px; }
+  .editing .info-empty { flex: none; padding-right: 44px; }
+  .inspector { padding-right: 44px; }
+}
+@media (max-width: 700px) {
+  /* Phone: the find bar on top, the timeline, the details as a sheet under it, and the view bar along the bottom,
+     scrolling sideways inside itself. Nothing makes the page itself scroll sideways. */
+  .bars { display: contents; }
+  .findbar { flex: none; padding: 6px 8px; background: var(--md-sys-color-surface); border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+  .search { flex: 1 1 0; }
+  .viewbar { order: 9; padding: 6px 8px; overflow-x: auto; scrollbar-width: none; background: var(--md-sys-color-surface-container); border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .viewbar::-webkit-scrollbar { display: none; }
+  .jump { position: static; flex: 1 0 auto; }
+  .jump input { flex: 1 1 132px; width: 132px; }
+  /* The bar scrolls, and would cut off anything hanging from it: the error sits above the bar instead. */
+  .field-error { top: auto; left: 8px; bottom: 50px; max-width: calc(100vw - 16px); }
+  .work { flex-direction: column; }
+  /* The sheet: under the timeline, never over it. The arrow takes it from 46 % of the room to 70 %. */
+  .dock { flex: 0 1 auto; width: auto; height: 46%; border-left: 0; border-top: 1px solid var(--md-sys-color-outline-variant); border-radius: 20px 20px 0 0; }
+  .dock.expanded { height: 70%; }
+  .dock::before { content: ""; position: absolute; left: 50%; top: 6px; width: 32px; height: 4px; margin-left: -16px; border-radius: 2px; background: var(--md-sys-color-outline); opacity: .6; }
+  .editing .dock::before { content: none; }
+  .dock-bar { top: 10px; }
+  #expand { display: inline-flex; }
+  .panel { padding-top: 18px; }
+  .editing .panel { padding-top: 12px; }
+  .dock-back + .panel { padding-top: 4px; }
+  .info-kicker { padding-right: 76px; }
+  .sheet { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-width: none; max-height: 64vh !important; border-width: 1px 0 0; border-radius: 20px 20px 0 0; }
+  .sheet::backdrop { background: rgba(0, 0, 0, .3); }
   .fcols { flex-direction: column; align-items: stretch; }
   .fpanel fieldset { flex: auto; }
-  .fpanel { width: calc(100vw - 16px); }
+}
+@media (min-width: 701px) { .dock-back { display: none; } }
+@media (max-width: 600px) {
   .topbar { gap: 8px; padding-left: 12px; padding-right: 8px; }
   .lead { gap: 8px; }
   /* The chip keeps only its icon, Sample and Saving included (role=status stays in the accessibility tree, so a save is
@@ -170,10 +259,19 @@
   .field-row .check { flex-basis: 100%; margin-top: -4px; margin-bottom: 6px; }
 }
 @media (pointer: coarse) {
-  .corner button { min-height: 44px; }
-  .corner button.icon { width: 44px; }
-  .fpanel button, .frow label.check, .legend .lchip { min-height: 44px; }
-  .dock .dock-toggle { width: 44px; min-height: 44px; top: 4px; right: 12px; }
+  .findbar button, .viewbar button, .dock-bar button, .dock-foot button, .dock-back, .lhead button, .lempty button { min-height: 44px; }
+  .findbar button.icon, .viewbar button.icon, .dock-bar button.icon, .lhead button.icon, .embed #filter { width: 44px; }
+  .findbar input, .viewbar input { min-height: 44px; }
+  .lrow { min-height: 44px; padding: 9px 8px; }
+  .fpanel button, .frow label.check { min-height: 44px; }
+  .editing .dock-bar { top: 4px; right: 12px; }
+  /* Close is 44 px tall here: the first line is as tall, so the name under it starts clear of the button. */
+  .info-kicker { min-height: 40px; padding-right: 48px; }
   .panel input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file]), .panel select { min-height: 44px; }
   .field-row .check { min-height: 44px; }
+}
+@media (pointer: coarse) and (max-width: 900px) { #filter, #about { width: 44px; } }
+@media (pointer: coarse) and (max-width: 700px) {
+  .field-error { bottom: 62px; }
+  .info-kicker { padding-right: 100px; }
 }

@@ -1,4 +1,5 @@
-// The corner buttons (zoom, fit, log, full screen) and the info box expand arrow.
+// The view bar (zoom, fit, log scale, full screen) and the info box expand arrow. In an embed the view bar is the
+// pill in the corner of the timeline, with Filter… in it: the only controls an embed shows.
 
 import { tryStorage } from "../core/storage";
 import { setIcon } from "../ui/icons";
@@ -6,6 +7,19 @@ import type { TimelineView } from "../view/timeline";
 import { $, embedded, INFO_STORE, root } from "./env";
 
 export function wireCorner({ view, dock, refreshTools }: { view: TimelineView; dock: HTMLElement; refreshTools: () => void }): void {
+  if (embedded) {
+    const bar = $("viewbar");
+    bar.prepend($("filter"));
+    view.root.prepend(bar);
+    // The pill lies over the bottom of the timeline: the last track scrolls clear of it.
+    const clear = () => {
+      view.bottomPad = bar.offsetHeight + 16;
+      view.invalidate();
+    };
+    clear();
+    matchMedia("(pointer: coarse)").addEventListener("change", clear);
+  }
+
   $("zoom-in").onclick = () => view.zoomBy(0.6);
   $("zoom-out").onclick = () => view.zoomBy(1 / 0.6);
   $("fit").onclick = () => view.fit();

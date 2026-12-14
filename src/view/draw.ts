@@ -220,11 +220,12 @@ function drawPoint(this: TimelineView, p: Placed, xa: number, xb: number, cy: nu
     ctx.strokeStyle = t.accent;
     ctx.stroke();
   }
-  // A whisker for how long the stated period is, once it is wide enough to matter. It stops for the title, which is
-  // there to be read, and goes on after it when the period is longer than that.
+  // A whisker for how long the stated period is, once it is wide enough to matter, on the selected event only: on
+  // every event it is clutter. It stops for the title, which is there to be read, and goes on after it when the
+  // period is longer than that.
   const pa = this.dayToX(p.r.start);
   const pb = this.dayToX(p.r.end + 1);
-  if (pb - pa > 16) {
+  if (selected && pb - pa > 16) {
     ctx.globalAlpha = 0.28;
     ctx.fillStyle = p.color;
     ctx.fillRect(pa, cy - 1, xa - 2 - pa, 2);

@@ -191,6 +191,14 @@ export function pack(this: TimelineView): void {
   if (key !== this.packKey) {
     this.packKey = key;
     repack.call(this);
+    // What a "+N events" button stands for changes with the zoom, the filter, the document and the lanes' state, not
+    // with the selection or the width: the page is told, so a list it opened from a button does not go stale.
+    const zoom = `${this.docVersion}|${this.ppu.toPrecision(9)}|${this.scale.kind}|${this.showLooseLane}|${this.filterVersion}|${this.laneVersion}`;
+    if (zoom !== this.zoomKey) {
+      const first = !this.zoomKey;
+      this.zoomKey = zoom;
+      if (!first) this.onRepack();
+    }
   }
   layoutLanes.call(this);
 }
@@ -227,6 +235,7 @@ function repack(this: TimelineView): void {
       overH: 0,
       events: [],
       periods: [],
+      rowless: [],
       groups: [],
       crowded: false,
     };
@@ -283,13 +292,14 @@ function repack(this: TimelineView): void {
   interface Packed {
     placed: Placed[];
     periods: REvent[];
+    rowless: REvent[];
     groups: Group[];
     crowded: boolean;
     where: [string, Placement][];
   }
   /** Packs a lane. `ahead` is an event that goes before all others: the selected one, when it would not be drawn. */
   const packLane = (lane: Lane, li: number, ahead: string | null): Packed => {
-    const out: Packed = { placed: [], periods: [], groups: [], crowded: false, where: [] };
+    const out: Packed = { placed: [], periods: [], rowless: [], groups: [], crowded: false, where: [] };
     const isAhead = (r: REvent) => Number(r.ev.id === ahead);
     const drawn = (p: Placed) => {
       out.placed.push(p);
@@ -336,6 +346,7 @@ function repack(this: TimelineView): void {
       }
       if (row < 0) {
         out.periods.push(r);
+        out.rowless.push(r);
         out.crowded = true;
         continue;
       }
@@ -415,6 +426,7 @@ function repack(this: TimelineView): void {
     // when it would otherwise find no room and not be drawn at all.
     if (selId && lane.events.some((r) => r.ev.id === selId) && !res.placed.some((p) => p.r.ev.id === selId)) res = packLane(lane, li, selId);
     lane.periods = res.periods;
+    lane.rowless = res.rowless;
     lane.groups = res.groups;
     lane.crowded = res.crowded;
     for (const p of res.placed) this.placed.push(p);

@@ -15,8 +15,8 @@ import { colorOf, fitText, groupY, measure, pack, rowY, type Zone } from "./layo
 import { draw, drawAxis, drawEras, drawEvents, eraRect, refreshTheme, textOn } from "./draw";
 import { hitTest, trackAt } from "./hit";
 import { bindInput, hover, step } from "./input";
-import { periodsInView, syncOverlay } from "./overlay";
-import { ERA_ROW, AXIS_H, FONT, MIN_SPAN_DAYS, ROWS, ROWS_COARSE, type RowMetrics } from "./metrics";
+import { groupInfo, periodsInView, syncOverlay } from "./overlay";
+import { ERA_ROW, AXIS_H, FONT, MIN_SPAN_DAYS, ROWS, ROWS_COARSE, openingWindow, type RowMetrics } from "./metrics";
 import type { Selection, Hit, Delegate, GroupInfo, Lane, PeriodsInfo, Placed, Placement, Theme } from "./types";
 
 export type { Selection, Hit, Gesture, Delegate, GroupInfo, PeriodsInfo, Placement } from "./types";
@@ -54,6 +54,10 @@ export class TimelineView {
   where = new Map<string, Placement>();
   /** @internal */
   packKey = "";
+  /** The part of `packKey` that decides what the "+N events" buttons stand for. @internal */
+  zoomKey = "";
+  /** The timeline's own range, in u coordinates, while the view has no width yet to open on it with. @internal */
+  opening: [number, number] | null = null;
   /** Lanes that are collapsed, and lanes given more rows, by track (NONE: the lane without a track). Never saved. @internal */
   collapsedLanes = new Set<string>();
   /** @internal */
@@ -110,6 +114,11 @@ export class TimelineView {
   };
   /** A lane's "+N periods" chip was pressed; `opener` is the chip. */
   onPeriods: (info: PeriodsInfo, opener: HTMLElement) => void = () => {};
+  /**
+   * The events were packed again because the zoom, the filter, the document or a lane's state changed (not for a
+   * selection or a new width): what a "+N events" button stood for a moment ago may no longer be so.
+   */
+  onRepack: () => void = () => {};
 
   constructor(/** @internal */ public root: HTMLElement) {
     this.canvas = document.createElement("canvas");
@@ -163,7 +172,8 @@ export class TimelineView {
     this.filter = prune(this.filter, doc);
     const kind: ScaleKind = this.scale?.kind ?? doc.view?.scale ?? "log";
     this.scale = makeScale(kind, this.resolved.now);
-    if (range && opts.keepView !== false) this.showDays(range.start, range.end, false);
+    // A view still waiting for its width has not opened on anything yet: it opens on the new document's range.
+    if (range && opts.keepView !== false && !this.opening) this.showDays(range.start, range.end, false);
     else this.resetView();
     this.invalidate();
     this.onFilterChange();
@@ -199,15 +209,22 @@ export class TimelineView {
     return this.shown;
   }
 
-  /** Opens on the document's `view.range`, or on everything. */
-  resetView(): void {
+  /**
+   * Opens on the document's `view.range`, or on everything. A narrow view (a phone) opens on the start of the range,
+   * at the zoom a wide view would show all of it at; `exact` asks for the whole range whatever the width.
+   */
+  resetView(exact = false): void {
     const r = this.resolved.doc.view?.range;
     if (r) {
       try {
         const a = spanOf(parseDate(r.start, this.resolved.set)).start;
         const b = spanOf(parseDate(r.end, this.resolved.set)).end + 1;
         const pad = (b - a) * 0.04;
-        this.showDays(a - pad, b + pad, false);
+        const whole: [number, number] = [this.scale.toU(a - pad), this.scale.toU(b + pad)];
+        const [u0, u1] = exact ? whole : openingWindow(whole[0], whole[1], this.w);
+        this.setWindow(u0, u1, false);
+        // No width yet: the first one the view gets decides (see `resize`).
+        if (!exact && !this.w) this.opening = whole;
         return;
       } catch {
         // fall through to fitting everything
@@ -241,8 +258,10 @@ export class TimelineView {
   setScale(kind: ScaleKind): void {
     if (kind === this.scale.kind) return;
     const { start, end } = this.visibleDays();
+    const opening = this.opening;
     this.scale = makeScale(kind, this.resolved.now);
-    this.showDays(start, end, false);
+    if (opening) this.resetView();
+    else this.showDays(start, end, false);
     this.packKey = "";
     this.invalidate();
   }
@@ -260,6 +279,7 @@ export class TimelineView {
     cancelAnimationFrame(this.anim);
     [a, b] = this.clampWindow(a, b);
     this.gliding = false;
+    this.opening = null;
     if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.u0 = a;
       this.u1 = b;
@@ -295,6 +315,13 @@ export class TimelineView {
   zoomBy(factor: number, atX = this.w / 2): void {
     const u = this.u0 + (atX / this.w) * (this.u1 - this.u0);
     this.setWindow(u - (u - this.u0) * factor, u + (this.u1 - u) * factor, false);
+  }
+
+  /** Moves through time, keeping the zoom, until `day` is `at` of the way across the view (0: its left edge). */
+  showDay(day: number, at = 0.25, animate = true): void {
+    const span = this.u1 - this.u0;
+    const u = this.scale.toU(day) - span * at;
+    this.setWindow(u, u + span, animate);
   }
 
   /** @internal */
@@ -358,8 +385,10 @@ export class TimelineView {
       }
     }
     if (top !== null) {
+      // Clear of whatever the page lays over the bottom of the timeline (`bottomPad` says how much room that takes).
+      const floor = this.h - Math.max(4, this.bottomPad - 8);
       if (top < this.bodyTop + 4) this.scrollBy(top - this.bodyTop - 4);
-      else if (top + height > this.h - 4) this.scrollBy(top + height - this.h + 4);
+      else if (top + height > floor) this.scrollBy(top + height - floor);
     }
     if (!this.gliding && !this.easing) this.revealing = null;
   }
@@ -402,6 +431,14 @@ export class TimelineView {
   groupOf(eventId: string): GroupInfo | null {
     const at = this.placementOf(eventId);
     return at?.type === "group" ? at.group : null;
+  }
+
+  /** The group of a lane (null: the lane without a track) that covers any of these days at this zoom, or null. */
+  groupAt(track: string | null, start: number, end: number): GroupInfo | null {
+    if (!this.resolved || !this.w) return null;
+    this.pack();
+    const g = this.lanes.find((l) => l.track === track)?.groups.find((q) => q.start <= end && q.end >= start);
+    return g ? groupInfo(g) : null;
   }
 
   /** The periods of a lane that are not drawn, among those that touch the visible window. */
@@ -561,8 +598,12 @@ export class TimelineView {
     this.h = height;
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
+    const opening = this.opening;
+    this.opening = null;
+    // The first width: the view opens on the timeline's own range as that width allows.
+    if (this.resolved && opening) [this.u0, this.u1] = this.clampWindow(...openingWindow(opening[0], opening[1], width));
     // Keep the scale, not the range: a wider window shows more time.
-    if (this.resolved && grew !== 1) this.u1 = this.u0 + span * grew;
+    else if (this.resolved && grew !== 1) this.u1 = this.u0 + span * grew;
     this.draw();
   }
 

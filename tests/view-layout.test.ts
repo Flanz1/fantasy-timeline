@@ -226,7 +226,36 @@ describe("when rows run out", () => {
     expect(v.lanes[0].overH).toBe(ROWS.overflow);
     expect(v.groupOf("e10")).toBe(g);
     expect(v.groupOf("e00")).toBeNull();
+    // The page finds the group again by its lane and its days (to go back to its list from the details).
+    expect(ids(v.groupAt("a", g.start, g.end)!.hidden)).toEqual(ids(g.hidden));
+    expect(v.groupAt("a", g.end + 1, g.end + 400)).toBeNull();
+    expect(v.groupAt("b", g.start, g.end)).toBeNull();
+    // Selecting one of its events draws that one; the group is still there, with the same events in all.
+    v.select({ type: "event", id: "e10" });
+    const again = v.groupAt("a", g.start, g.end)!;
+    expect(ids(again.labelled)).toContain("e10");
+    expect(again.hidden.length + again.labelled.length).toBe(24);
     expectNoOverlap(v);
+  });
+
+  it("tells the page when the groups may have changed: on a zoom, a filter or a lane's state, not on a selection or a pan", () => {
+    const v = packed(docWith({ tracks: TRACKS, events: [...crowd(24), point("other", "920PA", { track: "b" })] }));
+    let told = 0;
+    v.onRepack = () => told++;
+    const after = (act: () => void) => {
+      const before = told;
+      act();
+      v.pack();
+      return told - before;
+    };
+    expect(after(() => v.select({ type: "event", id: "e10" }))).toBe(0);
+    expect(after(() => v.panBy(40))).toBe(0);
+    expect(after(() => v.scrollBy(20))).toBe(0);
+    expect(after(() => v.zoomBy(0.5))).toBe(1);
+    expect(after(() => v.focusTrack("a"))).toBe(1);
+    expect(after(() => v.toggleRows("a"))).toBe(1);
+    expect(after(() => v.toggleCollapsed("a"))).toBe(1);
+    expect(after(() => v.setDoc(docWith({ tracks: TRACKS, events: crowd(5) })))).toBe(1);
   });
 
   it("gives four rows on a narrow view, and shorter titles", () => {
@@ -455,6 +484,8 @@ describe("periods", () => {
     expect(ids(v.lanes[0].periods)).toEqual(["p1", "p2", "p3"]);
     expect(v.placementOf("p2")).toEqual({ type: "periods", track: "a" });
     expect(v.lanes[0].crowded).toBe(true);
+    // These are the ones "More rows" is offered for.
+    expect(ids(v.lanes[0].rowless)).toEqual(["p1", "p2", "p3"]);
     v.toggleRows("a");
     v.pack();
     expect(v.lanes[0].periods).toEqual([]);
@@ -468,6 +499,7 @@ describe("periods", () => {
     expect(ids(v.lanes[0].periods)).toEqual(["age"]);
     // It is not one that more rows would bring out.
     expect(v.lanes[0].crowded).toBe(false);
+    expect(v.lanes[0].rowless).toEqual([]);
     expect(v.lanes[0].periodH).toBe(0);
     v.select({ type: "event", id: "age" });
     v.pack();

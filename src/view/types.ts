@@ -93,8 +93,10 @@ export interface Lane {
   events: REvent[];
   /** The periods that are not drawn. */
   periods: REvent[];
+  /** Those of them that found no row ("More rows" would give them one); the rest are wider than the view. */
+  rowless: REvent[];
   groups: Group[];
-  /** Something found no row that "More rows" could give it. */
+  /** Something found no row that "More rows" could give it, at this zoom, anywhere in time. */
   crowded: boolean;
 }
 

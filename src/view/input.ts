@@ -3,12 +3,31 @@
 import type { TimelineView } from "./timeline";
 import type { Hit, Gesture } from "./types";
 
+/** How near the top or bottom of the lanes a dragged event makes them scroll, and how far per frame, in px. */
+const AUTO_EDGE = 28;
+const AUTO_STEP = 8;
+
 export function bindInput(this: TimelineView): void {
   const c = this.canvas;
   const pointers = new Map<number, { x: number; y: number }>();
   let gesture: Gesture | null = null;
   let down: { x: number; y: number; hit: Hit; moved: boolean } | null = null;
   let pinch = 0;
+  // While an event is dragged near the top or bottom of the lanes, they scroll under it, so it can be taken to a
+  // track that is out of sight. The gesture is told again each time, because the lane under the pointer changed.
+  let autoFrame = 0;
+  let autoAt: { x: number; y: number } | null = null;
+  const autoScroll = () => {
+    autoFrame = 0;
+    const p = autoAt;
+    if (!p || !gesture || !down?.moved) return;
+    const dir = p.y < this.bodyTop + AUTO_EDGE ? -1 : p.y > this.h - AUTO_EDGE ? 1 : 0;
+    const before = this.scrollY;
+    if (dir) this.scrollBy(dir * AUTO_STEP);
+    if (this.scrollY === before) return;
+    gesture.move(p.x, p.y);
+    autoFrame = requestAnimationFrame(autoScroll);
+  };
   const pos = (e: PointerEvent | WheelEvent | MouseEvent) => {
     const r = c.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -55,8 +74,11 @@ export function bindInput(this: TimelineView): void {
     if (!down) return;
     if (!down.moved && Math.hypot(p.x - down.x, p.y - down.y) < 4) return;
     down.moved = true;
-    if (gesture) gesture.move(p.x, p.y);
-    else {
+    if (gesture) {
+      gesture.move(p.x, p.y);
+      autoAt = down.hit.type === "event" && !down.hit.edge ? p : null;
+      if (autoAt && !autoFrame) autoFrame = requestAnimationFrame(autoScroll);
+    } else {
       this.panBy(last.x - p.x);
       // A finger scrolls the lanes itself (touch-action: pan-y), except in edit mode, where the view has to.
       if (e.pointerType !== "touch" || this.delegate) this.scrollBy(last.y - p.y);
@@ -79,6 +101,7 @@ export function bindInput(this: TimelineView): void {
     if (pointers.size === 0) {
       gesture = null;
       down = null;
+      autoAt = null;
       pinch = 0;
       this.hover(p.x, p.y);
     }

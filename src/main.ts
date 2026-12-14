@@ -1,7 +1,8 @@
 // Entry point. Shows one timeline: the copy the site was published with (timelines/<id>.json), or the bundled sample
-// when there is none, and wires up the top bar, the corner buttons and edit mode.
+// when there is none, and wires up the top bar, the find and view bars, the details and edit mode.
 // This file wires the pages together; the state lives in src/page/: session (who is signed in) and document (the timeline,
-// edit mode and save progress), beside the state-free env (page-wide constants), page, draft, theme and corner.
+// edit mode and save progress), beside the state-free env (page-wide constants), page, draft, theme, corner (the view
+// bar) and reader (details, lists, search, jump, About).
 // Without a timeline API (VITE_API unset: local dev, the demo) edits live in this browser's localStorage and leave
 // through Export. With one (worker/), people sign in with GitHub and Save commits the timeline to the repository.
 
@@ -21,6 +22,7 @@ import { clearDraft, demoKey, draftKey, readDraft, type Draft } from "./page/dra
 import { DocumentState } from "./page/document";
 import { $, API_URL, embedded, online, params, root } from "./page/env";
 import { pageTimelineId, published, type SaveState } from "./page/page";
+import { wireReader } from "./page/reader";
 import { Session } from "./page/session";
 import { conflictDetails, NO_THEIRS } from "./page/conflict";
 import { renderSaveChip } from "./page/save-chip";
@@ -28,7 +30,6 @@ import { replaceDoc, type SwapOptions } from "./page/swap";
 import { setupTheme } from "./page/theme";
 import { askText, confirmDialog, signInDialog } from "./ui/dialog";
 import { wireFilter, type FilterHost } from "./ui/filter";
-import { wireLegend } from "./ui/legend";
 import { fillIcons } from "./ui/icons";
 import { wireMenu } from "./ui/menu";
 import { peopleDialog } from "./ui/people";
@@ -74,10 +75,10 @@ const panel = $("panel");
 const dock = $("dock");
 const filterHost: FilterHost = { doc: () => docState.doc, get: () => view.filter, set: (f) => view.setFilter(f) };
 const filterUi = wireFilter($<HTMLButtonElement>("filter"), $("filter-panel"), filterHost);
-const legendUi = wireLegend($("legend"), filterHost);
+const reader = wireReader({ view, editing: () => docState.editing });
 view.onFilterChange = () => {
   filterUi.refresh();
-  legendUi.refresh();
+  reader.refresh();
 };
 const editor = new Editor({
   view,
@@ -121,11 +122,28 @@ function setSaveState(state: SaveState, why?: string): void {
   renderSaveChip($("save-chip"), state, online, why);
 }
 
+/** Whether the selection names something the timeline has. */
+function hasSelection(): boolean {
+  const sel = view.selection;
+  if (!sel) return false;
+  return sel.type === "event" ? view.resolved.events.some((e) => e.ev.id === sel.id) : view.resolved.eras.some((e) => e.era.id === sel.id);
+}
+
+/**
+ * The details. Reading, they are closed until an event or era is selected (never open with ?infobox=0, or when the
+ * timeline says so); About has what they used to say with nothing selected. Editing, the dock is always there: the
+ * form of what is selected, or the overview with its issues and "+ Event".
+ */
 function renderPanel(): void {
-  const hidden = params.get("infobox") === "0" || docState.doc.view?.infoBox?.show === false;
-  dock.hidden = hidden && !docState.editing;
+  const off = params.get("infobox") === "0" || docState.doc.view?.infoBox?.show === false;
+  dock.hidden = !docState.editing && (off || !hasSelection());
+  reader.sync();
   renderHint();
-  if (dock.hidden) return;
+  if (dock.hidden) {
+    // Nothing is left running in a box nobody sees (the globe frame, say).
+    panel.replaceChildren();
+    return;
+  }
   if (docState.editing && editor.render()) return;
   renderInfo(panel, view.resolved, view.selection, { onAdd: docState.editing ? () => editor.addEventInView() : undefined });
 }
@@ -221,6 +239,8 @@ view.onSelect = (sel: Selection) => {
 const startEvent = params.get("event");
 if (startEvent && view.resolved.events.some((e) => e.ev.id === startEvent)) {
   const sel = { type: "event" as const, id: startEvent };
+  // A link to an event opens as it always has, on the timeline's whole range, at any width.
+  if (!(params.get("from") && params.get("to"))) view.resetView(true);
   view.select(sel, false);
   requestAnimationFrame(() => view.reveal(sel));
 }
@@ -230,7 +250,7 @@ else {
   renderPanel();
 }
 
-// ---- corner buttons ----------------------------------------------------------
+// ---- the view bar (the corner pill in an embed) ---------------------------------
 
 wireCorner({ view, dock, refreshTools });
 

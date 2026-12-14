@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { TimelineEvent } from "../src/core/types";
-import { MIN_SPAN_DAYS } from "../src/view/metrics";
+import { MIN_SPAN_DAYS, NARROW, OPENING_WIDTH, openingWindow } from "../src/view/metrics";
 import type { Selection } from "../src/view/types";
 import { docWith, fakeView, u1, type FakeView } from "./view-harness";
 
@@ -30,6 +30,47 @@ describe("where the view opens", () => {
     }
   });
 
+  it("on the start of that range on a narrow view, at the zoom a wide view would show all of it at", () => {
+    // In u coordinates: the same share of the range as the view has of a wide one, from the range's start.
+    expect(openingWindow(100, 500, OPENING_WIDTH)).toEqual([100, 500]);
+    expect(openingWindow(100, 500, NARROW + 1)).toEqual([100, 500]);
+    expect(openingWindow(100, 500, NARROW)).toEqual([100, 100 + 400 * (NARROW / OPENING_WIDTH)]);
+    expect(openingWindow(100, 500, 375)).toEqual([100, 225]);
+    // No width yet: nothing to go by, so the whole range.
+    expect(openingWindow(100, 500, 0)).toEqual([100, 500]);
+
+    for (const scale of ["linear", "log"] as const) {
+      const doc = docWith({ events: EVENTS, view: { scale, range: { start: "900PA", end: "927PA" } } });
+      const wide = fakeView(doc, { scale, w: 1200 });
+      const phone = fakeView(doc, { scale, w: 375 });
+      expect(phone.visibleDays().start).toBeCloseTo(wide.visibleDays().start, 6);
+      expect(span(phone)).toBeCloseTo(span(wide) * (375 / 1200), 9);
+      // The same zoom as the wide view, so the same labels have room.
+      expect(phone.ppu).toBeCloseTo(wide.ppu, 9);
+      // A link to an event asks for the whole range, whatever the width.
+      phone.resetView(true);
+      expect(phone.visibleDays().end).toBeCloseTo(wide.visibleDays().end, 6);
+      expect(span(phone)).toBeCloseTo(span(wide), 9);
+    }
+  });
+
+  it("waits for its first width to choose, unless something else chose the window first", () => {
+    const doc = docWith({ events: EVENTS, view: { scale: "linear", range: { start: "900PA", end: "927PA" } } });
+    const whole = fakeView(doc, { scale: "linear", w: 1200 });
+    const v = fakeView(doc, { scale: "linear", w: 0 });
+    // The range is kept, in u coordinates, for the first width the view gets.
+    expect(v.opening).toEqual([whole.u0, u1(whole)]);
+    // Switching the scale re-reads the range in the new scale: the view has still not opened on anything.
+    v.setScale("log");
+    expect(v.opening).not.toBeNull();
+    // ?from= and ?to= (showDays), and a link to an event (an exact reset), are what the view opens on instead.
+    v.showDays(v.resolved.extent.min, v.resolved.extent.max, false);
+    expect(v.opening).toBeNull();
+    const w = fakeView(doc, { scale: "linear", w: 0 });
+    w.resetView(true);
+    expect(w.opening).toBeNull();
+  });
+
   it("on everything when there is no range, or the range cannot be read", () => {
     for (const view of [{}, { range: { start: "not a date", end: "919PA" } }]) {
       const v = fakeView(docWith({ events: EVENTS, view }), { scale: "linear" });
@@ -48,6 +89,22 @@ describe("where the view opens", () => {
     expect(v.visibleDays()).toEqual(before);
     v.setDoc(docWith({ events: EVENTS }), { keepView: false });
     expect(v.visibleDays()).not.toEqual(before);
+  });
+});
+
+describe("jumping to a day", () => {
+  it("keeps the zoom and brings the day a quarter of the way in from the left", () => {
+    for (const scale of ["linear", "log"] as const) {
+      const v = fakeView(docWith({ events: EVENTS, view: { scale, range: { start: "900PA", end: "927PA" } } }), { scale });
+      v.zoomBy(0.4, 600);
+      const before = span(v);
+      const day = v.resolved.set.defaultCal.yearStart(914);
+      v.showDay(day, 0.25, false);
+      expect(span(v)).toBeCloseTo(before, 9);
+      expect(v.dayToX(day)).toBeCloseTo(v.w * 0.25, 6);
+      v.showDay(day, 0.5, false);
+      expect(v.dayToX(day)).toBeCloseTo(v.w * 0.5, 6);
+    }
   });
 });
 

@@ -70,6 +70,19 @@ export const LANE_EASE = 120;
 
 export const MIN_SPAN_DAYS = 6;
 
+/** The width a timeline's own range (`view.range`) is chosen for: about what a desktop window shows. */
+export const OPENING_WIDTH = 1200;
+
+/**
+ * The window a view opens on, given the range the timeline asks for (in u coordinates). A narrow view cannot show a
+ * range chosen for a wide one without folding most of it into "+N events" buttons, so it opens on the start of the
+ * range at the zoom a wide view would have, never on more than the range.
+ */
+export function openingWindow(a: number, b: number, width: number): [number, number] {
+  if (!(width > 0) || width > NARROW) return [a, b];
+  return [a, a + (b - a) * Math.min(1, width / OPENING_WIDTH)];
+}
+
 /** Near-black or white, whichever reads better on a data colour. */
 export function contrastOn(color: string): string {
   const hex = parseColour(color);
