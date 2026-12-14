@@ -10,8 +10,8 @@ this diagram and the test's `ALLOWED` table in the same change.
 ```mermaid
 flowchart TB
   main["src/main.ts<br/>boot and wiring"]
-  page["src/page/<br/>env, page, draft, theme, accent, corner, reader,<br/>renew, swap, conflict, save-chip<br/>Session, DocumentState"]
-  ui["src/ui/<br/>dialog, menu, snackbar, filter, lists, search, jump,<br/>about, popover, people, icons"]
+  page["src/page/<br/>env, page, draft, theme, accent, corner, reader, chronicle,<br/>renew, swap, conflict, save-chip<br/>Session, DocumentState"]
+  ui["src/ui/<br/>dialog, menu, snackbar, filter, lists, search, jump,<br/>chronicle, about, popover, people, icons"]
   api["src/api/<br/>client, errors, session"]
   edit["src/edit/<br/>editor, form, history, shift, names"]
   view["src/view/<br/>timeline, layout, draw, overlay, hit, input,<br/>infobox, links, ticks, scale, metrics"]
@@ -59,8 +59,8 @@ complete.
 | `src/view/` | `core`, `shared`. The view never opens a panel: `overlay.ts` puts the track headings and "+N events" buttons over the canvas, and a press is handed to the page as plain data (`onGroup`, `onPeriods`) |
 | `src/edit/` | `core`, `shared`, `view`. `form.ts` (the event and era forms), `history.ts` (undo and redo), `shift.ts` (moving a date) and `names.ts` (the blank-name check) are split out of `editor.ts`; the last three have no DOM |
 | `src/api/` | `core`. `errors.ts` (`handleApiError`) lives here, not in `ui`, so `ui` and `page` can both use it |
-| `src/ui/` | `core`, `shared`, `api`. Never `view`: the lists (`lists.ts`), Search events (`search.ts`), Jump to year (`jump.ts`) and About (`about.ts`) take plain data and callbacks |
-| `src/page/` | `core`, `shared`, `view`, `edit`, `api`, `ui`. Holds `renew.ts` (keeps the session fresh), `swap.ts` (`replaceDoc`, the one way to swap the whole document) and `conflict.ts` (the "what Replace theirs would overwrite" lines) beside the state objects, and `reader.ts`, which joins the view to the reading panels of `ui` (what the view says was pressed goes to a panel; what the reader chose goes back to the view) |
+| `src/ui/` | `core`, `shared`, `api`. Never `view`: the lists (`lists.ts`), Search events (`search.ts`), Jump to year (`jump.ts`), the Chronicle (`chronicle.ts`) and About (`about.ts`) take plain data and callbacks |
+| `src/page/` | `core`, `shared`, `view`, `edit`, `api`, `ui`. Holds `renew.ts` (keeps the session fresh), `swap.ts` (`replaceDoc`, the one way to swap the whole document) and `conflict.ts` (the "what Replace theirs would overwrite" lines) beside the state objects, and `reader.ts`, which joins the view to the reading panels of `ui` (what the view says was pressed goes to a panel; what the reader chose goes back to the view), with `chronicle.ts`, which shows the Chronicle of `ui` in place of the timeline and fills its open row with the view's `renderInfo` |
 | `src/main.ts` | everything in `src/`, and the bundled `content/` sample |
 | `worker/src/` | `src/core/` and its own `generated/` |
 

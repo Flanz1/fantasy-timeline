@@ -75,7 +75,11 @@ function overview(r: Resolved, onAdd?: () => void): HTMLElement {
   );
 }
 
-export function renderInfo(el: HTMLElement, r: Resolved, sel: Selection, opts: { onAdd?: () => void } = {}): void {
+/**
+ * `bare` leaves out the first line and the name: for the Chronicle, whose row already says the name, the track and
+ * the category above the details it opens.
+ */
+export function renderInfo(el: HTMLElement, r: Resolved, sel: Selection, opts: { onAdd?: () => void; bare?: boolean } = {}): void {
   el.replaceChildren();
   const cfg = r.doc.view?.infoBox ?? {};
   const item = sel?.type === "event" ? r.events.find((e) => e.ev.id === sel.id) : sel?.type === "era" ? r.eras.find((e) => e.era.id === sel.id) : undefined;
@@ -96,15 +100,18 @@ export function renderInfo(el: HTMLElement, r: Resolved, sel: Selection, opts: {
   const text = h(
     "div",
     { class: "info-text" },
-    h(
-      "div",
-      { class: "info-kicker" },
-      isEvent ? null : h("span", { class: "badge" }, swatch(item.era.color), "Era"),
-      category ? h("span", { class: "badge" }, swatch(category.color), category.name) : null,
-      track ? h("span", { class: "muted" }, track.name) : null,
-      parent ? h("span", { class: "muted" }, `Part of ${parent.name}`) : null,
-    ),
-    h("h2", null, data.name),
+    opts.bare
+      ? null
+      : h(
+          "div",
+          { class: "info-kicker" },
+          isEvent ? null : h("span", { class: "badge" }, swatch(item.era.color), "Era"),
+          category ? h("span", { class: "badge" }, swatch(category.color), category.name) : null,
+          track ? h("span", { class: "muted" }, track.name) : null,
+          parent ? h("span", { class: "muted" }, `Part of ${parent.name}`) : null,
+        ),
+    opts.bare ? null : h("h2", null, data.name),
+    opts.bare && parent ? h("p", { class: "muted small" }, `Part of ${parent.name}`) : null,
     h("p", { class: "info-date" }, main, long ? h("span", { class: "muted" }, ` · ${durationOf(item)}`) : null),
     others.length
       ? h(

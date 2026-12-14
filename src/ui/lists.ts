@@ -49,7 +49,8 @@ export interface PeriodsData {
   periods: readonly REvent[];
 }
 
-const NO_CATEGORY = "No category";
+/** The heading for events that have no category, in a list sorted by it. */
+export const NO_CATEGORY = "No category";
 const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 const heading = (...parts: string[]): string => parts.filter(Boolean).join(" · ");
 

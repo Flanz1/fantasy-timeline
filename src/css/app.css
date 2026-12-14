@@ -22,8 +22,9 @@
 .tools::-webkit-scrollbar { display: none; }
 #edit-tools { display: contents; }
 
-/* ── Find bar and view bar: one line above the timeline, 32 px controls. Find: Search events, Filter…, About. View:
-   Jump to year, zoom, Fit everything, Log scale, Full screen. Nothing here floats over the timeline. ── */
+/* ── Find bar and view bar: one line above the timeline, 32 px controls. Find: Timeline / Chronicle, Search events,
+   Filter…, About. View: Jump to year, zoom, Fit everything, Log scale, Full screen (in the Chronicle: Jump to year,
+   what is under way, Full screen). Nothing here floats over the timeline. ── */
 .bars { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 12px; background: var(--md-sys-color-surface); border-bottom: 1px solid var(--md-sys-color-outline-variant); }
 .findbar, .viewbar { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .findbar { flex: 1 1 240px; }
@@ -31,6 +32,19 @@
 .findbar button, .viewbar button, .dock-bar button, .dock-foot button, .dock-back { min-height: 32px; padding: 0 12px; font-size: 13px; line-height: 18px; }
 .findbar button.icon, .viewbar button.icon, .dock-bar button.icon { width: 32px; padding: 0; }
 .findbar input, .viewbar input { min-height: 32px; padding: 4px 12px; font-size: 14px; }
+/* Timeline / Chronicle: one segmented button. The half that is showing is tonal, and has no tick: that is the mark of
+   a toggle that is on, and this is a choice between two. */
+.seg { display: inline-flex; flex: none; overflow: hidden; border: 1px solid var(--md-sys-color-outline); border-radius: 999px; }
+.findbar .seg button { min-height: 30px; border: 0; border-radius: 0; background-color: transparent; color: var(--md-sys-color-on-surface); }
+.findbar .seg button + button { border-left: 1px solid var(--md-sys-color-outline); }
+.findbar .seg button[aria-pressed="true"] { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.seg button[aria-pressed="true"]::before { content: none; }
+.seg button:focus-visible { outline-offset: -3px; border-radius: 999px; }
+.seg .ico svg { width: 16px; height: 16px; }
+.editing #view-switch { display: none; }
+/* In the Chronicle there is nothing to zoom: Jump to year scrolls the list, and #under says what else is going on. */
+.chronicle #zoom-out, .chronicle #zoom-in, .chronicle #fit, .chronicle #log { display: none; }
+#under { font-variant-numeric: tabular-nums; }
 .ico { display: inline-flex; flex: none; }
 .ico svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .search { position: relative; flex: 0 1 300px; min-width: 120px; }
@@ -51,7 +65,7 @@
 #about[data-alert]::after { background: var(--md-sys-color-error); }
 
 /* ── The timeline, and the details beside it ── */
-.work { flex: 1 1 auto; min-height: 0; display: flex; }
+.work { flex: 1 1 auto; min-height: 0; display: flex; position: relative; }
 .stage { flex: 1 1 0; min-width: 0; min-height: 180px; position: relative; background: var(--md-sys-color-surface); }
 /* The timeline scrolls its lanes up and down inside .ft-scroll. The canvas sticks to the top and is redrawn for where
    the lanes are scrolled to; the spacer under it makes the container as tall as the lanes. The scrollbar's room is
@@ -131,6 +145,54 @@
 .lempty p { margin: 0 0 8px; overflow-wrap: anywhere; }
 .lempty button { min-height: 32px; padding: 0 12px; font-size: 13px; }
 
+/* ── Chronicle: the same events as a list to read, oldest first, in place of the timeline (src/ui/chronicle.ts). The
+   timeline stays laid out behind it, unseen, so it keeps its size, its zoom and its place. One column, a section a
+   year: the year stays in sight at the left while its rows scroll by (a bar across the top at phone width). The list
+   keeps its own scroll position when a row opens or closes (overflow-anchor), as the timeline does. ── */
+.chronicle .stage { position: absolute; inset: 0; visibility: hidden; }
+.chron { flex: 1 1 0; min-width: 0; min-height: 180px; position: relative; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; scrollbar-width: thin; scrollbar-color: var(--md-sys-color-outline-variant) transparent; background: var(--md-sys-color-surface); }
+.chron:focus-visible { outline-offset: -2px; }
+.fc-col { max-width: 820px; margin: 0 auto; padding: 4px 16px 50vh; }
+.fc-top { margin: 10px 0 6px 108px; font-variant-numeric: tabular-nums; }
+/* An era begins: its name on a band tinted with its colour, as on the timeline's era strip. */
+.fc-era { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 14px 0 6px; padding: 6px 12px; border-left: 4px solid var(--c, var(--md-sys-color-outline)); border-radius: 6px; background-color: color-mix(in srgb, var(--c, var(--md-sys-color-outline)) 22%, var(--md-sys-color-surface)); font-size: 13px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.fc-era .muted { font-weight: 400; font-variant-numeric: tabular-nums; }
+.fc-gap { margin: 0; padding: 8px 0 8px 108px; border-top: 1px solid var(--md-sys-color-outline-variant); font-size: 12px; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
+.fc-year { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 12px; padding: 8px 0 10px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.fc-yh { position: sticky; top: 0; align-self: start; margin: 0; padding: 6px 0 4px; border-radius: 6px; font-size: 18px; line-height: 1.3; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fc-yh small { display: block; font-size: 12px; line-height: 1.4; font-weight: 400; color: var(--md-sys-color-on-surface-variant); }
+.fc-list { list-style: none; margin: 0; padding: 0; }
+/* A row is a button: a mark, the full name (wrapped, never cut), the small print, and an arrow that turns when the
+   row is open. The mark is a dot in the event's colour (a ring when it has none) or, for a period, a small bar that
+   fades out to the right while the period is still going. The open row is outlined, with the details under it. */
+.fc-item { border-radius: 12px; }
+.fc-item.open { margin: 4px 0; background: var(--md-sys-color-surface-container); outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+.fc-row { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; width: 100%; min-height: 0; padding: 7px 8px; border: 0; border-radius: 12px; background-color: transparent; color: var(--md-sys-color-on-surface); font-size: 15px; font-weight: 400; line-height: 1.35; text-align: left; white-space: normal; }
+.fc-row:focus-visible { outline-offset: -2px; }
+.fc-item.open > .fc-row:focus-visible { outline-offset: -5px; }
+.fc-g { position: relative; top: -1px; flex: none; display: inline-flex; justify-content: center; width: 18px; }
+.fc-dot { width: 10px; height: 10px; border-radius: 50%; background-color: currentColor; }
+.fc-dot.none { border: 2px solid var(--md-sys-color-outline); background-color: transparent; }
+.fc-bar { width: 18px; height: 10px; border: 1px solid color-mix(in srgb, currentColor 55%, var(--md-sys-color-surface)); border-left: 4px solid currentColor; border-radius: 3px; background-color: color-mix(in srgb, currentColor 24%, var(--md-sys-color-surface)); color: var(--md-sys-color-outline); }
+.fc-bar.going { border-right: 0; border-radius: 3px 0 0 3px; -webkit-mask-image: linear-gradient(to left, transparent, #000 9px); mask-image: linear-gradient(to left, transparent, #000 9px); }
+.fc-t { flex: 1; min-width: 0; }
+.fc-n { display: block; overflow-wrap: anywhere; }
+.fc-row.strong .fc-n { font-weight: 600; }
+.fc-row.quiet .fc-n { color: var(--md-sys-color-on-surface-variant); }
+.fc-m { display: block; font-size: 12px; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fc-row .fc-chev { align-self: center; width: 16px; height: 16px; color: var(--md-sys-color-on-surface-variant); transition: transform .12s; }
+.fc-row[aria-expanded="true"] .fc-chev { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .fc-row .fc-chev { transition: none; } }
+/* The details of the open row: what the sidebar beside the timeline says, without the name the row already has. */
+.fc-more { padding: 0 14px 12px 34px; font-size: 14px; }
+.fc-more p { margin: 4px 0 8px; }
+.fc-more .info-text { max-width: 70ch; }
+.fc-more .info-globe { max-width: 480px; margin: 10px 0 0; border-radius: 12px; }
+.fc-more .info-wiki { background: var(--md-sys-color-surface-container-highest); }
+.fc-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; }
+.fc-more button, .fc-empty button { min-height: 32px; padding: 0 12px; font-size: 13px; line-height: 18px; }
+.fc-empty { padding: 32px 0; text-align: center; }
+
 /* Hint bar (edit mode): names what is selected and the next step, on its own line between the timeline and the form,
    so it covers nothing. Light on dark in both themes. */
 .hintbar { flex: none; margin: 0; padding: 4px 16px; background: var(--app-hint-bg); color: var(--app-hint-on); font-size: 13px; line-height: 18px; text-align: center; }
@@ -169,6 +231,12 @@
 .warnings { color: var(--app-warn); }
 .issues { margin: 8px 0 0; padding-left: 18px; }
 .info-empty .empty { margin-top: 10px; }
+@media (max-width: 1100px) {
+  /* A small laptop: the switch keeps its icons and "297 under way…" its number, so Search events keeps its room. Both
+     keep their whole names. */
+  .seg .w, #under .w { display: none; }
+  .findbar .seg button { padding: 0 10px; }
+}
 @media (max-width: 1000px) { .dock { width: 320px; } }
 
 /* ── Editing: the dock under the timeline holds the form (or, with nothing selected, the overview). It keeps one
@@ -227,6 +295,19 @@
   .viewbar::-webkit-scrollbar { display: none; }
   .jump { position: static; flex: 1 0 auto; }
   .jump input { flex: 1 1 132px; width: 132px; }
+  /* The Chronicle's bar has "N under way…" beside the year field, which gives it the room. */
+  .chronicle .jump { min-width: 0; }
+  .chronicle .jump input { width: 0; min-width: 72px; }
+  /* The list at phone width: no column for the year, which is a bar across the top that the rows scroll under. */
+  .fc-col { padding: 0 12px 50vh; }
+  .fc-top, .fc-gap { margin-left: 0; padding-left: 0; }
+  .fc-year { display: block; padding: 0 0 8px; border-top: 0; }
+  .fc-yh { z-index: 2; display: flex; align-items: baseline; gap: 10px; margin: 0 -12px 2px; padding: 8px 12px 6px; border-top: 1px solid var(--md-sys-color-outline-variant); border-bottom: 1px solid var(--md-sys-color-outline-variant); border-radius: 0; background: var(--md-sys-color-surface); font-size: 16px; }
+  .fc-yh:focus-visible { outline-offset: -2px; }
+  .fc-yh small { display: inline; }
+  .fc-yh small + small { margin-left: -10px; }
+  .fc-yh small + small::before { content: ", "; }
+  .fc-more { padding-left: 14px; }
   /* The bar scrolls, and would cut off anything hanging from it: the error sits above the bar instead. */
   .field-error { top: auto; left: 8px; bottom: 50px; max-width: calc(100vw - 16px); }
   .work { flex-direction: column; }
@@ -264,6 +345,9 @@
   .findbar button.icon, .viewbar button.icon, .dock-bar button.icon, .lhead button.icon, .embed #filter { width: 44px; }
   .findbar input, .viewbar input { min-height: 44px; }
   .lrow { min-height: 44px; padding: 9px 8px; }
+  .findbar .seg button { min-height: 42px; min-width: 44px; }
+  .fc-row { min-height: 44px; padding-top: 11px; padding-bottom: 11px; }
+  .fc-more button, .fc-empty button { min-height: 44px; }
   .fpanel button, .frow label.check { min-height: 44px; }
   .editing .dock-bar { top: 4px; right: 12px; }
   /* Close is 44 px tall here: the first line is as tall, so the name under it starts clear of the button. */
