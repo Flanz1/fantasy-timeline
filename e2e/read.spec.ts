@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import { eventsOnScreen, open, settle } from "./helpers";
 import { wikiColours } from "./wiki-colours.mjs";
 
-// Reading: what a visitor sees, with no backend and nothing saved in the browser.
+// Reading: what a visitor sees, with no backend and nothing saved in the browser. The timeline's own controls (tracks,
+// "+N events" lists, search, Jump to year, the embed's pill) are in timeline.spec.ts.
 
 test("the front page shows the timeline", async ({ page }) => {
   const errors = await open(page);
@@ -10,6 +11,8 @@ test("the front page shows the timeline", async ({ page }) => {
   await expect(page.locator("#edit")).toHaveText("Edit");
   await expect(page.locator("#edit-tools")).toBeHidden();
   await expect(page.locator("#signin")).toBeHidden();
+  // The details are closed until something is selected.
+  await expect(page.locator("#dock")).toBeHidden();
   expect((await eventsOnScreen(page)).length).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
@@ -24,14 +27,36 @@ test("the built site lists its timelines and serves each at /v/<id>/", async ({ 
   expect(errors).toEqual([]);
 });
 
-test("clicking an event shows it in the info box", async ({ page }) => {
+test("clicking an event opens its details beside the timeline, and Close details closes them", async ({ page }) => {
   const errors = await open(page);
+  const dock = page.locator("#dock");
+  await expect(dock).toBeHidden();
   const [ev] = await eventsOnScreen(page);
   await page.mouse.click((ev.xa + ev.xb) / 2, ev.y);
   expect(await page.evaluate(() => window.__ft!.view.selection)).toEqual({ type: "event", id: ev.id });
   const name = await page.evaluate((id) => window.__ft!.getDoc().events.find((e) => e.id === id)!.name, ev.id);
+  await expect(dock).toBeVisible();
   await expect(page.locator("#panel")).toContainText(name);
   await expect(page.locator("#panel form.inspector")).toHaveCount(0);
+  // A sidebar: the timeline keeps its height and gives up 360 px of its width.
+  const boxes = await page.evaluate(() => {
+    const box = (id: string) => document.getElementById(id)!.getBoundingClientRect();
+    return { stage: box("stage"), dock: box("dock"), width: window.innerWidth };
+  });
+  expect(boxes.dock.width).toBe(360);
+  expect(boxes.dock.right).toBe(boxes.width);
+  expect(boxes.stage.right).toBeLessThanOrEqual(boxes.dock.left + 0.5);
+  expect(boxes.dock.top).toBe(boxes.stage.top);
+  // Previous and Next step through the events from there.
+  await page.locator("#details-next").click();
+  const next = await page.evaluate(() => window.__ft!.view.selection);
+  expect(next?.id).not.toBe(ev.id);
+  await page.locator("#details-prev").click();
+  expect(await page.evaluate(() => window.__ft!.view.selection)).toEqual({ type: "event", id: ev.id });
+  await page.locator("#details-close").click();
+  await expect(dock).toBeHidden();
+  expect(await page.evaluate(() => window.__ft!.view.selection)).toBeNull();
+  await expect(page.locator("#stage canvas[role=application]")).toBeFocused();
   expect(errors).toEqual([]);
 });
 
@@ -45,8 +70,10 @@ test("] steps to the next event and Escape clears the selection", async ({ page 
   const second = await page.evaluate(() => window.__ft!.view.selection);
   expect(second?.type).toBe("event");
   expect(second?.id).not.toBe(first?.id);
+  await expect(page.locator("#dock")).toBeVisible();
   await page.keyboard.press("Escape");
   expect(await page.evaluate(() => window.__ft!.view.selection)).toBeNull();
+  await expect(page.locator("#dock")).toBeHidden();
   expect(errors).toEqual([]);
 });
 

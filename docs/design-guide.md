@@ -11,10 +11,14 @@ specific to the timeline; read both.
 
 ## Principles
 - **Calm and familiar.** The same feature has the same name, control and place everywhere, and the same as on the
-  globe editor where both sites have it (Undo, Redo, More…, the save chip, the corner buttons).
-- **The embed stays simple.** No settings and no top bar in an embedded timeline: only the small corner buttons
-  (Filter…, Log scale, Fit everything, zoom, full screen) and the info box. Its colours come from the URL (`theme`, `accent`,
-  `panel`, `text`), the page around it or the bundled defaults, never from a control.
+  globe editor where both sites have it (Undo, Redo, More…, the save chip, the embed's corner pill).
+- **Reading comes first.** At the width the page opens at, a visitor reads names and dates without touching anything:
+  events have their title beside them, periods their name and years, tracks their heading. Nothing floats over the
+  tracks, and what there is no room to write is one press away in a list, never dropped.
+- **The embed stays simple.** No settings, no top bar, no find bar and no Jump to year in an embedded timeline: only
+  the small pill in the corner (Filter…, zoom, Fit everything, Log scale, Full screen) and the details of what is
+  selected. Its colours come from the URL (`theme`, `accent`, `panel`, `text`), the page around it or the bundled
+  defaults, never from a control.
 - **Always live.** No static image exports of a timeline: an embed must keep following the data.
 - **Works at 375 px.** Nothing scrolls sideways at phone width.
 
@@ -26,9 +30,10 @@ timeline:
   the page's palette is not generated. Embedded, the four `--wge-*` base tokens are the wiki's own colours, generated
   from its Quartz stylesheet ([wiki-theme.md](wiki-theme.md)): never write them by hand. Never hard-code a UI colour or
   add a `var()` fallback.
-- Where things sit here: page and timeline `surface`; top bar `surface-container`; the info box
-  `surface-container-low` with an `outline-variant` hairline; boxes inside it and the corner buttons
-  `surface-container-high`; menus `surface-container`.
+- Where things sit here: page, timeline, find bar and view bar `surface` (the view bar `surface-container` where it
+  sits under the timeline at phone width); top bar `surface-container`; the details `surface-container-low` with an
+  `outline-variant` hairline; boxes inside them, the floating panels (Filter, the lists, search results) and the
+  "+N events" buttons `surface-container-high`; menus `surface-container`. Embedded, the corner pill is `--wge-panel`.
 - Themes: light/dark follow the system; `[data-theme=light|dark]` on `<html>` overrides it (Light / Dark in the colour
   theme menu, kept in this browser; System goes back to following the system). The same menu picks the accent colour
   ([colour-theme.md](colour-theme.md)); embedded, none of it applies and the host page's colours win.
@@ -36,14 +41,18 @@ timeline:
   `--ft-lane`, `--ft-accent` and `--ft-on-accent`, which `tokens.css` maps to the roles. **Event, era, track and
   category colours are data** and are never themed; text on a data colour is near-black or white, whichever reads
   better. The globe frame uses `--app-map-bg` (#14120f) in both themes.
-- Type: the 12 px hint is `.small`; the info box title is 16 px. On the canvas: 12 px, 11 px for small labels.
+- Type: the 12 px hint is `.small`; the title in the details and in a list is 16 px/600. On the timeline
+  (`src/view/metrics.ts`): event titles 14 px; period names and era names 13 px; the years on a period, the axis
+  labels and the "+N events" buttons 12 px; track headings 16 px/600. An event or period of importance 4 or 5 is
+  written in 600. Nothing on the timeline is smaller than 12 px.
 - Contrast: `tests/theme.test.ts` checks every on-colour. Text on the canvas and in the panels uses the roles, so it
   follows the same AA rule as everything else.
 
 ## Spacing and shape
 - Gaps: 16 px between blocks (the rest as in design-core).
-- Radius: 12 px boxes inside the info box (wiki excerpt, globe frame, the hint bar), 8 px text fields, badges and
-  menus, 28 px dialogs, buttons are pills. The page itself (top bar, timeline, info box) has no radius.
+- Radius: 12 px boxes inside the details (the wiki excerpt) and the floating panels, 8 px text fields, badges, menus
+  and the rows of a list, 28 px dialogs, buttons are pills. The page itself (top bar, bars, timeline, details) has no
+  radius; at phone width a sheet has 20 px top corners.
 
 ## Buttons
 - **Filled** (plain `<button>`, primary): one per view, the main action (Done while editing; the action of a dialog).
@@ -51,26 +60,38 @@ timeline:
 - **Outlined** (`.ghost`): the default for everything else.
 - **Text** (`.text`): low emphasis: More…, Cancel, Dismiss.
 - **Danger**: `ghost danger` (error text) in rows and forms; filled `danger` only in the confirm dialog.
-- Sizes: 40 px; 32 px in the top bar (except the 40 px colour theme swatch, as on the wiki), the corner buttons and the
-  edit form. State layers and the focus ring:
-  design-core.
-- **Pressed toggles** (Log scale) use `aria-pressed`, `secondary-container` and a tick, never the primary fill.
+- Sizes: 40 px; 32 px in the top bar (except the 40 px colour theme swatch, as on the wiki), the find bar, the view
+  bar, the details, the floating panels and the edit form; 28 px in a track's heading and 26 px for its pills and the
+  "+N events" buttons, which are no taller than the row they sit in. State layers and the focus ring: design-core.
+- **Pressed toggles** (Log scale, a track's More rows) use `aria-pressed`, `secondary-container` and a tick, never the
+  primary fill.
 - **Button rows** sit on one line. When there's no room, the row scrolls sideways inside itself; buttons never wrap
   their text and never push the page wider. (The globe's generated gallery and atlas pages wrap their card actions;
   nothing here does.)
 - More…, labels and `…` follow design-core.
 
 ## Names (use exactly these)
-Timeline, event, era, track, category, calendar, info box, *Filter…*, *Show all*, *Only*, *Log scale*, *Fit everything*, *Export JSON*, *Import…*,
-*Reset to sample…*; on the deployed site also *Sign in…*, *Sign out*, *Save*, *People…* and *Discard my changes…*
-(which takes the place of *Reset to sample…*).
-- An **event** has a start and may have an end; an **era** is a named span in the strip along the top; a **track** is
-  one horizontal lane of events. A row of the era strip is a *row* to a person (`band` in the data).
+Timeline, event, period, era, track, category, calendar, details, *Search events*, *Filter…*, *About*, *Show all*,
+*Only*, *Jump to year*, *Zoom out*, *Zoom in*, *Fit everything*, *Log scale*, *Full screen*, *More rows*,
+*+N events*, *+N periods…*, *Close details*, *Previous*, *Next*, *Export JSON*, *Import…*, *Reset to sample…*; on
+the deployed site also *Sign in…*, *Sign out*, *Save*, *People…* and *Discard my changes…* (which takes the place of
+*Reset to sample…*).
+- An **event** has a start and may have an end. One with an end (or still going) is a **period** on the page: a bar
+  with its name and years. One without is drawn as a dot with its title. Both are events in the data, in the lists
+  and in counts ("+12 events", "1854 events"); *period* is only for telling the two shapes apart.
+- An **era** is a named span in the strip along the top; a **track** is one horizontal lane of events, with a heading.
+  A row of the era strip is a *row* to a person (`band` in the data).
+- The **details** are what the page shows about the selected event or era. Older text, the code and the embed's
+  `infobox=0` parameter call them the info box; the arrow that makes them taller still says *Expand the info box*.
 - Code, files and addresses keep the schema's names (`band`, `importance`, `ongoing`). Only what a person reads
   changes: *Still going* for `ongoing`.
 
 ## Touch
-On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner buttons, form fields, menus).
+On `(pointer: coarse)` every control has a 44 px hit area (top bar, find bar, view bar, the embed's pill, the
+details' buttons, form fields, menus, the rows of a list). On the timeline the rows are taller for a finger
+(`ROWS_COARSE`: events 36 px, periods 34 px, headings 46 px): a track's collapse button and name are 44 px, and its
+pills and the "+N events" buttons stay as tall as they look but take the finger over 44 px (an `::after` that
+reaches past them, measured from inside the 1 px border).
 
 ## The timeline page
 - Top bar: the timeline's name, the save chip, then the tools on the right: the colour theme swatch and **Edit**. On
@@ -83,35 +104,88 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
   Sample and Saving use words alone on wide screens. **At 600 px and below** every state has a compact icon,
   including a circled i for Sample and a spinner for Saving. The spinner stays still with reduced motion.
   Keep the words in the accessibility tree (`role="status"`) and in the tooltip. Check a slow save at 375 px.
-- The era strip is the top of the canvas, the axis its bottom; tracks are lanes between them with their name at the
-  top left of the lane.
-- Corner buttons sit bottom right, above the axis, in one floating pill: *Filter…*, *Log scale* (a toggle),
-  *Fit everything*, *Zoom out*, *Zoom in*, *Full screen*. Icon-only ones have `aria-label` and `title`; those with a key name it in the
-  tooltip.
-- **Filter…** opens a floating panel above the corner buttons: a tick box per track and per category with how many
-  events each would show, **Only** beside each to show it alone (again on the one that stands alone brings the rest
-  back), and **Show all**. Clicking the name of a lane does the same as its **Only**. A filter changes what the page
-  shows, never the timeline, and is not saved; `?tracks=` and `?categories=` open the page with one. While a filter is
-  on, the button has the tonal fill and a dot, and its label says how many events show; *Fit everything* fits what
-  shows. The selected event always shows, so an event being edited never drops out of sight.
-- The **colour legend** is one line between the axis and the info box: a swatch and the name of every category (then
-  track) some event is drawn in, in the document's order. It scrolls sideways inside itself. Clicking an entry does the
-  same as its **Only** in the filter; a hidden entry is struck through with a hollow swatch, never colour alone. It is
-  not shown when no event takes a category or track colour, nor in an embed.
-- The info box is docked under the timeline (beside nothing: the globe frame sits inside it on the right, under the
-  text at 720 px and below). It keeps one height whatever it shows (208 px, less on a short page), so the timeline
-  never jumps, and scrolls inside itself. The arrow at its top right (*Expand the info box* / *Collapse the info box*,
-  `aria-expanded`) makes it taller, upwards, to 70% of the height, and back; the choice is kept in this browser.
+- **Find bar and view bar**: one line between the top bar and the timeline, 32 px controls. Find, on the left:
+  *Search events* (a search field), *Filter…* and *About*. View, on the right: *Jump to year* (a field and its arrow
+  button), *Zoom out*, *Zoom in*, *Fit everything*, *Log scale* (a toggle) and *Full screen*. Icon-only ones have
+  `aria-label` and `title`; those with a key name it in the tooltip. At 900 px and below Filter… and About keep only
+  their icons (and their names). At 700 px and below the find bar stays on top and the view bar goes under the
+  timeline, scrolling sideways inside itself. Nothing in either bar floats over the timeline.
+- **The timeline**, top to bottom: the era strip, one date axis, then the tracks. The strip and the axis are pinned;
+  the tracks scroll up and down under them, so every track is read against the same dates. There is no axis at the
+  bottom and none per track.
+- **A track** starts with its heading: a collapse button (`aria-expanded`), its name (16 px/600; a button that shows
+  the track alone, and again shows them all, as *Only* does in the filter), then, when they apply, *+N periods…* and
+  *More rows* (`aria-pressed`). Collapsed, a track is its heading with "N events in view". A track is only as tall as
+  the rows it uses in the window in view, and its height eases when that changes.
+- **Periods and events are told apart by shape.** Periods sit in thin rows at the top of their track: a bar tinted in
+  its colour with a solid cap where it starts, its name in the text colour and its years after it ("910 – 919 PA");
+  the end fades out and the years say "since 922 PA" when it is still going; "◂" marks a bar that began left of the
+  view. A name that does not fit is written after a short bar, or cut with "…" inside one. Under them, events: a 10 px
+  dot in the event's or its category's colour (a ring when it has neither) with the title after it, cut with "…" at
+  230 px (190 px on a phone). The most important are placed first, then the earliest; nothing ever overlaps.
+- **What has no room is behind a button, in words.** Events that find no row (three rows of them, four on a phone,
+  eight with *More rows*) are counted by a **+N events** button under the track's events, one for each stretch of
+  years that is wide enough for it ("900 – 904 PA"). It opens a list: *Without a label on the track*, then *Labelled
+  on the track*, each event with its full name, date and category. Periods that find no row (two rows, six with
+  *More rows*), or are wider than the view, are counted by the heading's **+N periods…**, whose list is sorted by
+  category. Choosing a row selects the event, draws it on its track and opens its details. Beside a sidebar the list
+  stays open with the chosen row marked (`aria-current`, tonal and bold, never colour alone); pressing its button
+  again, Escape or a click elsewhere closes it, and the focus goes back to the button.
+- **Selection**: the selected event has a tonal pill and a ring around its dot and title; a line in the accent colour
+  runs through every track at its date (a band over a period's years), and its date is written in a pill on the axis.
+  A selected event that had no label is given one, so selecting never leaves the reader looking at nothing.
+- **Gestures.** The wheel scrolls the tracks, as it scrolls any page. Ctrl or Cmd and the wheel (a pinch on a
+  touchpad) zooms at the pointer. Shift and the wheel, or a sideways wheel, moves through time. A drag moves through
+  time and up and down the tracks; a double-click zooms in. By touch, one finger drags through time and scrolls the
+  tracks, two pinch to zoom. Keys on the timeline: the arrows (Shift for half a screen), `+`/`−`, `Home` fits, `[`
+  and `]` step through events, `Esc` clears the selection. Never take the plain wheel for zooming again: it is what
+  kept people from reaching the lower tracks.
+- **Search events** finds events by name among those the filter shows, whether or not they have a label at this zoom.
+  Results float under the field (name, date, track and category; the first 40); Down goes into them, Enter takes the
+  first, Escape closes them and keeps what was typed. No match says so, and when the filter hides matches it says how
+  many and offers *Show all*.
+- **Jump to year** reads a year as the timeline writes it ("904", "904 PA", "12 BA") and moves there at the same zoom,
+  the year a quarter of the way in from the left. A year it cannot read, or one the timeline does not reach, is said
+  under the field (`role="alert"`, `aria-invalid`), the timeline stays where it is, and typing clears the message.
+- **Filter…** opens a floating panel under its button (above it in an embed): a tick box per track and per category
+  with how many events each would show, **Only** beside each to show it alone (again on the one that stands alone
+  brings the rest back), and **Show all**. It is also where the colours are explained: each category's row has its
+  swatch (a ring for a category with no colour), under *Categories and their colours*. There is no separate legend. A
+  filter changes what the page shows, never the timeline, and is not saved; `?tracks=` and `?categories=` open the
+  page with one. While a filter is on, the button has the tonal fill and a dot, and says how many events show ("823
+  of 1854"); *Fit everything* fits what shows. The selected event always shows, so an event being edited never drops
+  out of sight.
+- **About** opens a dialog with what the timeline is: its description, how many events and eras it has, and what
+  could not be placed on it. The button carries a dot, and says so in its name, when something could not be placed.
+- **The details** are closed until an event or era is selected, so the timeline has the whole width. Then they are a
+  sidebar on the right (360 px; 320 px at 1000 px and below): *Close details* at the top right, the date, name,
+  calendars, summary, wiki excerpt and the globe frame in one column that scrolls, and *Previous* / *Next* along the
+  foot. Closing them (the button, or Escape) clears the selection and puts the focus back on the timeline. At 700 px
+  and below they are a sheet under the timeline (46% of the room, 70% with the arrow), never over it; an event chosen
+  from a "+N events" list there has a back button to that list ("900 – 904 PA, 7 events"), because the list made
+  way for the sheet. `?infobox=0`, or a timeline that says so, keeps them closed.
+- **Floating panels** (Filter, a list, search results) are popovers placed by `src/ui/popover.ts`: under what opened
+  them, above when there is no room, never past the edge of the timeline. At 700 px and below Filter and the lists
+  are sheets along the bottom.
+- **Breakpoints**: 1000 px (narrower details), 900 px (icon-only Filter… and About), 700 px (phone: view bar under
+  the timeline, details and panels as sheets, one more row of events, shorter titles, and the page opens on the
+  start of the timeline's range rather than all of it), 600 px (compact top bar and save chip).
 
 ## Edit mode
 - Top bar: the name, the save chip, Undo, Redo (icon buttons, key in the tooltip, `aria-keyshortcuts`), **+ Event**,
   **More…** (Export JSON, Import…, then Reset to sample…) and **Done**. No colour theme swatch while editing. Under
   600 px the name is visually hidden. On the deployed site **Save** (tonal) sits before More…; it is disabled, with
   a title saying why, when there is nothing to save. Done stays the one filled button.
-- A hint bar at the bottom centre of the timeline names what is selected and the next step (light on dark in both
-  themes, with its own fixed colours). When there is no room beside the corner buttons it sits above them.
-- The edit form replaces the info box and keeps one height (256 px), so the timeline never jumps while clicking
-  around. The same arrow makes it taller.
+- A hint bar on its own line under the timeline names what is selected and the next step (light on dark in both
+  themes, with its own fixed colours). It covers nothing.
+- While editing, the details are a dock under the timeline, at every width: the form of what is selected, or the
+  overview with what could not be placed and **+ Event**. It never closes and keeps one height (256 px, less on a
+  short page), so the timeline never jumps while clicking around; the arrow at its top right (*Expand the info box* /
+  *Collapse the info box*, `aria-expanded`) takes it to 70% of the height and back, and the choice is kept in this
+  browser. Leaving edit mode with nothing selected closes it.
+- Dragging an event near the top or bottom of the tracks scrolls them, so it can be taken to a track that is out of
+  sight; a double-click on an empty stretch adds an event on the track under the pointer. In edit mode a finger drags
+  events, so the view scrolls the tracks itself.
 - Reversible edits need no confirm: deleting an event or era shows the snackbar with Undo. Only *Reset to sample…*
   (*Discard my changes…*) asks first, because it also drops the undo history, and so does saving over a version
   someone else saved in the meantime.
@@ -126,7 +200,11 @@ On `(pointer: coarse)` every control has a 44 px hit area (top bar, corner butto
   ([design-core.md](https://github.com/Flanz1/world-globe-embed/blob/main/docs/design-core.md#embeds-and-theme)).
   **The wiki sends the message**, with its card colour as the panel; a host that sends nothing gets the bundled panel,
   the light `surface-container-lowest` or dark `surface` ([wiki-theme.md](wiki-theme.md)). `src/shared/embed-theme.ts` checks every value.
-- Bottom right is for the corner buttons only, on `--wge-panel`.
+- Bottom right is for the corner pill only, on `--wge-panel`: Filter…, Zoom out, Zoom in, Fit everything, Log scale,
+  Full screen (`src/page/corner.ts` moves the view bar there). It is the one thing that lies over the timeline, which
+  keeps room under its last track for it (`TimelineView.bottomPad`), so the last track scrolls clear.
+- No find bar, no Jump to year and no About. The details open on a selection as they do on the page, unless the host
+  asks for `infobox=0`; the tracks, their headings and the lists work the same.
 - **Small text must be measured on the final panel.** The filter panel's section labels, counts and summary (12–13 px)
   and its *Show all* action need 4.5:1 on the panel (`surface-container-high`, embedded 9% of `--wge-on` over `--wge-bg`), in light and dark, with the
   bundled colours and with a host's message. `--wge-muted` uses the full `--wge-on` colour. Set labels apart by
@@ -144,14 +222,23 @@ Every list or panel has: an **empty state** (what it is plus the button to start
 and **disabled** controls with a title explaining why.
 
 **Feedback:** the snackbar (`src/ui/snackbar.ts`) is for success plus Undo only, shown for 5 s, paused on hover or
-focus. Errors stay inline next to the thing that failed: a bad date under its field, what could not be placed in the
-info box. The only exception is the top banner (`role="alert"`, dismissible) for errors with no inline home, such as a
+focus. Errors stay inline next to the thing that failed: a bad date under its field, a year that cannot be read
+under Jump to year, what could not be placed in About (and in the edit dock's overview). The only exception is the
+top banner (`role="alert"`, dismissible) for errors with no inline home, such as a
 file that is not a timeline.
 
 ## Accessibility
 - Semantic elements first: `button` for actions, `a` for navigation, `dialog` for dialogs, `role="menu"` menus.
 - Everything reachable by keyboard with a visible focus ring (`:focus-visible`, 2 px accent outline), including the
-  timeline canvas (arrows pan, `+`/`−` zoom, `Home` fits, `[` and `]` step through events, `Esc` clears).
+  timeline canvas (arrows move through time and up and down the tracks, `+`/`−` zoom, `Home` fits, `[` and `]` step
+  through events, `Esc` clears).
+- The canvas cannot be read by a screen reader, so what a reader must be able to press is real elements over it
+  (`src/view/overlay.ts`): each track is a `role="group"` named after it, with its collapse button, name, pills and
+  "+N events" buttons in Tab order, each named in full ("6 more events in Ilrakhan, 900 – 904 PA"). A control that
+  gets the focus by Tab is scrolled into sight. The lists, Search events and the details give every event's full
+  name as text.
+- Text from a timeline or the wiki reaches the page as text only, never as HTML; a data colour is set as a style
+  property, never as markup.
 - Icon-only buttons have `aria-label` and `title`. Live status text uses `aria-live="polite"`.
 - **Motion.** `src/css/base.css` turns off every transition and smooth scroll under `prefers-reduced-motion: reduce`,
   and `src/view/timeline.ts` jumps instead of animating a pan or zoom when the query matches. New motion respects both.
@@ -162,6 +249,11 @@ Screenshots before and after in the PR at 375 px (mobile) and 1440 px (desktop) 
 responsive layout or theme tokens add 768 px (tablet), **1024 px** (small laptops, which the other three widths skip)
 and both light and dark. Check touch targets, local scrolling, visible focus and reduced
 motion. No element wider than the screen at 375 px. Also check:
+- the timeline as it opens at 1440 x 900: names and dates readable without a click, nothing over the tracks, a period
+  and an event told apart in the same track; then a crowded track with *More rows*, an open "+N events" list and the
+  details of an event chosen from it, at each width;
+- the wheel over the timeline (scrolls the tracks), with Ctrl (zooms) and with Shift (moves through time), and that
+  the last track can be reached at every width, in an embed clear of the pill;
 - the save chip's saved, saving (slow the save), not-saved and sample states at 375 px, and at 600 px, the edge of the
   compact form;
 - the embed with no host message, inside the wiki and with URL overrides, changing mode and accent after load, with the
@@ -169,5 +261,7 @@ motion. No element wider than the screen at 375 px. Also check:
 - event, era, track and category colours stay the same in every theme.
 
 Edit mode changes must pass full CI on the PR. Tests: `tests/theme.test.ts` (roles, URL and host colours),
-`tests/wiki-theme.test.ts` (the generated colours and the sync parser) and the `e2e/` Playwright specs
-(`read.spec.ts`, `edit.spec.ts`).
+`tests/wiki-theme.test.ts` (the generated colours and the sync parser), `tests/view-layout.test.ts` and
+`tests/view-dense.test.ts` (every event reachable exactly once, nothing overlapping, exact counts) and the `e2e/`
+Playwright specs (`read.spec.ts`, `timeline.spec.ts`, `phone.spec.ts`, `edit.spec.ts`, `motion.spec.ts`,
+`theme.spec.ts`).

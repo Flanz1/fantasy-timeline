@@ -17,7 +17,7 @@ import { hitTest, trackAt } from "./hit";
 import { bindInput, hover, step } from "./input";
 import { groupInfo, periodsInView, syncOverlay } from "./overlay";
 import { ERA_ROW, AXIS_H, FONT, MIN_SPAN_DAYS, ROWS, ROWS_COARSE, openingWindow, type RowMetrics } from "./metrics";
-import type { Selection, Hit, Delegate, GroupInfo, Lane, PeriodsInfo, Placed, Placement, Theme } from "./types";
+import type { Selection, Hit, Delegate, Group, GroupInfo, Lane, PeriodsInfo, Placed, Placement, Theme } from "./types";
 
 export type { Selection, Hit, Gesture, Delegate, GroupInfo, PeriodsInfo, Placement } from "./types";
 
@@ -433,12 +433,22 @@ export class TimelineView {
     return at?.type === "group" ? at.group : null;
   }
 
-  /** The group of a lane (null: the lane without a track) that covers any of these days at this zoom, or null. */
+  /**
+   * The group of a lane (null: the lane without a track) that stands for these days at this zoom: the one with exactly
+   * these days, else the one that shares the most of them, or null. Zoomed in to days, neighbouring groups can both
+   * count the day their columns meet on, so "any group that touches these days" could name the wrong one.
+   */
   groupAt(track: string | null, start: number, end: number): GroupInfo | null {
     if (!this.resolved || !this.w) return null;
     this.pack();
-    const g = this.lanes.find((l) => l.track === track)?.groups.find((q) => q.start <= end && q.end >= start);
-    return g ? groupInfo(g) : null;
+    let best: Group | undefined;
+    let most = 0;
+    for (const q of this.lanes.find((l) => l.track === track)?.groups ?? []) {
+      if (q.start === start && q.end === end) return groupInfo(q);
+      const shared = Math.min(q.end, end) - Math.max(q.start, start) + 1;
+      if (shared > most) [best, most] = [q, shared];
+    }
+    return best ? groupInfo(best) : null;
   }
 
   /** The periods of a lane that are not drawn, among those that touch the visible window. */

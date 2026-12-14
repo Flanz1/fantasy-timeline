@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 import type { TimelineDoc, TimelineEvent } from "../src/core/types";
 import { formatSpanCompact, formatYearsCompact } from "../src/core/format";
 import { resolveDoc } from "../src/core/model";
-import { HEAD_BARE, LANE_PAD, MAX_LABEL, MAX_LABEL_NARROW, PERIOD_GAP, ROWS, ROWS_COARSE, GROUP_GAP, FONT_EVENT } from "../src/view/metrics";
+import { HEAD_BARE, LANE_PAD, MAX_LABEL, MAX_LABEL_NARROW, PERIOD_GAP, ROWS, ROWS_COARSE, FONT_EVENT } from "../src/view/metrics";
 import type { ScaleKind } from "../src/view/scale";
 import inara from "../content/timelines/inara.timeline.json";
-import { CHAR_W, THEME, docWith, fakeView, type FakeView } from "./view-harness";
+import { CHAR_W, THEME, accountFor, docWith, expectNoOverlap, fakeView, ids, type FakeView } from "./view-harness";
 
 const TRACKS = [
   { id: "a", name: "Alpha" },
@@ -23,52 +23,6 @@ function packed(doc: TimelineDoc, opts: { w?: number; h?: number; scale?: ScaleK
 const place = (v: FakeView, id: string) => v.placed.find((p) => p.r.ev.id === id)!;
 const point = (id: string, start: string, more: Partial<TimelineEvent> = {}): TimelineEvent => ({ id, name: id, start, ...more });
 const period = (id: string, start: string, end: string, more: Partial<TimelineEvent> = {}): TimelineEvent => ({ id, name: id, start, end, ...more });
-const ids = (list: { ev: { id: string } }[]) => list.map((r) => r.ev.id);
-
-/**
- * Every shown event is exactly one of: drawn, behind one "+N events" button, in its lane's list of periods, or in a
- * collapsed lane. Returns how many are in each, after checking that `placementOf` agrees.
- */
-function accountFor(v: FakeView): { drawn: number; grouped: number; listed: number; collapsed: number } {
-  const seen = new Map<string, string>();
-  const put = (id: string, where: string) => {
-    expect(seen.has(id), `${id} is both ${seen.get(id)} and ${where}`).toBe(false);
-    seen.set(id, where);
-  };
-  for (const p of v.placed) put(p.r.ev.id, "drawn");
-  for (const lane of v.lanes) {
-    for (const g of lane.groups) for (const r of g.hidden) put(r.ev.id, "group");
-    for (const r of lane.periods) put(r.ev.id, "periods");
-    if (lane.collapsed) for (const r of lane.events) put(r.ev.id, "collapsed");
-  }
-  const shown = v.shownEvents();
-  expect(seen.size).toBe(shown.length);
-  for (const r of shown) expect(v.placementOf(r.ev.id)?.type, r.ev.id).toBe(seen.get(r.ev.id));
-  const count = (where: string) => [...seen.values()].filter((x) => x === where).length;
-  return { drawn: count("drawn"), grouped: count("group"), listed: count("periods"), collapsed: count("collapsed") };
-}
-
-/** No two things in a row of a lane run into each other, and no two "+N events" buttons do. */
-function expectNoOverlap(v: FakeView): void {
-  const rows = new Map<string, { a: number; b: number; id: string }[]>();
-  for (const p of v.placed) {
-    const key = `${p.lane}|${p.period}|${p.row}`;
-    rows.set(key, [...(rows.get(key) ?? []), { a: p.xa, b: p.xr, id: p.r.ev.id }]);
-  }
-  for (const row of rows.values()) {
-    row.sort((x, y) => x.a - y.a);
-    for (let i = 1; i < row.length; i++) expect(row[i].a, `${row[i - 1].id} runs into ${row[i].id}`).toBeGreaterThanOrEqual(row[i - 1].b);
-  }
-  for (const lane of v.lanes) {
-    const g = [...lane.groups].sort((x, y) => x.x - y.x);
-    for (let i = 1; i < g.length; i++) expect(g[i].x).toBeGreaterThanOrEqual(g[i - 1].x + g[i - 1].w + GROUP_GAP);
-    for (const one of g) {
-      expect(one.text).toBe(`+${one.hidden.length} ${one.hidden.length === 1 ? "event" : "events"}`);
-      expect(one.w).toBe(one.text.length * CHAR_W + 20);
-      expect(ids(one.hidden)).toEqual(ids([...one.hidden].sort((x, y) => x.start - y.start || (x.ev.id < y.ev.id ? -1 : 1))));
-    }
-  }
-}
 
 describe("lanes", () => {
   it("gives each track a lane in order, then one for events without a track, stacked under the axis without gaps", () => {
@@ -404,6 +358,25 @@ describe("groups", () => {
     expect(v.groupOf("b4")).toBe(groups[0]);
     expectNoOverlap(v);
     expect(accountFor(v)).toEqual({ drawn: 9, grouped: 1201, listed: 0, collapsed: 0 });
+  });
+
+  it("are found again by their own days, even where two of them count the day their columns meet on", () => {
+    // Six events on each of twenty days in a row, at 38.4 px a day: a column of 96 px is two and a half days.
+    const events = Array.from({ length: 120 }, (_, i) => point(`d${String(i).padStart(3, "0")}`, `905-1-${1 + (i % 20)}PA`, { track: "a" }));
+    const v = packed(docWith({ tracks: TRACKS, events }));
+    const day = v.resolved.events.find((e) => e.ev.id === "d000")!.start;
+    v.showDays(day - 2, day - 2 + v.w / 38.4, false);
+    v.pack();
+    const groups = [...v.lanes[0].groups].sort((x, y) => x.x - y.x);
+    expect(groups.length).toBeGreaterThan(4);
+    expect(groups.some((g, i) => i > 0 && g.start === groups[i - 1].end)).toBe(true);
+    for (const g of groups) expect(ids(v.groupAt("a", g.start, g.end)!.hidden)).toEqual(ids(g.hidden));
+    // Days no group has exactly: the one that shares the most of them.
+    const [first, second] = groups;
+    expect(ids(v.groupAt("a", first.start - 30, first.end)!.hidden)).toEqual(ids(first.hidden));
+    expect(ids(v.groupAt("a", second.start, second.end + 1)!.hidden)).toEqual(ids(second.hidden));
+    expect(v.groupAt("a", first.start - 30, first.start - 1)).toBeNull();
+    expectNoOverlap(v);
   });
 
   it("account for every event of a real timeline, on both scales and when zoomed in", () => {
