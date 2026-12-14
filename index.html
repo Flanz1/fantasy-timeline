@@ -61,21 +61,47 @@
         <span id="banner-text"></span>
         <button class="text" id="banner-close" type="button">Dismiss</button>
       </div>
-      <main id="stage" class="stage">
-        <p id="hint" class="hintbar" aria-live="polite" hidden></p>
-        <div class="corner" role="group" aria-label="View">
-          <button class="icon" id="filter" type="button" data-icon="filter" popovertarget="filter-panel" aria-haspopup="dialog" aria-expanded="false" aria-label="Filter…" title="Filter…"></button>
-          <button id="log" type="button" aria-pressed="true" title="Compress the deep past so everything fits">Log scale</button>
-          <button class="icon" id="fit" type="button" data-icon="fit" aria-label="Fit everything" title="Fit everything (Home)"></button>
-          <button class="icon" id="zoom-out" type="button" data-icon="minus" aria-label="Zoom out" title="Zoom out (−)"></button>
-          <button class="icon" id="zoom-in" type="button" data-icon="plus" aria-label="Zoom in" title="Zoom in (+)"></button>
-          <button class="icon" id="fullscreen" type="button" data-icon="fullscreen" aria-label="Full screen" title="Full screen"></button>
+      <!-- The find bar and the view bar: one line above the timeline. At phone width the view bar goes under the
+           timeline; in an embed there is no find bar, and main.ts moves the view bar (with Filter…) into the corner. -->
+      <div id="bars" class="bars">
+        <div id="findbar" class="findbar" role="group" aria-label="Find">
+          <div class="search">
+            <span class="ico" data-icon="search"></span>
+            <input id="search" type="search" placeholder="Search events" aria-label="Search events" aria-controls="search-panel" autocomplete="off" spellcheck="false" />
+          </div>
+          <button class="ghost" id="filter" type="button" popovertarget="filter-panel" aria-haspopup="dialog" aria-expanded="false" aria-label="Filter…" title="Filter…"><span class="ico" data-icon="filter"></span><span class="w">Filter…</span></button>
+          <button class="text" id="about" type="button" aria-haspopup="dialog" aria-label="About this timeline" title="About this timeline"><span class="ico" data-icon="info"></span><span class="w">About</span></button>
         </div>
-      </main>
-      <div id="legend" class="legend" role="group" aria-label="Colours" hidden></div>
-      <div id="dock" class="dock">
-        <button class="icon dock-toggle" id="expand" type="button" data-icon="chevron-up" aria-controls="panel" aria-expanded="false" aria-label="Expand the info box" title="Expand the info box"></button>
-        <section id="panel" class="panel" aria-label="Details" aria-live="polite"></section>
+        <div id="viewbar" class="viewbar" role="group" aria-label="View">
+          <form id="jump" class="jump" novalidate>
+            <input id="year" type="text" placeholder="Jump to year" aria-label="Jump to year" aria-describedby="year-error" autocomplete="off" spellcheck="false" />
+            <button class="ghost icon" id="jump-go" type="submit" data-icon="arrow-right" aria-label="Jump" title="Jump to this year (Enter)"></button>
+            <p id="year-error" class="field-error" role="alert" hidden></p>
+          </form>
+          <button class="ghost icon" id="zoom-out" type="button" data-icon="minus" aria-label="Zoom out" title="Zoom out (−)"></button>
+          <button class="ghost icon" id="zoom-in" type="button" data-icon="plus" aria-label="Zoom in" title="Zoom in (+)"></button>
+          <button class="ghost icon" id="fit" type="button" data-icon="fit" aria-label="Fit everything" title="Fit everything (Home)"></button>
+          <button class="ghost" id="log" type="button" aria-pressed="true" title="Compress the deep past so everything fits">Log scale</button>
+          <button class="ghost icon" id="fullscreen" type="button" data-icon="fullscreen" aria-label="Full screen" title="Full screen"></button>
+        </div>
+      </div>
+      <div class="work">
+        <main id="stage" class="stage"></main>
+        <p id="hint" class="hintbar" aria-live="polite" hidden></p>
+        <!-- Details: closed until something is selected. A sidebar beside the timeline, a sheet under it at phone
+             width, and the dock under it that holds the form while editing. -->
+        <aside id="dock" class="dock" hidden>
+          <div class="dock-bar">
+            <button class="text icon" id="expand" type="button" data-icon="chevron-up" aria-controls="panel" aria-expanded="false" aria-label="Expand the info box" title="Expand the info box"></button>
+            <button class="text icon" id="details-close" type="button" data-icon="close" aria-label="Close details" title="Close details (Esc)"></button>
+          </div>
+          <button class="text dock-back" id="details-back" type="button" hidden></button>
+          <section id="panel" class="panel" aria-label="Details" aria-live="polite"></section>
+          <div id="details-steps" class="dock-foot" role="group" aria-label="Step through events">
+            <button class="ghost" id="details-prev" type="button" title="Previous event ([)">Previous</button>
+            <button class="ghost" id="details-next" type="button" title="Next event (])">Next</button>
+          </div>
+        </aside>
       </div>
     </div>
     <div id="more-menu" class="rmenu" role="menu" aria-labelledby="more" popover>
@@ -88,7 +114,9 @@
       <button id="signout" type="button" role="menuitem">Sign out</button>
     </div>
     <div id="theme-menu" class="theme-menu" role="menu" aria-label="Colour theme" popover></div>
-    <div id="filter-panel" class="fpanel" role="dialog" aria-label="Filter" popover></div>
+    <div id="filter-panel" class="fpanel sheet" role="dialog" aria-label="Filter" popover></div>
+    <div id="list-panel" class="lpanel sheet" role="dialog" aria-labelledby="list-title" popover></div>
+    <div id="search-panel" class="lpanel" role="group" aria-label="Search results" popover="manual"></div>
     <input id="file" type="file" accept="application/json,.json" hidden />
     <script type="module" src="./src/main.ts"></script>
   </body>

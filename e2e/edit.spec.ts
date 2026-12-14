@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { currentDoc, drag, eventsOnScreen, frames, open, savedDoc, settle } from "./helpers";
+import { currentDoc, drag, emptySpot, eventsOnScreen, frames, open, savedDoc, settle, viewAt, type OnScreen } from "./helpers";
 
 // Edit mode in the demo build: changes live in this browser's localStorage. Each test starts from a fresh browser.
+// While editing, the details are the dock under the timeline: the form of what is selected, or the overview.
 
 async function startEditing(page: Page): Promise<string[]> {
   const errors = await open(page);
@@ -17,15 +18,33 @@ async function startEditing(page: Page): Promise<string[]> {
   return errors;
 }
 
-/** Selects the widest event on screen (with `spanned`, the widest that has an end) and returns it. */
+/**
+ * Selects the widest event on screen (with `spanned`, the widest that has an end) and returns it. Events right at the
+ * top or bottom of the lanes are passed over: dragging one there scrolls the tracks under it.
+ */
 async function selectWidest(page: Page, spanned = false) {
   const doc = await currentDoc(page);
-  const ev = (await eventsOnScreen(page)).find((o) => !spanned || doc.events.find((e) => e.id === o.id)?.end !== undefined);
+  const ev = (await eventsOnScreen(page, { clear: true })).find((o) => !spanned || doc.events.find((e) => e.id === o.id)?.end !== undefined);
   expect(ev, "an event on screen to work on").toBeDefined();
   if (!ev) throw new Error("no event on screen");
   await page.mouse.click((ev.xa + ev.xb) / 2, ev.y);
   await expect(page.locator("#panel form.inspector")).toBeVisible();
   return ev;
+}
+
+/** The x of the end handle of the selected period, in page pixels: the right edge of its bar, wherever its name is written. */
+async function endHandle(page: Page, ev: OnScreen): Promise<number> {
+  const x = await page.evaluate(({ id, y, xa, xb }) => {
+    const view = window.__ft!.view;
+    const r = view.canvas.getBoundingClientRect();
+    for (let at = Math.round(xb - r.left); at > xa - r.left; at--) {
+      const hit = view.hitTest(at, y - r.top);
+      if (hit.type === "event" && hit.id === id && hit.edge === "end") return at + r.left;
+    }
+    return null;
+  }, ev);
+  expect(x, "the end handle of the selected period").not.toBeNull();
+  return x!;
 }
 
 test("?edit=1 opens straight into edit mode", async ({ page }) => {
@@ -93,18 +112,8 @@ test("dragging the end of the selected event resizes it", async ({ page }) => {
   const errors = await startEditing(page);
   const ev = await selectWidest(page, true);
   const before = (await currentDoc(page)).events.find((e) => e.id === ev.id)!;
-  // The end handle sits on the right edge of the bar; with the label drawn to the right of a short bar, ask the view.
-  const end = await page.evaluate(({ id, y, xa, xb }) => {
-    const view = window.__ft!.view;
-    const r = view.canvas.getBoundingClientRect();
-    for (let x = Math.round(xb - r.left); x > xa - r.left; x--) {
-      const hit = view.hitTest(x, y - r.top);
-      if (hit.type === "event" && hit.id === id && hit.edge === "end") return x + r.left;
-    }
-    return null;
-  }, ev);
-  expect(end).not.toBeNull();
-  await drag(page, { x: end!, y: ev.y }, { x: end! + 60, y: ev.y });
+  const end = await endHandle(page, ev);
+  await drag(page, { x: end, y: ev.y }, { x: end + 60, y: ev.y });
   await expect.poll(async () => (await currentDoc(page)).events.find((e) => e.id === ev.id)!.end).not.toEqual(before.end);
   expect((await currentDoc(page)).events.find((e) => e.id === ev.id)!.start).toEqual(before.start);
   expect(errors).toEqual([]);
@@ -132,20 +141,13 @@ test("+ Event adds an event and focuses its name; Delete removes it with an Undo
 test("double-clicking an empty lane adds an event there", async ({ page }) => {
   const errors = await startEditing(page);
   const count = (await currentDoc(page)).events.length;
-  const spot = await page.evaluate(() => {
-    const view = window.__ft!.view;
-    const r = view.canvas.getBoundingClientRect();
-    for (let y = r.height - 40; y > 0; y -= 4)
-      for (let x = r.width / 2; x < r.width - 20; x += 8) {
-        const hit = view.hitTest(x, y);
-        // The corner buttons float over the canvas, so check nothing else is on top of the spot.
-        if (hit.type === "lane" && !hit.label && document.elementFromPoint(x + r.left, y + r.top) === view.canvas) return { x: x + r.left, y: y + r.top };
-      }
-    return null;
-  });
-  expect(spot).not.toBeNull();
-  await page.mouse.dblclick(spot!.x, spot!.y);
+  const spot = await emptySpot(page);
+  await page.mouse.dblclick(spot.x, spot.y);
   await expect.poll(async () => (await currentDoc(page)).events.length).toBe(count + 1);
+  // It goes on the track that was double-clicked, and its form opens in the dock.
+  const added = (await currentDoc(page)).events.at(-1)!;
+  expect(added.track ?? null).toBe(spot.track);
+  await expect(page.locator("#panel input[name=name]")).toHaveValue(added.name);
   expect(errors).toEqual([]);
 });
 
@@ -177,19 +179,10 @@ test("a cancelled resize drag changes nothing: the page stays unsaved-free and h
   const errors = await startEditing(page);
   const ev = await selectWidest(page, true);
   const before = JSON.stringify(await currentDoc(page));
-  const end = await page.evaluate(({ id, y, xa, xb }) => {
-    const view = window.__ft!.view;
-    const r = view.canvas.getBoundingClientRect();
-    for (let x = Math.round(xb - r.left); x > xa - r.left; x--) {
-      const hit = view.hitTest(x, y - r.top);
-      if (hit.type === "event" && hit.id === id && hit.edge === "end") return x + r.left;
-    }
-    return null;
-  }, ev);
-  expect(end).not.toBeNull();
-  await page.mouse.move(end!, ev.y);
+  const end = await endHandle(page, ev);
+  await page.mouse.move(end, ev.y);
   await page.mouse.down();
-  await page.mouse.move(end! + 60, ev.y, { steps: 8 });
+  await page.mouse.move(end + 60, ev.y, { steps: 8 });
   // The browser takes the pointer away (a system gesture, or the pen going out of range).
   await page.evaluate(() => window.__ft!.view.canvas.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 1, bubbles: true })));
   await page.mouse.up();
@@ -216,5 +209,83 @@ test("clearing the Name shows an error under the field and changes nothing", asy
   await name.press("Tab");
   await expect(name).not.toHaveAttribute("aria-invalid", "true");
   await expect.poll(async () => (await currentDoc(page)).events.find((e) => e.id === ev.id)?.name).toBe("Named again");
+  expect(errors).toEqual([]);
+});
+
+test("the form is a dock under the timeline, whatever is selected", async ({ page }) => {
+  const errors = await startEditing(page);
+  const boxes = () =>
+    page.evaluate(() => {
+      const box = (id: string) => document.getElementById(id)!.getBoundingClientRect();
+      return { stageBottom: box("stage").bottom, stageRight: box("stage").right, dockTop: box("dock").top, dockLeft: box("dock").left, dockWidth: box("dock").width, width: window.innerWidth };
+    });
+  // With nothing selected the dock holds the overview; it never closes while editing.
+  await expect(page.locator("#dock")).toBeVisible();
+  await expect(page.locator("#details-close")).toBeHidden();
+  let at = await boxes();
+  expect(at.dockTop).toBeGreaterThanOrEqual(at.stageBottom - 0.5);
+  expect([at.dockLeft, at.dockWidth, at.stageRight]).toEqual([0, at.width, at.width]);
+  await selectWidest(page);
+  at = await boxes();
+  expect(at.dockTop).toBeGreaterThanOrEqual(at.stageBottom - 0.5);
+  expect([at.dockLeft, at.dockWidth, at.stageRight]).toEqual([0, at.width, at.width]);
+  await page.locator("#stage canvas[role=application]").press("Escape");
+  await expect(page.locator("#panel form.inspector")).toHaveCount(0);
+  await expect(page.locator("#dock")).toBeVisible();
+  // Done: reading again, with nothing selected the details close and the timeline has the room.
+  await page.locator("#edit").click();
+  await expect(page.locator("#dock")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("with the tracks scrolled down, selecting, moving, resizing and adding still land on the event and track under the pointer", async ({ page }) => {
+  const errors = await startEditing(page);
+  const stage = (await page.locator("#stage").boundingBox())!;
+  await page.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(async () => (await viewAt(page)).scrollY).toBe(300);
+  const tracks = (await currentDoc(page)).tracks!.map((t) => t.id);
+
+  // Select: the event under the pointer, in a track further down than the first.
+  const ev = await selectWidest(page, true);
+  const before = (await currentDoc(page)).events.find((e) => e.id === ev.id)!;
+  expect(await page.evaluate(() => window.__ft!.view.selection)).toEqual({ type: "event", id: ev.id });
+  await expect(page.locator("#panel input[name=name]")).toHaveValue(before.name);
+  const under = await page.evaluate((y) => window.__ft!.view.trackAt(y - window.__ft!.view.canvas.getBoundingClientRect().top), ev.y);
+  expect(under).toBe(before.track ?? null);
+  expect(tracks.indexOf(under!)).toBeGreaterThan(0);
+
+  // Move: along its own track, which it stays on.
+  const mid = (ev.xa + ev.xb) / 2;
+  await drag(page, { x: mid, y: ev.y }, { x: mid + 80, y: ev.y });
+  await expect.poll(async () => (await currentDoc(page)).events.find((e) => e.id === ev.id)!.start).not.toEqual(before.start);
+  expect((await currentDoc(page)).events.find((e) => e.id === ev.id)!.track).toBe(before.track);
+  await page.locator("#undo").click();
+  await expect.poll(async () => (await currentDoc(page)).events.find((e) => e.id === ev.id)!.start).toEqual(before.start);
+
+  // Resize by its end handle.
+  await settle(page);
+  expect((await viewAt(page)).scrollY).toBeGreaterThan(0);
+  const [again] = (await eventsOnScreen(page)).filter((o) => o.id === ev.id);
+  expect(again, "the period is still on screen").toBeDefined();
+  const end = await endHandle(page, again);
+  await drag(page, { x: end, y: again.y }, { x: end + 60, y: again.y });
+  await expect.poll(async () => (await currentDoc(page)).events.find((e) => e.id === ev.id)!.end).not.toEqual(before.end);
+  expect((await currentDoc(page)).events.find((e) => e.id === ev.id)!.start).toEqual(before.start);
+  await page.locator("#undo").click();
+  await expect.poll(async () => (await currentDoc(page)).events.find((e) => e.id === ev.id)!.end).toEqual(before.end);
+
+  // Add: a double-click on an empty stretch puts the new event on the track under the pointer.
+  await page.locator("#stage canvas[role=application]").press("Escape");
+  await settle(page);
+  expect((await viewAt(page)).scrollY).toBeGreaterThan(0);
+  const count = (await currentDoc(page)).events.length;
+  const spot = await emptySpot(page);
+  expect(tracks.indexOf(spot.track!)).toBeGreaterThan(0);
+  await page.mouse.dblclick(spot.x, spot.y);
+  await expect.poll(async () => (await currentDoc(page)).events.length).toBe(count + 1);
+  const added = (await currentDoc(page)).events.at(-1)!;
+  expect(added.track ?? null).toBe(spot.track);
+  await expect(page.locator("#panel input[name=name]")).toHaveValue(added.name);
   expect(errors).toEqual([]);
 });

@@ -2,10 +2,10 @@
 
 import type { TimelineView } from "./timeline";
 import type { Hit } from "./types";
-import { ERA_ROW, AXIS_H, ROW_H, LANE_FONT } from "./metrics";
+import { ERA_ROW } from "./metrics";
 
 export function hitTest(this: TimelineView, x: number, y: number): Hit {
-  if (y >= this.h - AXIS_H) return { type: "axis" };
+  // The era strip and the axis are pinned over the lanes: what is under them is never hit through them.
   if (y < this.stripH) {
     const bands = this.visibleBands();
     const band = bands[Math.min(bands.length - 1, Math.max(0, Math.floor((y - 3) / ERA_ROW)))];
@@ -23,23 +23,16 @@ export function hitTest(this: TimelineView, x: number, y: number): Hit {
     return { type: "strip", band };
   }
   if (y < this.bodyTop) return { type: "axis" };
-  // The name of a lane, when there is another track to set it apart from.
-  if (this.trackKeys.length > 1 && x >= 6) {
-    for (const lane of this.lanes) {
-      if (!lane.name || y < lane.y + 2 || y > lane.y + 19) continue;
-      if (x <= 18 + this.measure(lane.name.toUpperCase(), LANE_FONT)) return { type: "lane", track: lane.track, label: true };
-    }
-  }
   const off = this.u0 * this.ppu;
+  const m = this.rows;
   for (let i = 0; i < this.placed.length; i++) {
     const p = this.placed[i];
-    if (p.row < 0) continue;
+    // `rowY` is where the row is on screen now, however far the lanes are scrolled.
     const cy = this.rowY(p);
-    if (Math.abs(y - cy) > ROW_H / 2 - 1) continue;
+    if (Math.abs(y - cy) > (p.period ? m.period : m.event) / 2 - 1) continue;
     const xa = p.xa - off;
     const xb = p.xb - off;
-    const right = p.labelMode === "right" ? xb + 6 + p.labelW : xb;
-    if (x < xa - 5 || x > right + 3) continue;
+    if (x < xa - 5 || x > p.xr - off + 3) continue;
     const selected = this.selection?.type === "event" && this.selection.id === p.r.ev.id;
     let edge: Hit["edge"];
     if (selected && this.delegate && !p.r.point) {
@@ -51,8 +44,9 @@ export function hitTest(this: TimelineView, x: number, y: number): Hit {
   return { type: "lane", track: this.trackAt(y) };
 }
 
-/** Track id of the lane at screen position y (null: the lane without a track). */
+/** Track id of the lane at screen position y (null: the lane without a track). Under the last lane, it is the last lane. */
 export function trackAt(this: TimelineView, y: number): string | null {
-  for (const lane of this.lanes) if (y < lane.y + lane.h) return lane.track;
+  const at = y + Math.round(this.scrollY);
+  for (const lane of this.lanes) if (at < lane.y + lane.h) return lane.track;
   return this.lanes[this.lanes.length - 1]?.track ?? null;
 }

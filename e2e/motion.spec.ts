@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { open, settle } from "./helpers";
+import { emptySpot, open, settle } from "./helpers";
 
 // Reduced motion (prefers-reduced-motion: reduce): the view jumps where it would ease (Fit everything, stepping to an
 // event), and nothing animates; dragging still pans, because that is how the timeline is used, not decoration.
@@ -27,16 +27,16 @@ test("with less motion asked for, Fit everything jumps instead of easing, and dr
   expect(right).not.toEqual(zoomed);
   expect(right).toEqual(settled);
 
-  // A drag across the canvas moves the window.
-  const box = (await page.locator("#stage canvas[role=application]").boundingBox())!;
+  // A drag across an empty stretch of a track moves the window, and leaves the tracks where they are.
+  const from = await emptySpot(page, 0.55);
   const before = await days(page);
-  const y = box.y + box.height / 2;
-  await page.mouse.move(box.x + box.width * 0.6, y);
+  await page.mouse.move(from.x, from.y);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.3, y, { steps: 5 });
+  await page.mouse.move(from.x - 400, from.y, { steps: 5 });
   await page.mouse.up();
   await settle(page);
-  expect((await days(page)).start).not.toBe(before.start);
+  expect((await days(page)).start).toBeGreaterThan(before.start);
+  expect(await page.evaluate(() => window.__ft!.view.scrollY)).toBe(0);
   expect(errors).toEqual([]);
 });
 

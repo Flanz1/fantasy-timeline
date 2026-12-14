@@ -1,9 +1,11 @@
-// The Filter panel: a popover over the corner buttons with one tick box per track and per category, and an Only button
-// beside each to show it alone. It changes what the page shows, never the timeline.
+// The Filter panel: a popover by the Filter… button with one tick box per track and per category, and an Only button
+// beside each to show it alone. It is also where the colours are explained: each category's row carries its swatch.
+// It changes what the page shows, never the timeline.
 
 import { filterCounts, filterKeys, isFiltering, NONE, NO_FILTER, toggleOnly, type Filter } from "../core/filter";
 import type { TimelineDoc } from "../core/types";
 import { h } from "../shared/dom";
+import { placeBy } from "./popover";
 
 export interface FilterHost {
   doc(): TimelineDoc;
@@ -51,9 +53,11 @@ export function wireFilter(button: HTMLButtonElement, panel: HTMLElement, host: 
         });
         const count = h("span", { class: "fcount muted" });
         rows.push({ group, key, box, count });
-        const swatch = item.color ? h("span", { class: "swatch" }) : null;
+        // Categories are what the colours stand for, so every one of their rows has a swatch: a ring for a category
+        // with no colour, and for the events with no category. A track only has one when it has a colour.
+        const swatch = item.color || group === "categories" ? h("span", { class: item.color ? "swatch" : "swatch none" }) : null;
         // A data colour, set as a property: it never reaches the page as markup.
-        if (swatch) swatch.style.background = item.color!;
+        if (swatch && item.color) swatch.style.background = item.color;
         return h(
           "div",
           { class: "frow" },
@@ -71,7 +75,8 @@ export function wireFilter(button: HTMLButtonElement, panel: HTMLElement, host: 
     summary = h("span", { class: "fsum muted small", role: "status" });
     all = h("button", { class: "text", type: "button", onclick: () => host.set(NO_FILTER) }, "Show all");
     const tracks = section("tracks", "Tracks", new Map((doc.tracks ?? []).map((t) => [t.id, t])));
-    const categories = section("categories", "Categories", new Map((doc.categories ?? []).map((c) => [c.id, c])));
+    const coloured = (doc.categories ?? []).some((c) => c.color);
+    const categories = section("categories", coloured ? "Categories and their colours" : "Categories", new Map((doc.categories ?? []).map((c) => [c.id, c])));
     panel.replaceChildren(
       h("div", { class: "fhead" }, h("h2", null, "Filter"), summary, all),
       tracks || categories ? h("div", { class: "fcols" }, tracks, categories) : h("p", { class: "muted small" }, "This timeline has no tracks or categories to filter by."),
@@ -92,6 +97,9 @@ export function wireFilter(button: HTMLButtonElement, panel: HTMLElement, host: 
     button.setAttribute("aria-label", label);
     button.title = label;
     button.toggleAttribute("data-on", on);
+    // The words on the button, where it has any: how much is showing while a filter is on.
+    const words = button.querySelector(".w");
+    if (words) words.textContent = on && counts ? `${counts.shown} of ${counts.total}` : "Filter…";
     if (!open || !counts) return;
     for (const row of rows) {
       row.box.checked = !f[row.group].has(row.key);
@@ -110,10 +118,8 @@ export function wireFilter(button: HTMLButtonElement, panel: HTMLElement, host: 
     if (!isOpen) return;
     build();
     refresh();
-    // Above the corner buttons, and never taller than the room there is.
-    const r = button.getBoundingClientRect();
-    panel.style.bottom = `${Math.round(window.innerHeight - r.top + 8)}px`;
-    panel.style.maxHeight = `${Math.round(Math.max(160, r.top - 16))}px`;
+    // Under the button, or above it where it sits at the bottom (an embed), and never taller than the room there is.
+    placeBy(panel, button);
     panel.querySelector<HTMLElement>("input, button:not(:disabled)")?.focus();
   });
 

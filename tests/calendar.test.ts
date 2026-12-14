@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCalendars, leapCycle, leapTokens, parseDate, spanOf, type CalendarSet } from "../src/core/calendar";
-import { formatDay, formatRange, formatYear, toDateString } from "../src/core/format";
+import { formatDay, formatRange, formatSpanCompact, formatYear, formatYearsCompact, toDateString } from "../src/core/format";
 import { resolveDoc } from "../src/core/model";
 import type { Calendar, TimelineDoc } from "../src/core/types";
 import inara from "../content/timelines/inara.timeline.json";
@@ -185,6 +185,24 @@ describe("date strings", () => {
     expect(formatRange(cal("common"), s.start, e.end, "year")).toBe("644PA – 652PA");
     expect(formatRange(cal("zuhuri"), s.start, e.end, "year")).toBe("1268 – 1276");
     expect(formatRange(cal("rakhian"), s.start, e.end, "day")).toMatch(/^\d+ – \d+$/);
+  });
+
+  it("writes the years of a period compactly, saying which side of the count once", () => {
+    const c = cal("common");
+    expect(formatYearsCompact(c, day("910PA").start, day("919PA").end)).toBe("910 – 919 PA");
+    expect(formatYearsCompact(c, day("922PA").start, day("922-3PA").end)).toBe("922 PA");
+    expect(formatYearsCompact(c, day("30BA").start, day("12BA").end)).toBe("30 – 12 BA");
+    expect(formatYearsCompact(c, day("30BA").start, day("12PA").end)).toBe("30 BA – 12 PA");
+    // A calendar that writes no suffix after its years.
+    expect(formatYearsCompact(cal("zuhuri"), day("644PA").start, day("652PA").end)).toBe("1268 – 1276");
+  });
+
+  it("writes a stretch of years as years, and part of one year by its days", () => {
+    const c = cal("common");
+    expect(formatSpanCompact(c, day("900PA").start, day("909PA").end)).toBe("900 – 909 PA");
+    expect(formatSpanCompact(c, day("905PA").start, day("905PA").end)).toBe("905 PA");
+    expect(formatSpanCompact(c, day("905-1-3PA").start, day("905-1-9PA").end)).toBe(formatRange(c, day("905-1-3PA").start, day("905-1-9PA").end, "day"));
+    expect(formatSpanCompact(c, day("905-6-3PA").start, day("908-2-9PA").end)).toBe("905 – 908 PA");
   });
 });
 
