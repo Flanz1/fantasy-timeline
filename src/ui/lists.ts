@@ -191,10 +191,17 @@ export function wireListPanel(panel: HTMLElement, rest: () => HTMLElement): List
   document.addEventListener(
     "pointerdown",
     (e) => {
-      pressed = now && isOpen() && e.target instanceof Node && now.opener.contains(e.target) ? now.key : "";
+      pressed = now && isOpen() && e.button === 0 && e.target instanceof Node && now.opener.contains(e.target) ? now.key : "";
     },
     true,
   );
+  // A press that never became a click (dragged off, cancelled) must not swallow a later Enter or Space on the opener:
+  // a click from the keyboard has no press before it, but it always has a key.
+  const forget = () => {
+    pressed = "";
+  };
+  document.addEventListener("keydown", forget, true);
+  document.addEventListener("pointercancel", forget, true);
   panel.addEventListener("toggle", (e) => {
     if ((e as ToggleEvent).newState !== "closed") return;
     const was = now;

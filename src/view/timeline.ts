@@ -623,8 +623,16 @@ export class TimelineView {
     else if (this.resolved && grew !== 1) {
       this.u1 = this.u0 + span * grew;
       // So does a glide under way (the details open beside the timeline as it moves to what was chosen): without
-      // this its next frame would put the old range back into the new width, and change the zoom.
-      for (const ends of this.glide ? [this.glide.from, this.glide.to] : []) ends[1] = ends[0] + (ends[1] - ends[0]) * grew;
+      // this its next frame would put the old range back into the new width, and change the zoom. Where it started
+      // keeps its left edge, as the window does; where it ends keeps its middle, which is what it was bringing in.
+      if (this.glide) {
+        const { from, to } = this.glide;
+        from[1] = from[0] + (from[1] - from[0]) * grew;
+        const mid = (to[0] + to[1]) / 2;
+        const half = ((to[1] - to[0]) * grew) / 2;
+        to[0] = mid - half;
+        to[1] = mid + half;
+      }
     }
     this.draw();
   }
