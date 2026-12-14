@@ -766,11 +766,11 @@
     {
       "id": "halflings-emerge-in-sertova",
       "name": "The first Halflings emerge in Sertova",
-      "start": "~11000BA",
+      "start": "~11100BA",
       "track": "ilrakhan",
       "category": "peoples",
       "importance": 2,
-      "summary": "Descendants of Trogs who left the caverns for the hills of western Sertova; they first emerged more than twelve thousand years ago.",
+      "summary": "Descendants of an early branch of Trogs shared with the gnomes, they settled the hills of western Sertova and emerged as the halflings more than twelve thousand years ago.",
       "wiki": "Intelligent Races/Deepfolk/Halfling#Origins"
     },
     {
@@ -1160,6 +1160,16 @@
         }
       ],
       "wiki": "Dramatis Personae/Mythical Figures/Onar"
+    },
+    {
+      "id": "gach-wen-monolith-raised-near-dirdale",
+      "name": "The Gach Wen monolith is raised west of Dirdale",
+      "start": "~2480BA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 1,
+      "summary": "A great monolith raised by the ancient Gach Wen halfling cultures, most likely a sacrificial site dedicated to Uchur.",
+      "wiki": "Intelligent Races/Deepfolk/Halfling#History"
     },
     {
       "id": "earliest-supposed-date-for-the-domestication-of-the",
