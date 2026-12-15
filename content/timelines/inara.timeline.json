@@ -19992,6 +19992,15 @@
       "importance": 1
     },
     {
+      "id": "ribus-by-carassa-al-kael-is-published",
+      "name": "\"Ribus\" by Carassa al-Kael is published",
+      "start": "825PA",
+      "track": "behera",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Carassa al-Kael"
+    },
+    {
       "id": "battle-of-red-oak-prince-giselher-is-left-crippled",
       "name": "Battle of Red Oak, Prince Giselher is left crippled",
       "start": "826PA",
@@ -21133,6 +21142,30 @@
         }
       ],
       "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Gharel Talnod"
+    },
+    {
+      "id": "phal-apurif",
+      "name": "Phal Apurif",
+      "start": "850PA",
+      "ongoing": true,
+      "track": "behera",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "850PA, Koron"
+        },
+        {
+          "label": "Occupation",
+          "value": "Arcanist, Magister of the Ring"
+        },
+        {
+          "label": "Culture",
+          "value": "Horadi Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Apurif"
     },
     {
       "id": "war-of-horn-and-fang",
