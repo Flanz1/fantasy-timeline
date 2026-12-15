@@ -14003,6 +14003,34 @@
       "wiki": "Organisations/Commercial/Trazlov Consortium"
     },
     {
+      "id": "nink-vinali",
+      "name": "Nink Vinali",
+      "start": "640PA",
+      "end": "755PA",
+      "track": "underlands",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "640PA, Ott"
+        },
+        {
+          "label": "Died",
+          "value": "755PA, Ott"
+        },
+        {
+          "label": "Occupation",
+          "value": "Artificer of Ott"
+        },
+        {
+          "label": "Culture",
+          "value": "Kortopi Gnome"
+        }
+      ],
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Nink Vinali"
+    },
+    {
       "id": "great-kingdom-of-skorland",
       "name": "Great Kingdom of Skorland",
       "start": "641PA",
@@ -15947,6 +15975,15 @@
         }
       ],
       "wiki": "Nation Entries/Underland Realms/Drow/Kilvea"
+    },
+    {
+      "id": "the-ottian-artificer-nink-vinali-writes-his-treatise",
+      "name": "The Ottian artificer Nink Vinali writes his treatise on the Floor of the world",
+      "start": "705PA",
+      "track": "underlands",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Nink Vinali#The Floor"
     },
     {
       "id": "kaarmina-brings-the-mothers-word-to-her-people",
@@ -20387,6 +20424,34 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Trykkerogi Nations/Bykmali Nations/Baeling"
     },
     {
+      "id": "abelard-von-fulmer",
+      "name": "Abelard von Fulmer",
+      "start": "836PA",
+      "end": "917PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "836PA, Fulmer"
+        },
+        {
+          "label": "Died",
+          "value": "917PA, Calmbrook"
+        },
+        {
+          "label": "Occupation",
+          "value": "Magus of Greenstone Tower, Master of the Calmbrook Hall of Learning"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Abelard von Fulmer"
+    },
+    {
       "id": "dance-of-husks",
       "name": "Dance of Husks",
       "start": "837PA",
@@ -20962,6 +21027,34 @@
         }
       ],
       "wiki": "Nation Entries/Nations of Nirydia/Forlomi Nations/Nilborg"
+    },
+    {
+      "id": "hyran-li",
+      "name": "Hyran Li",
+      "start": "845PA",
+      "end": "908PA",
+      "track": "nirydia",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "845PA, Prankabur"
+        },
+        {
+          "label": "Died",
+          "value": "908PA, Prankabur"
+        },
+        {
+          "label": "Occupation",
+          "value": "Physician of Prankabur"
+        },
+        {
+          "label": "Culture",
+          "value": "Durbihra"
+        }
+      ],
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Hyran Li"
     },
     {
       "id": "great-eastern-war",
@@ -24099,6 +24192,15 @@
       "wiki": "Dramatis Personae/Government Officials/Beric of Nargo"
     },
     {
+      "id": "abelard-von-fulmer-publishes-the-first-of-his-tomes",
+      "name": "Abelard von Fulmer publishes the first of his \"Tomes of the Blind\"",
+      "start": "884PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Abelard von Fulmer#Work"
+    },
+    {
       "id": "brusa-gains-independence-from-disela-in-the",
       "name": "Bruša gains Independence from Dišela in the Emancipation, after five Duždi of Dišela are assassinated within a single year in the Bleeding of the Shark",
       "start": "885PA",
@@ -25538,6 +25640,30 @@
       "wiki": "Dramatis Personae/Heroes & Adventurers/Adventuring Parties/The Chestbearers/Darian Amouzgar"
     },
     {
+      "id": "thalia-maroe",
+      "name": "Thalia Maroe",
+      "start": "891PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "891PA, Niedrest"
+        },
+        {
+          "label": "Occupation",
+          "value": "Arcanist, Guest of the Karajal School of Insight"
+        },
+        {
+          "label": "Culture",
+          "value": "Nied Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Thalia Maroe"
+    },
+    {
       "id": "jallbreg-affair",
       "name": "Jallbreg Affair",
       "start": "892PA",
@@ -26328,6 +26454,15 @@
       "wiki": "Dramatis Personae/Heroes & Adventurers/Adventuring Parties/Piero & Friends/Elena Montegru"
     },
     {
+      "id": "hyran-li-of-prankabur-publishes-the-grey-and-the-green",
+      "name": "Hyran Li of Prankabur publishes \"The Grey and the Green\", her account of the Mior",
+      "start": "897PA",
+      "track": "nirydia",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Hyran Li#Legacy"
+    },
+    {
       "id": "odrick-von-fulmer-is-appointed-high-chancellor-of",
       "name": "Odrick von Fulmer is appointed High-Chancellor of Meadrath",
       "start": "898PA",
@@ -26662,6 +26797,15 @@
         }
       ],
       "wiki": "Dramatis Personae/Scoundrels & Villains/Rodomyrs Entourage/Odric Pizak"
+    },
+    {
+      "id": "abelard-von-fulmer-publishes-the-second-of-his-tomes",
+      "name": "Abelard von Fulmer publishes the second of his \"Tomes of the Blind\"",
+      "start": "901PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Abelard von Fulmer#Work"
     },
     {
       "id": "aatal-is-elected-consul-of-majir",
@@ -27532,6 +27676,15 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Jonek Two Tongues"
     },
     {
+      "id": "on-the-floor-of-the-world-by-thalia-maroe",
+      "name": "\"On the Floor of the World\" by Thalia Maroe sets out Patomas Theory",
+      "start": "922PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 2,
+      "wiki": "Arcanum Obscuriae/Theorems and Phenomena/Patomas Theory#Maroe's Theory"
+    },
+    {
       "id": "siege-of-dolm",
       "name": "Siege of Dolm",
       "start": "923PA",
@@ -27738,6 +27891,15 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#923PA: The Outbreak"
+    },
+    {
+      "id": "thalia-maroe-accepts-an-extended-invitation-from",
+      "name": "Thalia Maroe accepts an extended invitation from Carassa al-Kael to the Karajal School of Insight",
+      "start": "925PA",
+      "track": "behera",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Thalia Maroe#Karajal"
     },
     {
       "id": "siege-of-redflow-keep",
