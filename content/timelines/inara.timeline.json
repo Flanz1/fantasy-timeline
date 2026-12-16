@@ -20020,6 +20020,34 @@
       "importance": 1
     },
     {
+      "id": "sabrina-tidzky",
+      "name": "Sabrina Tidzky",
+      "start": "824PA",
+      "end": "902PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "824PA, Trazlov"
+        },
+        {
+          "label": "Died",
+          "value": "902PA, Trazlov"
+        },
+        {
+          "label": "Occupation",
+          "value": "Guild Alchemist of the Alchemists Guild"
+        },
+        {
+          "label": "Culture",
+          "value": "Low Vihri Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Sabrina Tidzky"
+    },
+    {
       "id": "battle-of-arvale",
       "name": "Battle of Arvale",
       "start": "825PA",
@@ -22721,6 +22749,34 @@
       "wiki": "Dramatis Personae/Religious Figures/Contemporary/Tezmer"
     },
     {
+      "id": "bianca-di-mindano",
+      "name": "Bianca di Mindano",
+      "start": "871PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "871PA, Mindano"
+        },
+        {
+          "label": "Died",
+          "value": "alive"
+        },
+        {
+          "label": "Occupation",
+          "value": "Historian of the Excavators Guild"
+        },
+        {
+          "label": "Culture",
+          "value": "Terragni Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Bianca di Mindano"
+    },
+    {
       "id": "gavivag-war",
       "name": "Gavivag War",
       "start": "872PA",
@@ -23130,6 +23186,38 @@
         }
       ],
       "wiki": "Dramatis Personae/Heroes & Adventurers/Contemporary Travellers/Merryl Bradovic"
+    },
+    {
+      "id": "iago-jovedo",
+      "name": "Iago Jovedo",
+      "start": "876PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "876PA, Battvia"
+        },
+        {
+          "label": "Died",
+          "value": "alive"
+        },
+        {
+          "label": "Occupation",
+          "value": "Pearl Magnate"
+        },
+        {
+          "label": "Affiliation",
+          "value": "Pastelliora"
+        },
+        {
+          "label": "Culture",
+          "value": "Levi Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Merchants &  Criminals/Iago Jovedo"
     },
     {
       "id": "sultans-peace-is-signed",
@@ -24199,6 +24287,34 @@
       "category": "learning",
       "importance": 1,
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Abelard von Fulmer#Work"
+    },
+    {
+      "id": "fernando-belaquez",
+      "name": "Fernando Belaquez",
+      "start": "884PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "884PA, Jideux"
+        },
+        {
+          "label": "Died",
+          "value": "alive"
+        },
+        {
+          "label": "Occupation",
+          "value": "Arcanist"
+        },
+        {
+          "label": "Culture",
+          "value": "Cevoli Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Fernando Belaquez"
     },
     {
       "id": "brusa-gains-independence-from-disela-in-the",
@@ -25878,6 +25994,15 @@
       "wiki": "Cosmology/Planets/Thecla"
     },
     {
+      "id": "sabrina-tidzky-publishes-the-memory-of-nacre",
+      "name": "Sabrina Tidzky publishes \"The Memory of Nacre\"",
+      "start": "893PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Sabrina Tidzky#The Memory of Nacre"
+    },
+    {
       "id": "perrin-diar-adresess-the-public-at-the-university-of",
       "name": "Perrin Diar addresses the public at the University of Jera, birth of Diarism",
       "start": "894PA",
@@ -26728,6 +26853,15 @@
       "wiki": "Dramatis Personae/Heroes & Adventurers/Flickersworn/Beladoz the Black"
     },
     {
+      "id": "viccolo-di-pora-publishes-arcane-divinity",
+      "name": "Viccolo di Pora publishes \"Arcane Divinity\"",
+      "start": "899PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 2,
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Viccolo di Pora"
+    },
+    {
       "id": "treaty-of-lotsprings-regulates-western-trade-between",
       "name": "Treaty of Lotsprings regulates western trade between Blijgrat and Meadrath",
       "start": "900PA",
@@ -27364,6 +27498,15 @@
       "wiki": "Dramatis Personae/Heroes & Adventurers/Contemporary Travellers/Istvaan Garsky"
     },
     {
+      "id": "bianca-di-mindano-publishes-the-rings-of-the-strait",
+      "name": "Bianca di Mindano publishes \"The Rings of the Strait\"",
+      "start": "914PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Bianca di Mindano#The Rings of the Strait"
+    },
+    {
       "id": "cartographer-viande-jeh-kaldin-publishes-his-atlas-of",
       "name": "Cartographer Viande jeh Kaldin publishes his \"Atlas of the known World\"",
       "start": "915PA",
@@ -27481,6 +27624,15 @@
       "wiki": "Cities, Locations & Wonders/Cities/Bykmåli Cities/Alsebyn"
     },
     {
+      "id": "fernando-belaquez-settles-in-porto-casimiro",
+      "name": "Fernando Belaquez settles in Porto Casimiro",
+      "start": "916PA",
+      "track": "behera",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Fernando Belaquez#Casimiro"
+    },
+    {
       "id": "the-odise-stormcaller-rylla-of-the-flaia-gathers",
       "name": "The Odise Stormcaller Rylla of the Flaia gathers warriors from many Odise tribes and begins raiding the camps of Almersport",
       "start": "917PA",
@@ -27586,6 +27738,15 @@
       "importance": 2,
       "wiki": "Nation Entries/Nations of Nirydia/Terenni Nations/Gaal",
       "ongoing": true
+    },
+    {
+      "id": "fernando-belaquez-publishes-the-wearer-and-the-worn",
+      "name": "Fernando Belaquez publishes \"The Wearer and the Worn\"",
+      "start": "920PA",
+      "track": "behera",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Fernando Belaquez#Findings"
     },
     {
       "id": "the-mandukh-becomes-the-most-printed-text-in-the-world",
@@ -27867,6 +28028,15 @@
       "category": "disaster",
       "importance": 1,
       "wiki": "Dramatis Personae/Heroes & Adventurers/Contemporary Travellers/Alma Laridottr"
+    },
+    {
+      "id": "fernando-belaquez-publishes-the-memory-of-the-strait",
+      "name": "Fernando Belaquez publishes \"The Memory of the Strait\"",
+      "start": "924PA",
+      "track": "behera",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Fernando Belaquez#Findings"
     },
     {
       "id": "rylla-is-captured-by-lord-eric-zallon-of-almersport-and",
