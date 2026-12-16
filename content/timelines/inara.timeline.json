@@ -25664,6 +25664,34 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Thalia Maroe"
     },
     {
+      "id": "samson-dilas",
+      "name": "Samson Dilas",
+      "start": "891PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "891PA, Lindmol"
+        },
+        {
+          "label": "Occupation",
+          "value": "Knight-Errant of the Iron Tower"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Order of the Iron Tower"
+        },
+        {
+          "label": "Culture",
+          "value": "Gim Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Heroes & Adventurers/Contemporary Travellers/Samson Dilas"
+    },
+    {
       "id": "jallbreg-affair",
       "name": "Jallbreg Affair",
       "start": "892PA",
@@ -26461,6 +26489,38 @@
       "category": "learning",
       "importance": 1,
       "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Hyran Li#Legacy"
+    },
+    {
+      "id": "benedict-dilas",
+      "name": "Benedict Dilas",
+      "start": "897PA",
+      "end": "927PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "897PA, Lindmol"
+        },
+        {
+          "label": "Died",
+          "value": "927PA, eastern Grachy"
+        },
+        {
+          "label": "Occupation",
+          "value": "Knight-Errant of the Iron Tower"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Order of the Iron Tower"
+        },
+        {
+          "label": "Culture",
+          "value": "Gim Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Heroes & Adventurers/Contemporary Travellers/Benedict Dilas"
     },
     {
       "id": "odrick-von-fulmer-is-appointed-high-chancellor-of",
