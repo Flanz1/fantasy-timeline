@@ -10678,6 +10678,78 @@
       "wiki": "Politics/Willow Affair#Trials and Aftermath"
     },
     {
+      "id": "karl-ii",
+      "name": "Karl II",
+      "start": "~494PA",
+      "end": "531PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 494PA, Korsfall"
+        },
+        {
+          "label": "Died",
+          "value": "531PA, Korsfall"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Korsfall"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Korsfall"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Kor"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Karl II"
+    },
+    {
+      "id": "ysolde-du-bahr",
+      "name": "Ysolde du Bahr",
+      "start": "~495PA",
+      "end": "572PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 495PA, Bahr"
+        },
+        {
+          "label": "Died",
+          "value": "572PA, Korsfall"
+        },
+        {
+          "label": "Occupation",
+          "value": "Queen of Korsfall, Queen-Regent of Korsfall, Queen-Mother"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Korsfall"
+        },
+        {
+          "label": "Culture",
+          "value": "High Meadmer Human"
+        },
+        {
+          "label": "House",
+          "value": "du Bahr"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ysolde du Bahr"
+    },
+    {
       "id": "leveli-conquest-of-central-amurez-conclave-of-495",
       "name": "Leveli conquest of central Amurez, Conclave of 495 canonises Vazena of Kairos",
       "start": "495PA",
@@ -11379,6 +11451,15 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I#Death, Succession and Legacy"
     },
     {
+      "id": "martas-the-fifteen-year-old-heir-of-karl-ii-of",
+      "name": "Martas, the fifteen year old heir of Karl II of Korsfall, dies in a fall from his horse on the All-Crowns course at Lake Rog",
+      "start": "527PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Karl II#The Death of Martas"
+    },
+    {
       "id": "palus-argestes-creates-the-first-waxborn",
       "name": "Palus Aergestes creates the first Waxborn",
       "start": "527PA",
@@ -11548,12 +11629,30 @@
     },
     {
       "id": "ulrike-i-the-hazel-queen-becomes-queen-of-korsfall",
-      "name": "Ulrike I \"the Hazel Queen\" becomes Queen of Korsfall",
+      "name": "Death of Karl II \"the Seer King\" on the day he had foretold, his nine year old daughter Ulrike I \"the Hazel Queen\" becomes Queen of Korsfall under the regency of her mother Ysolde du Bahr",
       "start": "531PA",
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Karl II#The Foretold Death"
+    },
+    {
+      "id": "the-drost-gerard-du-mirleux-is-found-dead-in-his",
+      "name": "The Drost Gérard du Mirleux is found dead in his locked chambers at Korsfall Keep",
+      "start": "531PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Karl II#The Foretold Death"
+    },
+    {
+      "id": "queen-regent-ysolde-du-bahr-lays-down-the-regency-of",
+      "name": "Queen-Regent Ysolde du Bahr lays down the regency of Korsfall on the seventeenth birthday of Ulrike I",
+      "start": "538PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ysolde du Bahr#Regency"
     },
     {
       "id": "the-regency-of-katerina-orders-that-ill-tidings-among",
@@ -11821,15 +11920,16 @@
     },
     {
       "id": "death-of-ulrike-i",
-      "name": "Death of Ulrike I",
-      "start": "550PA",
+      "name": "Ulrike I",
+      "start": "~521PA",
+      "end": "550PA",
       "track": "ilrakhan",
       "category": "person",
       "importance": 1,
       "fields": [
         {
           "label": "Born",
-          "value": "unknown"
+          "value": "c. 521PA, Korsfall"
         },
         {
           "label": "Died",
