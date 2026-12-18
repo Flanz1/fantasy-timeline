@@ -9701,6 +9701,15 @@
       "wiki": "Goods & Resources/Black Powder"
     },
     {
+      "id": "bellhome-abbey-founded",
+      "name": "Bellhome Abbey is founded on a hill above the Lind in the Southern Reclamation",
+      "start": "456PA",
+      "track": "ilrakhan",
+      "category": "founding",
+      "importance": 2,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Bellhome#The Abbey and the Reclamation"
+    },
+    {
       "id": "destruction-of-qa",
       "name": "Destruction of Qa",
       "start": "457PA",
@@ -10481,7 +10490,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Medlan"
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Bellhome#Medlan and the Bishopric"
     },
     {
       "id": "zepria",
@@ -10918,6 +10927,30 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I#The Inquirers and the Great Ordinance"
+    },
+    {
+      "id": "prince-bishopric-of-bellhome",
+      "name": "Prince-Bishopric of Bellhome",
+      "start": "502PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "realm",
+      "importance": 2,
+      "fields": [
+        {
+          "label": "Government",
+          "value": "Prince-Bishop Philip Dedrik Varascgone, Town Council of Bellhome"
+        },
+        {
+          "label": "Capital",
+          "value": "Bellhome"
+        },
+        {
+          "label": "First mentioned",
+          "value": "456PA"
+        }
+      ],
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Bellhome"
     },
     {
       "id": "boris-uprising-in-vihr-kasimir-i-breaks-the-rebellion",
@@ -12306,6 +12339,15 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Xarelius"
     },
     {
+      "id": "gerian-essel-of-bellhome-is-elected-high-bisop-as-tichomir",
+      "name": "Gerian Essel, Bishop of Bellhome, is elected High-Bisop as Tichomir III",
+      "start": "566PA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Bellhome#Medlan and the Bishopric"
+    },
+    {
       "id": "larkomas-mi-terix",
       "name": "Larkomas Mi Terix",
       "start": "570PA",
@@ -13551,6 +13593,15 @@
       "wiki": "Nation Entries/Nations of Nirydia/Gorati Nations/Tirata"
     },
     {
+      "id": "rising-of-bellhome",
+      "name": "Rising of Bellhome, the burghers win a town council from Bishop Helmwin von Burre",
+      "start": "618PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Bellhome#The Rising of Bellhome"
+    },
+    {
       "id": "second-vihri-leoki-war",
       "name": "2nd Vihri-Leoki War",
       "start": "619PA",
@@ -14686,6 +14737,15 @@
         }
       ],
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath"
+    },
+    {
+      "id": "jakob-hinger-of-bellhome-is-elected-high-bisop-as-jarnas-ii",
+      "name": "Jakob Hinger, Bishop of Bellhome, is elected High-Bisop as Jarnas II and raises Bellhome to the Archbishopric of Meadland",
+      "start": "664PA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Bellhome#The Archbishopric of Meadland"
     },
     {
       "id": "dorians-travels",
@@ -17623,6 +17683,15 @@
       "category": "sky",
       "importance": 1,
       "wiki": "Cosmology/Small Bodies/Outer Womb"
+    },
+    {
+      "id": "albrecht-von-sind-renounces-the-archbishopric-of-meadland",
+      "name": "Albrecht von Sind renounces the Archbishopric of Meadland and becomes the Bishop of the Meadi at Bellhome",
+      "start": "764PA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Bellhome#The Great Schism"
     },
     {
       "id": "meyzar-rugior",
