@@ -10938,12 +10938,16 @@
       "importance": 2,
       "fields": [
         {
-          "label": "Head of State",
-          "value": "Prince-Bishop Philip Dedrik Varascgone"
+          "label": "Government",
+          "value": "Prince-Bishop Philip Dedrik Varascgone, Town Council of Bellhome"
         },
         {
           "label": "Capital",
           "value": "Bellhome"
+        },
+        {
+          "label": "First mentioned",
+          "value": "456PA"
         }
       ],
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Bellhome"
