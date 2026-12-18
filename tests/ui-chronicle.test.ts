@@ -5,7 +5,8 @@
 import { describe, expect, it } from "vitest";
 import { resolveDoc, type REvent, type Resolved } from "../src/core/model";
 import type { DateValue, TimelineDoc, TimelineEvent } from "../src/core/types";
-import { chronicleOf, underWay, underWayList, type ChronItem, type ChronYear } from "../src/ui/chronicle";
+import { chronicleOf, firstWholeYear, underWay, underWayList, type ChronItem, type ChronYear } from "../src/ui/chronicle";
+import { makeScale } from "../src/view/scale";
 import { docWith } from "./view-harness";
 
 const TRACKS = [
@@ -153,6 +154,27 @@ describe("eras and skipped years", () => {
   it("does not open on an era that ended before the first year listed", () => {
     const late = r.events.filter((e) => e.start >= r.axisCal.yearStart(r.axisCal.yearOf(r.events.find((q) => q.ev.id === "e")!.start)));
     expect(outline(chronicleOf(r, late, { bands: ["eras"] }).items)).toEqual(["era: Age of now (910 PA – present)", "920 PA", "932 PA"]);
+  });
+});
+
+describe("the year the list opens on", () => {
+  const r = resolved([ev("first", "1PA"), ev("last", "927PA")]);
+  const cal = r.axisCal;
+
+  it("is the year the window starts with, though the log scale gives its first day back a hair early or late", () => {
+    const scale = makeScale("log", r.now);
+    const all = Array.from({ length: 926 }, (_, y) => y);
+    const back = all.map((y) => scale.toDay(scale.toU(cal.yearStart(y))));
+    // The scale does miss on both sides, or this would prove nothing.
+    expect(back.some((day, y) => day > cal.yearStart(y))).toBe(true);
+    expect(back.some((day, y) => day < cal.yearStart(y))).toBe(true);
+    expect(back.map((day) => firstWholeYear(cal, day))).toEqual(all);
+  });
+
+  it("is the next one when the window starts part of the way into a year", () => {
+    expect(firstWholeYear(cal, cal.yearStart(461) + 1)).toBe(462);
+    expect(firstWholeYear(cal, cal.yearStart(462) - 1)).toBe(462);
+    expect(firstWholeYear(cal, cal.yearStart(-3) + 200)).toBe(-2);
   });
 });
 

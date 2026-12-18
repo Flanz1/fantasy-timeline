@@ -8,7 +8,7 @@ import { isFiltering, NO_FILTER } from "../core/filter";
 import { formatYearCompact } from "../core/format";
 import { tryStorage } from "../core/storage";
 import { h } from "../shared/dom";
-import { chronicleOf, underWay, underWayList, wireChronicle } from "../ui/chronicle";
+import { chronicleOf, firstWholeYear, underWay, underWayList, wireChronicle } from "../ui/chronicle";
 import type { ListPanel } from "../ui/lists";
 import { isPhone } from "../ui/popover";
 import { renderInfo } from "../view/infobox";
@@ -148,9 +148,7 @@ export function wireViewMode(o: {
     // The timeline opens with a margin before its own range. The list starts with the range, not with the margin.
     const own = ownStart();
     if (own !== null && own >= start && own - start <= (end - start) * 0.2) return cal.yearOf(own);
-    const from = Math.min(Math.max(start, r.extent.min), r.extent.max);
-    const y = cal.yearOf(Math.floor(from));
-    return cal.yearStart(y) < from ? y + 1 : y;
+    return firstWholeYear(cal, Math.min(Math.max(start, r.extent.min), r.extent.max));
   }
 
   /** Runs `fn` once the timeline knows its width: a page that opens on the Chronicle asks before it has been laid out. */

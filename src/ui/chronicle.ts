@@ -213,6 +213,16 @@ interface Section {
   rows: HTMLButtonElement[];
 }
 
+/**
+ * The first year that starts on `day` or after it. `day` is read off the timeline's window, and the log scale gives a
+ * day back a hair early or late: it is taken to the whole day it stands for, or a year that has only just begun is missed.
+ */
+export function firstWholeYear(cal: CalendarRt, day: number): number {
+  const from = Math.round(day);
+  const y = cal.yearOf(from);
+  return cal.yearStart(y) < from ? y + 1 : y;
+}
+
 /** How far under the top edge a section must still reach to count as the one being read. */
 const TOP_SLACK = 40;
 
