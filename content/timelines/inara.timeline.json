@@ -5912,6 +5912,42 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Pieter the Rich"
     },
     {
+      "id": "floris-i",
+      "name": "Floris I",
+      "start": "~350PA",
+      "end": "404PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 2,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 350PA, Raalbrug"
+        },
+        {
+          "label": "Died",
+          "value": "404PA, Schipwig"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Weadland"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Weadland"
+        },
+        {
+          "label": "Culture",
+          "value": "Weadi Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "van Raal"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris I"
+    },
+    {
       "id": "first-official-mention-of-sisters-of-morning-in-church",
       "name": "First official mention of Sisters of Morning in church records as a group independent from clergy",
       "start": "259PA",
@@ -8193,6 +8229,24 @@
       "wiki": "Dramatis Personae/Lists/Rulers of the Meadi"
     },
     {
+      "id": "battle-of-the-lot-mouth",
+      "name": "Floris I of Weadland defeats the raiders of Trykkerog at the Battle of the Lot Mouth",
+      "start": "~390PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris I#The Sea Raiders"
+    },
+    {
+      "id": "floris-i-the-great-is-chosen-king-of-weadland",
+      "name": "Floris I \"the Great\" is chosen King of Weadland by the Hillmoot",
+      "start": "381PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris I#The Hillmoot of 381PA"
+    },
+    {
       "id": "crisis-of-the-golden-throne",
       "name": "Crisis of the Golden Throne",
       "start": "382PA",
@@ -8816,6 +8870,15 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Fasimir the Great"
     },
     {
+      "id": "death-of-floris-i",
+      "name": "Death of Floris I \"the Great\", King of Weadland, his son Joost II is chosen king by the Hillmoot",
+      "start": "404PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris I#Death, Succession and Legacy"
+    },
+    {
       "id": "death-of-dagrin-longhand",
       "name": "Death of Dagrin \"Longhand\", Marshal of the Crown and founder of the House von Suld",
       "start": "405PA",
@@ -8916,7 +8979,7 @@
     },
     {
       "id": "the-conclave-of-410-canonises-melmer-of-uhl-tronos-of",
-      "name": "The Conclave of 410 canonises Melmer of Uhl & Tronos of the Veil",
+      "name": "The Conclave of 410 canonises Melmer of Uhl & Tronos of the Veil, but refuses to raise Floris I of Weadland, declining to bestow sainthood upon a worldly monarch",
       "start": "410PA",
       "track": "ilrakhan",
       "category": "faith",
