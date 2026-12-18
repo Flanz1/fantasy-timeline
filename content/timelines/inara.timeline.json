@@ -5491,7 +5491,7 @@
           "value": "von Weide"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Torvald I"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Torvald I"
     },
     {
       "id": "karajal-ar-farroul",
@@ -5876,6 +5876,42 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Trykkerogi Nations/Bykmali Nations/Rensköldsvik"
     },
     {
+      "id": "pieter-the-rich",
+      "name": "Pieter the Rich",
+      "start": "~258PA",
+      "end": "318PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 258PA, Raalbrug"
+        },
+        {
+          "label": "Died",
+          "value": "318PA, Raalbrug"
+        },
+        {
+          "label": "Occupation",
+          "value": "Lord of Raalbrug, Highlord of Weadland"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Weadland"
+        },
+        {
+          "label": "Culture",
+          "value": "Weadi Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "van Raal"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Pieter the Rich"
+    },
+    {
       "id": "first-official-mention-of-sisters-of-morning-in-church",
       "name": "First official mention of Sisters of Morning in church records as a group independent from clergy",
       "start": "259PA",
@@ -5923,7 +5959,7 @@
       "track": "ilrakhan",
       "category": "founding",
       "importance": 3,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Torvald I"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Torvald I"
     },
     {
       "id": "the-khatrym-of-kherova",
@@ -6309,7 +6345,7 @@
           "value": "von Weide"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten I"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Thorsten I"
     },
     {
       "id": "golden-empire",
@@ -6648,7 +6684,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Weadland"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Pieter the Rich"
     },
     {
       "id": "hagrash-of-ynkal-leads-thousands-of-minotaurs-into",
@@ -6893,7 +6929,7 @@
           "value": "von Medlan"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Toskar of Medlan"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Toskar of Medlan"
     },
     {
       "id": "banishment-of-the-four",
@@ -7023,7 +7059,7 @@
           "value": "von Gismar"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ardol III"
     },
     {
       "id": "the-alliance-of-the-old-moon-grows",
@@ -7140,7 +7176,7 @@
           "value": "von Weide"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar III"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Siegmar III"
     },
     {
       "id": "sultan-lizun-declares-the-doctrine-of-elbae",
@@ -7190,7 +7226,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 2,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten I#The Berngrader Peace"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Thorsten I#The Berngrader Peace"
     },
     {
       "id": "the-first-all-crowns-horse-race-is-held-under-thorsten",
@@ -7199,7 +7235,7 @@
       "track": "ilrakhan",
       "category": "peoples",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten I#Court and the All-Crowns"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Thorsten I#Court and the All-Crowns"
     },
     {
       "id": "karajal-founds-the-school-of-insight-at-alparak",
@@ -7259,7 +7295,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Toskar of Medlan#Lord of the Highlands"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Toskar of Medlan#Lord of the Highlands"
     },
     {
       "id": "medlan",
@@ -7292,7 +7328,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 2,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Toskar of Medlan#Lord of the Highlands"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Toskar of Medlan#Lord of the Highlands"
     },
     {
       "id": "death-of-ras-jasper-ii-the-old-of-vihr-after-forty",
@@ -7393,7 +7429,7 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Toskar of Medlan#The Battle of Unger Fields"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Toskar of Medlan#The Battle of Unger Fields"
     },
     {
       "id": "melmer",
@@ -7474,7 +7510,7 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#Accession and the war with Medlan"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ardol III#Accession and the war with Medlan"
     },
     {
       "id": "ardol-iii-marries-ulvina-of-barland-lady-of-the-lands",
@@ -7483,7 +7519,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#Ulvina of Barland"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ardol III#Ulvina of Barland"
     },
     {
       "id": "niedrest-grows-around-pale-rock-castle",
@@ -7499,7 +7535,7 @@
       "start": "352PA",
       "track": "ilrakhan",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#The Ironbelly wars"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ardol III#The Ironbelly wars"
     },
     {
       "id": "siegmar-iii-becomes-king-of-korsfall",
@@ -7508,7 +7544,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar III"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Siegmar III"
     },
     {
       "id": "ardol-iii-takes-gitrad-the-last-stronghold-of-the",
@@ -7517,7 +7553,7 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#The Ironbelly wars"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ardol III#The Ironbelly wars"
     },
     {
       "id": "the-maelzad-of-tintarol-lands-on-the-north-western",
@@ -7593,7 +7629,16 @@
       "track": "ilrakhan",
       "category": "faith",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar III#The Candleflame comes to Korsfall"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Siegmar III#The Candleflame comes to Korsfall"
+    },
+    {
+      "id": "dirk-i-van-raal-of-weadland-falls-against-the-kranmer",
+      "name": "Dirk I van Raal of Weadland falls in a war against the Kranmer",
+      "start": "363PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Lists/Rulers of the Meadi"
     },
     {
       "id": "death-of-toskar-lord-of-the-highlands-his-son-hadmar",
@@ -7602,7 +7647,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Toskar of Medlan#Death, Succession and Legacy"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Toskar of Medlan#Death, Succession and Legacy"
     },
     {
       "id": "melmers-first-voyage-to-trykkerog",
@@ -7628,7 +7673,7 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#The rebellions of his sons"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ardol III#The rebellions of his sons"
     },
     {
       "id": "the-kingdom-of-korsfall-declares-war-on-the-king-of",
@@ -7697,7 +7742,7 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#The rebellions of his sons"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ardol III#The rebellions of his sons"
     },
     {
       "id": "vihri-league-of-lords-is-formed",
@@ -7979,7 +8024,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol III#Death, Succession and Legacy"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ardol III#Death, Succession and Legacy"
     },
     {
       "id": "the-ancient-cult-of-volok-has-fully-merged-with-local",
@@ -8045,7 +8090,7 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 2,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar III#The war with Rulais"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Siegmar III#The war with Rulais"
     },
     {
       "id": "korsfall-conquers-dirneux-thierry-du-jera-is-declared",
@@ -8137,6 +8182,15 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
+    },
+    {
+      "id": "aart-i-the-martyr-of-weadland-is-slain-at-the-hillmoot",
+      "name": "Aart I \"the Martyr\" of Weadland is slain by his own magnates at the Hillmoot and venerated as a martyr in Raalbrug",
+      "start": "381PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Lists/Rulers of the Meadi"
     },
     {
       "id": "crisis-of-the-golden-throne",
@@ -8240,7 +8294,7 @@
           "value": "von Weide"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmund I"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Siegmund I"
     },
     {
       "id": "the-fellows-of-the-dancing-flame-propagate-gethricism",
@@ -8388,7 +8442,7 @@
           "value": "von Weide"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten II"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Thorsten II"
     },
     {
       "id": "order-of-the-silver-wheel-is-declared",
@@ -8704,7 +8758,7 @@
           "value": "von Kor"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Gernot I"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gernot I"
     },
     {
       "id": "natan-x-irontail-begins-the-natani-military-reforms",
@@ -8804,7 +8858,7 @@
           "value": "von Gismar"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol V"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ardol V"
     },
     {
       "id": "death-of-ras-boris-i-the-pious-his-son-jasper-iii",
@@ -8822,7 +8876,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmund I#Reign"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Siegmund I#Reign"
     },
     {
       "id": "siegmar-iv",
@@ -8858,7 +8912,7 @@
           "value": "von Weide"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar IV"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Siegmar IV"
     },
     {
       "id": "the-conclave-of-410-canonises-melmer-of-uhl-tronos-of",
@@ -8894,7 +8948,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmund I#Breaking the Woods"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Siegmund I#Breaking the Woods"
     },
     {
       "id": "thorsten-ii-becomes-the-first-king-of-korsfall-to-be",
@@ -8903,7 +8957,7 @@
       "track": "ilrakhan",
       "category": "faith",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten II#The Baptised King"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Thorsten II#The Baptised King"
     },
     {
       "id": "second-leveli-shirin-war",
@@ -9002,6 +9056,15 @@
       "track": "behera",
       "category": "peoples",
       "importance": 2
+    },
+    {
+      "id": "hillmoot-of-weadland-chooses-willem-i-over-joost-ii-s-son",
+      "name": "The Hillmoot of Weadland passes over the infant son of Joost II and chooses his cousin Willem I",
+      "start": "419PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Lists/Rulers of the Meadi"
     },
     {
       "id": "yagund",
@@ -9214,7 +9277,7 @@
           "value": "von Gismar"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tibor I"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor I"
     },
     {
       "id": "proclamation-of-427",
@@ -9223,7 +9286,7 @@
       "track": "ilrakhan",
       "category": "faith",
       "importance": 2,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten II#The Proclamation of 427"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Thorsten II#The Proclamation of 427"
     },
     {
       "id": "siegmar-v",
@@ -9259,7 +9322,7 @@
           "value": "von Weide"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/SIegmar V"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/SIegmar V"
     },
     {
       "id": "ralond-of-erbil-defeats-vulg",
@@ -9277,7 +9340,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Thorsten II#Death, Succession and Legacy"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Thorsten II#Death, Succession and Legacy"
     },
     {
       "id": "ardol-v-the-blessed-von-gismar-becomes-the-first",
@@ -9286,7 +9349,7 @@
       "track": "ilrakhan",
       "category": "faith",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol V"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ardol V"
     },
     {
       "id": "augurism-and-turvik-paganism-are-dwindling-as",
@@ -9453,7 +9516,7 @@
       "track": "ilrakhan",
       "category": "faith",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ardol V#The Blessed King"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ardol V#The Blessed King"
     },
     {
       "id": "zoete-van-dir",
@@ -9489,7 +9552,7 @@
           "value": "van Dir"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Zoete van Dir"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Zoete van Dir"
     },
     {
       "id": "vihr-declares-the-remnants-of-wermia-de-jure-under-her",
@@ -9580,7 +9643,7 @@
       "track": "ilrakhan",
       "category": "discovery",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar IV#The Mints of Siegmar"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Siegmar IV#The Mints of Siegmar"
     },
     {
       "id": "the-conclave-of-446-canonises-ralond-the-scaleslayer",
@@ -9616,7 +9679,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar IV#Lake Rog"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Siegmar IV#Lake Rog"
     },
     {
       "id": "gahenna",
@@ -9766,7 +9829,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Siegmar IV#Death, Succession and Legacy"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Siegmar IV#Death, Succession and Legacy"
     },
     {
       "id": "suzana-dragovic",
@@ -9957,7 +10020,7 @@
       "track": "ilrakhan",
       "category": "disaster",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/SIegmar V#The Tragedy of Rogsee"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/SIegmar V#The Tragedy of Rogsee"
     },
     {
       "id": "the-seventeen-sons-of-gav-raise-the-eye-of-zuhur-on",
@@ -10026,7 +10089,7 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tibor I#Reign"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor I#Reign"
     },
     {
       "id": "consecration-of-rogsee-abbey",
@@ -10035,7 +10098,7 @@
       "track": "ilrakhan",
       "category": "faith",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/SIegmar V#Final Years"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/SIegmar V#Final Years"
     },
     {
       "id": "death-of-siegmar-v-the-last-tree-the-last-of-the-house",
@@ -10044,7 +10107,7 @@
       "track": "ilrakhan",
       "importance": 1,
       "category": "politics",
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/SIegmar V#Death, Succession and Legacy"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/SIegmar V#Death, Succession and Legacy"
     },
     {
       "id": "gernot-i-von-kor-takes-the-throne-of-korsfall",
@@ -10053,7 +10116,7 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 2,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Gernot I#Accession"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gernot I#Accession"
     },
     {
       "id": "willow-affair",
@@ -10176,7 +10239,7 @@
           "value": "von Kor"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tormas I"
     },
     {
       "id": "kastock-and-the-jarls-of-the-eastern-shore-of-melmers",
@@ -10224,7 +10287,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tibor I#Death, Succession and Legacy"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor I#Death, Succession and Legacy"
     },
     {
       "id": "marlina-i-the-white-lady-becomes-queen-of-gisvale",
@@ -10260,7 +10323,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Gernot I#Death, Succession and Legacy"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gernot I#Death, Succession and Legacy"
     },
     {
       "id": "brother-holmgeir-of-rillberg-founds-the-brothers-of-the",
@@ -10720,7 +10783,7 @@
           "value": "von Kor"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Karl II"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Karl II"
     },
     {
       "id": "ysolde-du-bahr",
@@ -10756,7 +10819,7 @@
           "value": "du Bahr"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ysolde du Bahr"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ysolde du Bahr"
     },
     {
       "id": "leveli-conquest-of-central-amurez-conclave-of-495",
@@ -10774,7 +10837,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Zoete van Dir#Death, Succession and Legacy"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Zoete van Dir#Death, Succession and Legacy"
     },
     {
       "id": "red-pestilence-spreads-throughout-ilrakhan",
@@ -10827,7 +10890,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I#Reign"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tormas I#Reign"
     },
     {
       "id": "ogrelords-splinter",
@@ -10926,7 +10989,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I#The Inquirers and the Great Ordinance"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tormas I#The Inquirers and the Great Ordinance"
     },
     {
       "id": "prince-bishopric-of-bellhome",
@@ -10968,7 +11031,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I#The Inquirers and the Great Ordinance"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tormas I#The Inquirers and the Great Ordinance"
     },
     {
       "id": "death-of-marlina-i",
@@ -11012,7 +11075,7 @@
           "value": "von Gismar"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Marlina I"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Marlina I"
     },
     {
       "id": "the-tyrant-oxiter-becomes-the-ruler-of-the-one-order-in",
@@ -11262,7 +11325,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I#The Candle Oath"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tormas I#The Candle Oath"
     },
     {
       "id": "great-raalbrug-fire",
@@ -11481,7 +11544,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Tormas I#Death, Succession and Legacy"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tormas I#Death, Succession and Legacy"
     },
     {
       "id": "martas-the-fifteen-year-old-heir-of-karl-ii-of",
@@ -11490,7 +11553,7 @@
       "track": "ilrakhan",
       "category": "person",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Karl II#The Death of Martas"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Karl II#The Death of Martas"
     },
     {
       "id": "palus-argestes-creates-the-first-waxborn",
@@ -11667,7 +11730,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Karl II#The Foretold Death"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Karl II#The Foretold Death"
     },
     {
       "id": "the-drost-gerard-du-mirleux-is-found-dead-in-his",
@@ -11676,7 +11739,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Karl II#The Foretold Death"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Karl II#The Foretold Death"
     },
     {
       "id": "queen-regent-ysolde-du-bahr-lays-down-the-regency-of",
@@ -11685,7 +11748,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ysolde du Bahr#Regency"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ysolde du Bahr#Regency"
     },
     {
       "id": "the-regency-of-katerina-orders-that-ill-tidings-among",
@@ -11985,7 +12048,7 @@
           "value": "von Kor"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Ulrike I"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ulrike I"
     },
     {
       "id": "the-luchun-khaganate-subjugates-the-omna-of-ekkam",
@@ -15611,7 +15674,7 @@
           "value": "von Kor"
         }
       ],
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Gisela II"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
     },
     {
       "id": "tensions-between-the-paths-grow-within-riarang-the",
@@ -17082,7 +17145,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 2,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Gisela II"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
     },
     {
       "id": "ichori-choir-is-created",
@@ -18140,7 +18203,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi Royals/Gisela II"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
     },
     {
       "id": "modan-krindor",
