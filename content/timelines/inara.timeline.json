@@ -8351,6 +8351,15 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Siegmund I"
     },
     {
+      "id": "sultan-lizun-i-is-turned-into-a-golden-statue",
+      "name": "Sultan Lizun I is turned into a statue of gold by his son Inselim",
+      "start": "382PA",
+      "track": "behera",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Arcanum Obscuriae/Transmogrification#History"
+    },
+    {
       "id": "the-fellows-of-the-dancing-flame-propagate-gethricism",
       "name": "The Fellows of the Dancing Flame propagate Gethricism militarily in Cevolis",
       "start": "383PA",
@@ -8821,6 +8830,15 @@
       "track": "nirydia",
       "category": "politics",
       "importance": 1
+    },
+    {
+      "id": "sultan-lizun-i-returns-from-his-golden-statue",
+      "name": "Sultan Lizun I returns after twenty-one years of imprisonment in the golden statue",
+      "start": "403PA",
+      "track": "behera",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Arcanum Obscuriae/Transmogrification#History"
     },
     {
       "id": "first-korre-of-vignasoya-is-declared",
@@ -11097,6 +11115,42 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tormas I#The Inquirers and the Great Ordinance"
     },
     {
+      "id": "floris-iii",
+      "name": "Floris III",
+      "start": "~503PA",
+      "end": "~556PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 2,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 503PA, Grisden"
+        },
+        {
+          "label": "Died",
+          "value": "c. 556PA, Dellweid"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Weadland"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Weadland"
+        },
+        {
+          "label": "Culture",
+          "value": "Weadi Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "van Dir"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris III"
+    },
+    {
       "id": "death-of-marlina-i",
       "name": "Death of Marlina I; her younger sister's son becomes King Ardol VI of Gisvale",
       "start": "504PA",
@@ -12001,8 +12055,8 @@
       "start": "549PA",
       "track": "ilrakhan",
       "category": "war",
-      "importance": 2,
-      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Weadland"
+      "importance": 3,
+      "wiki": "Politics/Wars and Conflicts/Baeling Conquest of Weadland"
     },
     {
       "id": "culling-of-549-the-royal-procession-of-katerina-i-is",
@@ -12112,6 +12166,63 @@
         }
       ],
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ulrike I"
+    },
+    {
+      "id": "death-of-gjisbrecht-floris-iii-becomes-king-of-weadland",
+      "name": "Death of Gjisbrecht, King of Weadland, his son Floris III becomes King",
+      "start": "524PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris III#Early Life and Accession"
+    },
+    {
+      "id": "floris-iii-of-weadland-begins-to-pay-the-sea-silver",
+      "name": "Floris III of Weadland begins to pay the Sea Silver, a yearly tribute to the Baeling Emperors",
+      "start": "~530PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris III#The Sea Silver"
+    },
+    {
+      "id": "ophelia-nerille-is-slain-at-willowpeak-rise",
+      "name": "Ophelia Nerille is slain by Endir Musellard of the Order of the Gryphon at Willowpeak Rise",
+      "start": "539PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Arcanum Obscuriae/Transmogrification#History"
+    },
+    {
+      "id": "battle-of-igden-fields",
+      "name": "Battle of Igden Fields: Ragnvald I defeats the Weadi, the Counts van Olm and van Laak fall",
+      "start": "549PA",
+      "parent": "baeling-conquest-of-weadland",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Politics/Wars and Conflicts/Baeling Conquest of Weadland#The Invasion and Igden Fields"
+    },
+    {
+      "id": "wido-van-zee-makes-his-own-peace-for-zeeport",
+      "name": "Lord Wido van Zee makes his own peace with the Baeling for Zeeport",
+      "start": "549PA",
+      "parent": "baeling-conquest-of-weadland",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Politics/Wars and Conflicts/Baeling Conquest of Weadland#Black Wido"
+    },
+    {
+      "id": "battle-of-grisden",
+      "name": "Battle of Grisden: Ragnvald I defeats Floris III a second time, Prince Halewijn falls",
+      "start": "549PA",
+      "parent": "baeling-conquest-of-weadland",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Politics/Wars and Conflicts/Baeling Conquest of Weadland#Battle of Grisden"
     },
     {
       "id": "the-luchun-khaganate-subjugates-the-omna-of-ekkam",
@@ -12224,6 +12335,16 @@
       "wiki": "Dramatis Personae/Heroes & Adventurers/Historical Figures/Arvid Svaryxa"
     },
     {
+      "id": "the-last-bulls-ride",
+      "name": "The Last Bulls Ride: the exiled Floris III is defeated on the Dell River by Folkar Svensson and taken prisoner with Prince Giselfing of Gisvale",
+      "start": "555PA",
+      "parent": "baeling-conquest-of-weadland",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Politics/Wars and Conflicts/Baeling Conquest of Weadland#The Last Bulls Ride"
+    },
+    {
       "id": "korsfall-college-of-astronomy-and-magicks-is-founded",
       "name": "Korsfall College of Astronomy and Magicks is founded",
       "start": "556PA",
@@ -12278,6 +12399,15 @@
         }
       ],
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Galiatar Inkfingers"
+    },
+    {
+      "id": "death-of-gisdol-ii-hildegunde-ii-becomes-queen-of-gisvale",
+      "name": "Death of Gisdol II \"Steelfinger\" of Gisvale without heirs, his niece Hildegunde II, granddaughter of Floris III, becomes Queen of Gisvale",
+      "start": "558PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris III#Death and Legacy"
     },
     {
       "id": "leveli-civil-war",
@@ -16826,6 +16956,15 @@
       "wiki": "Nation Entries/Underland Realms/Ott"
     },
     {
+      "id": "sokol-venzur-of-proske-vanishes",
+      "name": "The Vezi Sokol Venzur of Proske vanishes, most likely in the winter of 730PA",
+      "start": "730PA",
+      "track": "nirydia",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Arcanum Obscuriae/Transmogrification#History"
+    },
+    {
       "id": "council-of-patwin-tower",
       "name": "Council of Patwin Tower",
       "start": "731PA",
@@ -20867,6 +21006,29 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Magda Bazena Nib"
     },
     {
+      "id": "hannah-verick",
+      "name": "Hannah Verick",
+      "start": "838PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "838PA, Mussling"
+        },
+        {
+          "label": "Occupation",
+          "value": "Rector of Korsfall College (formerly), retired"
+        },
+        {
+          "label": "Culture",
+          "value": "Gismer Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Hannah Verick"
+    },
+    {
       "id": "porto-casimiro-is-founded-in-western-itharia-by-cevoli",
       "name": "Porto Casimiro is founded in western Itharia by cevoli sailors",
       "start": "839PA",
@@ -23702,6 +23864,15 @@
         }
       ],
       "wiki": "Dramatis Personae/Explorers & Pirates/Sirmon Rezan"
+    },
+    {
+      "id": "hannah-verick-publishes-on-the-binding-of-form",
+      "name": "Hannah Verick publishes \"On the Binding of Form\", coining the term Transmogrification",
+      "start": "878PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 2,
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Hannah Verick#Transmogrification"
     },
     {
       "id": "crisis-of-the-untouched",
@@ -26684,6 +26855,15 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Urien & Garmish Rulers/Agnes I"
     },
     {
+      "id": "hannah-verick-publishes-recasting-and-release",
+      "name": "Hannah Verick publishes \"Recasting and Release\"",
+      "start": "896PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Hannah Verick#Transmogrification"
+    },
+    {
       "id": "treaty-of-paqor-sees-the-city-become-autonomous-from",
       "name": "Treaty of Paqor sees the city become autonomous from the Hierarchy under international pressure",
       "start": "897PA",
@@ -28014,6 +28194,15 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
+    },
+    {
+      "id": "hannah-verick-steps-down-as-rector-of-korsfall-college",
+      "name": "Hannah Verick steps down as Rector of Korsfall College, Pavo of Alban is elected in her place",
+      "start": "919PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Hannah Verick#Rector and Retirement"
     },
     {
       "id": "korsfall-lifts-the-ban-on-enchantment-magics-going",
