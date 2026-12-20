@@ -10389,6 +10389,15 @@
       "wiki": "Nation Entries/Historical Realms/Ilrakhan/Rean"
     },
     {
+      "id": "the-wizard-redemor-foretells-that-marlina-is-children-will",
+      "name": "The wizard Redemor foretells that the children of Queen Marlina I of Gisvale will break the crown and leaves Giselstatt for Ur",
+      "start": "476PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Marlina I#The Prophecy"
+    },
+    {
       "id": "king-morac-of-zepria-is-assassinated-at-a-feast-his",
       "name": "King Morac of Zepria is assassinated at a feast, his daughter Suzana takes the throne",
       "start": "479PA",
@@ -10484,6 +10493,16 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Vihri Royals/Boris Szinmo"
     },
     {
+      "id": "the-crowns-tome-the-great-census-of-gisvale",
+      "name": "The Crowns Tome, the great census of Gisvale ordered by Marlina I, is compiled",
+      "start": "~483PA",
+      "end": "486PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Marlina I#The Crowns Tome"
+    },
+    {
       "id": "the-unrelenting-qahori-of-the-kamerzin-sail-east-from",
       "name": "The unrelenting Qahori of the Kamerzin sail east from the Qahori Archipelago and settle on Durennis",
       "start": "485PA",
@@ -10541,6 +10560,15 @@
       "category": "war",
       "importance": 2,
       "wiki": "Nation Entries/Historical Realms/Ilrakhan/Halgrach"
+    },
+    {
+      "id": "the-wizard-redemor-dies-in-ur-on-an-expedition-against",
+      "name": "The wizard Redemor dies in Ur on an expedition against the witch Agatha of the Green Blade",
+      "start": "487PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Marlina I#The Prophecy"
     },
     {
       "id": "red-pestilence-is-first-seen-in-azuvke-in-southern",
@@ -10956,6 +10984,15 @@
       "wiki": "Nation Entries/Nations of Aisligos/Narzoi/Senso"
     },
     {
+      "id": "the-chapel-of-the-healer-raised-by-marlina-i-is",
+      "name": "The Chapel of the Healer, raised by Marlina I in honour of Saint Volboris, is consecrated at Giselstatt",
+      "start": "497PA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Marlina I#The Chapel of the Healer"
+    },
+    {
       "id": "after-a-period-of-instability-versil-of-rassel-is",
       "name": "After a period of instability, Versil of Rassel is declared new King of Urland",
       "start": "498PA",
@@ -11117,7 +11154,7 @@
     {
       "id": "floris-iii",
       "name": "Floris III",
-      "start": "~503PA",
+      "start": "~507PA",
       "end": "~556PA",
       "track": "ilrakhan",
       "category": "person",
@@ -11125,7 +11162,7 @@
       "fields": [
         {
           "label": "Born",
-          "value": "c. 503PA, Grisden"
+          "value": "c. 507PA, Grisden"
         },
         {
           "label": "Died",
@@ -11161,19 +11198,20 @@
     },
     {
       "id": "death-of-marlina-i-2",
-      "name": "Death of Marlina I",
-      "start": "504PA",
+      "name": "Marlina I",
+      "start": "444PA",
+      "end": "504PA",
       "track": "ilrakhan",
       "category": "person",
       "importance": 1,
       "fields": [
         {
           "label": "Born",
-          "value": "unknown"
+          "value": "444PA, Giselstatt"
         },
         {
           "label": "Died",
-          "value": "504PA"
+          "value": "504PA, Giselstatt"
         },
         {
           "label": "Occupation",
