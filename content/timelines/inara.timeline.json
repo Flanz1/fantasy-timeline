@@ -12457,6 +12457,15 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#The Later Reign"
     },
     {
+      "id": "the-amulet-of-the-vale-is-returned-to-the-exiled-heirs-of",
+      "name": "The Amulet of the Vale is returned to the exiled heirs of the Gismar by the house of Count Cederic of Trist",
+      "start": "589PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
+    },
+    {
       "id": "death-of-gunther-i-karl-iii-becomes-king-of-korsfall",
       "name": "Death of Gunther I \"the Honest\", his son Karl III becomes King of Korsfall",
       "start": "597PA",
@@ -21293,6 +21302,15 @@
       "category": "war",
       "importance": 2,
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath"
+    },
+    {
+      "id": "archduke-bernard-du-jera-of-dirneux-falls-loyal-to-the",
+      "name": "Archduke Bernard du Jera of Dirneux falls loyal to the Crown in the Fiseux Uprising",
+      "start": "832PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Dirneux"
     },
     {
       "id": "morelle-is-stripped-of-its-rights-as-archduchy-creation",
