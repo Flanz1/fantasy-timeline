@@ -13780,6 +13780,38 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Lesmere"
     },
     {
+      "id": "kingdom-of-aaland",
+      "name": "Kingdom of Aaland",
+      "start": "600PA",
+      "end": "640PA",
+      "track": "ilrakhan",
+      "category": "realm",
+      "importance": 2,
+      "fields": [
+        {
+          "label": "Government",
+          "value": "Feudal Monarchy, Union of Cities"
+        },
+        {
+          "label": "Capital",
+          "value": "Schipwig"
+        },
+        {
+          "label": "Preceded by",
+          "value": "Baeling Empire"
+        },
+        {
+          "label": "Formed",
+          "value": "c. 600PA"
+        },
+        {
+          "label": "Disbanded",
+          "value": "c. 640PA"
+        }
+      ],
+      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Aaland"
+    },
+    {
       "id": "first-mention-of-the-kingdom-of-cimfon",
       "name": "First mention of the Kingdom of Cimfon",
       "start": "592PA",
