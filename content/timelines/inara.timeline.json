@@ -13614,7 +13614,7 @@
     },
     {
       "id": "diedrik-of-medlan-becomes-king-of-gisvale",
-      "name": "Night of the Fish: Diedrik of Medlan takes Giselstatt and Tibor II of Gisvale prisoner and becomes King of Gisvale",
+      "name": "Night of the Fish: Diedrik of Medlan takes Giselstatt and Tibor II of Gisvale prisoner, later in the year he is crowned King of Medlan and Gisvale",
       "start": "589PA",
       "track": "ilrakhan",
       "category": "politics",
@@ -14522,12 +14522,12 @@
     },
     {
       "id": "death-of-diedrik-of-medlan-king-of-gisvale-his-son",
-      "name": "Death of Diedrik of Medlan, King of Gisvale, his son Ringil I succeeds him",
+      "name": "Death of Diedrik, King of Medlan and Gisvale, his son Ringil I succeeds him",
       "start": "622PA",
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Medlan"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Diedrik I#Death, Succession and Legacy"
     },
     {
       "id": "reanport-republic",
@@ -29562,6 +29562,60 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor II#Early Life and the Regency of Johanna"
+    },
+    {
+      "id": "death-of-adalmar-i-of-medlan-diedrik-becomes-lord",
+      "name": "Death of Lord Adalmar I of Medlan, his son Diedrik becomes Lord of Medlan",
+      "start": "579PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Diedrik I#Lord of Medlan"
+    },
+    {
+      "id": "giselher-of-gisvale-fails-to-take-giselstatt",
+      "name": "Giselher of Gisvale fails in his first attempt to take Giselstatt",
+      "start": "622PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Diedrik I#Death, Succession and Legacy"
+    },
+    {
+      "id": "diedrik-i",
+      "name": "Diedrik I",
+      "start": "~555PA",
+      "end": "622PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 555PA, Wormill"
+        },
+        {
+          "label": "Died",
+          "value": "622PA, Giselstatt"
+        },
+        {
+          "label": "Occupation",
+          "value": "Lord of Medlan, King of Medlan and Gisvale"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Medlan"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Medlan"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Diedrik I"
     }
   ],
   "integrations": {
