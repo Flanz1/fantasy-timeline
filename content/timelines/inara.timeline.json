@@ -12318,13 +12318,76 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ulrike I"
     },
     {
+      "id": "birth-of-karrel-greendrake-son-of-gunther-i",
+      "name": "Birth of Karrel Greendrake, illegitimate son of Gunther I and Helena von Bisel",
+      "start": "~558PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#Early Life"
+    },
+    {
+      "id": "gunther-i-marries-odile-du-bregelle-of-morelle",
+      "name": "Gunther I marries Odile du Bregelle of Morelle",
+      "start": "~560PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#Marriage"
+    },
+    {
+      "id": "gunther-i-and-lucien-break-up-the-sons-of-the-flame",
+      "name": "Gunther I and Lucien du Jera break up the Sons of the Flame",
+      "start": "562PA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#The Sons of the Flame"
+    },
+    {
+      "id": "gunther-i-destroys-the-nightbrush-clan-at-darkwater-falls",
+      "name": "Gunther I destroys the Nightbrush Clan at Darkwater Falls",
+      "start": "570PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#The Darkwater Falls"
+    },
+    {
+      "id": "gunther-i-takes-in-the-elaxi-gnomes-and-receives-the-ruby",
+      "name": "Gunther I takes in the Elaxi gnomes and receives the Ruby of Sulan",
+      "start": "~570PA",
+      "track": "ilrakhan",
+      "category": "peoples",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#The Elaxi and the Ruby of Sulan"
+    },
+    {
+      "id": "gunther-i-takes-in-the-children-of-tibor-ii-of-gisvale",
+      "name": "Gunther I takes in the children of Tibor II of Gisvale at Korsfall",
+      "start": "589PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#The Later Reign"
+    },
+    {
+      "id": "death-of-gunther-i-karl-iii-becomes-king-of-korsfall",
+      "name": "Death of Gunther I \"the Honest\", his son Karl III becomes King of Korsfall",
+      "start": "597PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#Death, Succession and Legacy"
+    },
+    {
       "id": "battle-of-darkwater-falls",
       "name": "Battle of Darkwater Falls: Lucien du Jera and his knights fall to the Nightbrush Clan",
       "start": "569PA",
       "track": "ilrakhan",
       "category": "war",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ulrike I#Death, Succession and Legacy"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#The Darkwater Falls"
     },
     {
       "id": "death-of-ulrike-i-gunther-i-becomes-king-of-korsfall",
@@ -12342,7 +12405,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ulrike I#Marriage to Lucien du Jera"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#Early Life"
     },
     {
       "id": "ulrike-i-marries-lucien-du-jera",
@@ -12674,7 +12737,8 @@
       "start": "560PA",
       "track": "ilrakhan",
       "category": "faith",
-      "importance": 1
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#The Sons of the Flame"
     },
     {
       "id": "natan-xix-illseed-dies-without-a-clear-successor-as-the",
