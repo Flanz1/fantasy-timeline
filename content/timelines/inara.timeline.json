@@ -12278,6 +12278,46 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Mario Benvolo"
     },
     {
+      "id": "gisdol-ii",
+      "name": "Gisdol II",
+      "start": "~499PA",
+      "end": "558PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 499PA, Giselstatt"
+        },
+        {
+          "label": "Died",
+          "value": "558PA, Giselstatt"
+        },
+        {
+          "label": "Epithet",
+          "value": "Steelfinger"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Gisvale"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Gisvale"
+        },
+        {
+          "label": "Culture",
+          "value": "Gismer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Gismar"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisdol II"
+    },
+    {
       "id": "death-of-ulrike-i",
       "name": "Ulrike I",
       "start": "~521PA",
@@ -12453,6 +12493,45 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ulrike I#Marriage to Lucien du Jera"
     },
     {
+      "id": "death-of-ardol-vi-gisdol-ii-becomes-king-of-gisvale",
+      "name": "Death of Ardol VI, his son Gisdol II \"Steelfinger\" becomes King of Gisvale",
+      "start": "520PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisdol II#Early Life and Accession"
+    },
+    {
+      "id": "war-of-the-bend",
+      "name": "War of the Bend: Gisdol II of Gisvale takes the lands south of Trinfurt from Urland",
+      "start": "532PA",
+      "end": "535PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 2,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisdol II#The War of the Bend"
+    },
+    {
+      "id": "battle-of-thilvin-woods",
+      "name": "Battle of Thilvin Woods: Sir Alain of Gard takes the right hand of Gisdol II, who is carried from the field by Count Cederic of Trist",
+      "start": "533PA",
+      "parent": "war-of-the-bend",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisdol II#The War of the Bend"
+    },
+    {
+      "id": "siege-of-barburg",
+      "name": "Siege of Barburg: the fortress above Barbridge is stormed, the first conquest of Barbridge",
+      "start": "535PA",
+      "parent": "war-of-the-bend",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisdol II#The War of the Bend"
+    },
+    {
       "id": "the-all-crowns-is-run-again-for-the-first-time-since-martas",
       "name": "The All-Crowns is run again for the first time since the death of Prince Martas",
       "start": "538PA",
@@ -12516,6 +12595,24 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Alberich II#Death, Succession and Legacy"
     },
     {
+      "id": "giselfing-of-gisvale-marries-johanna-daughter-of-floris-iii",
+      "name": "Prince Giselfing of Gisvale marries Johanna, the daughter of Floris III of Weadland",
+      "start": "~543PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisdol II#The Dell River and the Fall of Weadland"
+    },
+    {
+      "id": "birth-of-hildegunde-ii",
+      "name": "Birth of Hildegunde, eldest daughter of Giselfing and Johanna, the future Hildegunde II of Gisvale",
+      "start": "~544PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisdol II#The Dell River and the Fall of Weadland"
+    },
+    {
       "id": "battle-of-igden-fields",
       "name": "Battle of Igden Fields: Ragnvald I defeats the Weadi, the Counts van Olm and van Laak fall",
       "start": "549PA",
@@ -12553,6 +12650,15 @@
       "category": "war",
       "importance": 1,
       "wiki": "Nation Entries/Historical Realms/Nirydia/Luchun Khaganate"
+    },
+    {
+      "id": "gisdol-ii-holds-the-dell-river-against-the-baeling",
+      "name": "Gisdol II holds the Dell River against the Baeling, who turn back from its fords",
+      "start": "551PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisdol II#The Dell River and the Fall of Weadland"
     },
     {
       "id": "vihri-war-of-succession",
@@ -12685,6 +12791,15 @@
       "wiki": "Nation Entries/Underland Realms/Drow/Tur Filash"
     },
     {
+      "id": "prince-giselfing-of-gisvale-falls-from-the-mussvaults",
+      "name": "Prince Giselfing of Gisvale falls to his death from the Mussvaults near Mussling",
+      "start": "557PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisdol II#Death, Succession and Legacy"
+    },
+    {
       "id": "fenhir-the-seer-becomes-the-prophet-of-the-javalim-in",
       "name": "Fenhir the Seer becomes the Prophet of the Javalim in the eastern cities of Azuvke",
       "start": "558PA",
@@ -12728,7 +12843,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris III#Death and Legacy"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisdol II#Death, Succession and Legacy"
     },
     {
       "id": "leveli-civil-war",
