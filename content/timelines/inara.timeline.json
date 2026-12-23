@@ -12281,7 +12281,7 @@
       "id": "death-of-ulrike-i",
       "name": "Ulrike I",
       "start": "~521PA",
-      "end": "550PA",
+      "end": "556PA",
       "track": "ilrakhan",
       "category": "person",
       "importance": 1,
@@ -12292,7 +12292,11 @@
         },
         {
           "label": "Died",
-          "value": "550PA"
+          "value": "556PA, Korsfall"
+        },
+        {
+          "label": "Epithet",
+          "value": "the Hazel Queen"
         },
         {
           "label": "Occupation",
@@ -12312,6 +12316,42 @@
         }
       ],
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ulrike I"
+    },
+    {
+      "id": "battle-of-darkwater-falls",
+      "name": "Battle of Darkwater Falls: Lucien du Jera and his knights fall to the Nightbrush Clan",
+      "start": "569PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ulrike I#Death, Succession and Legacy"
+    },
+    {
+      "id": "death-of-ulrike-i-gunther-i-becomes-king-of-korsfall",
+      "name": "Death of Ulrike I, her son Gunther I becomes King of Korsfall",
+      "start": "556PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ulrike I#Death, Succession and Legacy"
+    },
+    {
+      "id": "birth-of-gunther-i",
+      "name": "Birth of Gunther I, son of Ulrike I and Lucien du Jera",
+      "start": "539PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ulrike I#Marriage to Lucien du Jera"
+    },
+    {
+      "id": "ulrike-i-marries-lucien-du-jera",
+      "name": "Ulrike I marries Lucien du Jera, ending the last quarrel of the Willow Affair",
+      "start": "538PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Ulrike I#Marriage to Lucien du Jera"
     },
     {
       "id": "death-of-gjisbrecht-floris-iii-becomes-king-of-weadland",
