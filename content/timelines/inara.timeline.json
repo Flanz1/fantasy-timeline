@@ -12381,6 +12381,24 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#Death, Succession and Legacy"
     },
     {
+      "id": "death-of-karl-iii-gunther-ii-becomes-king-of-korsfall",
+      "name": "Death of Karl III of Korsfall without children, his younger brother Gunther II becomes King",
+      "start": "612PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Lists/Rulers of the Meadi"
+    },
+    {
+      "id": "death-of-gunther-ii-karl-iv-becomes-king-of-korsfall",
+      "name": "Death of Gunther II of Korsfall, his son Karl IV becomes King",
+      "start": "620PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Lists/Rulers of the Meadi"
+    },
+    {
       "id": "battle-of-darkwater-falls",
       "name": "Battle of Darkwater Falls: Lucien du Jera and his knights fall to the Nightbrush Clan",
       "start": "569PA",
