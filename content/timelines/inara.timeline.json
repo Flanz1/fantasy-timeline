@@ -12643,6 +12643,16 @@
       "wiki": "Politics/Wars and Conflicts/Baeling Conquest of Weadland#Battle of Grisden"
     },
     {
+      "id": "the-golden-chair-of-blue-wouter-is-carried-off-to-alsebyn",
+      "name": "The Golden Chair of Blue Wouter is carried off from Grisden to Alsebyn",
+      "start": "549PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "parent": "baeling-conquest-of-weadland",
+      "importance": 1,
+      "wiki": "Politics/Wars and Conflicts/Baeling Conquest of Weadland#Battle of Grisden"
+    },
+    {
       "id": "the-luchun-khaganate-subjugates-the-omna-of-ekkam",
       "name": "The Luchun Khaganate subjugates the Omna of Ekkam",
       "start": "551PA",
@@ -12779,6 +12789,16 @@
       "category": "learning",
       "importance": 3,
       "wiki": "Organisations/Magical Institutions/Korsfall College"
+    },
+    {
+      "id": "floris-iii-the-last-king-of-weadland-dies-a-prisoner-of",
+      "name": "Floris III, the last King of Weadland, dies a prisoner of the Baeling at Dellweid",
+      "start": "556PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "parent": "baeling-conquest-of-weadland",
+      "importance": 1,
+      "wiki": "Politics/Wars and Conflicts/Baeling Conquest of Weadland#The Last Bulls Ride"
     },
     {
       "id": "rebellion-of-tur-filash",
