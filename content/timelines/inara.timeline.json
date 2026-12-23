@@ -11233,6 +11233,78 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Marlina I"
     },
     {
+      "id": "wartas-ii",
+      "name": "Wartas II",
+      "start": "~470PA",
+      "end": "531PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 470PA, Wormill"
+        },
+        {
+          "label": "Died",
+          "value": "531PA, Wormill"
+        },
+        {
+          "label": "Occupation",
+          "value": "Lord of Medlan, Drost of Medlan"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Medlan"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Medlan"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Wartas II"
+    },
+    {
+      "id": "alberich-ii",
+      "name": "Alberich II",
+      "start": "~493PA",
+      "end": "539PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 493PA, Wormill"
+        },
+        {
+          "label": "Died",
+          "value": "539PA, Wormill"
+        },
+        {
+          "label": "Occupation",
+          "value": "Lord of Medlan"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Medlan"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Medlan"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Alberich II"
+    },
+    {
       "id": "the-tyrant-oxiter-becomes-the-ruler-of-the-one-order-in",
       "name": "The Tyrant Oxiter becomes the Ruler of the One Order in the central Mistspires",
       "start": "505PA",
@@ -11347,6 +11419,15 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Vihri Royals/Katerina I"
     },
     {
+      "id": "death-of-trebor-i-of-medlan-his-son-alberich-i-becomes-lord",
+      "name": "Death of Trebor I of Medlan, his son Alberich I becomes Lord of Medlan",
+      "start": "509PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Wartas II#The Drost of Medlan"
+    },
+    {
       "id": "kulum-is-founded-by-pilvian-and-kherovan-settlers",
       "name": "Kulum is founded by pilvian and Kherovan Settlers",
       "start": "510PA",
@@ -11418,6 +11499,15 @@
       "importance": 1
     },
     {
+      "id": "alberich-i-of-medlan-dies-on-a-hunt-wartas-ii-becomes-lord",
+      "name": "Alberich I of Medlan dies on a hunt in the Antlerwood, his brother Wartas II \"Crowbeard\" becomes Lord of Medlan and confines Alberich II and Rianne in the Silver Tower",
+      "start": "512PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Wartas II#The Antlerwood"
+    },
+    {
       "id": "the-duel-of-the-great-khans",
       "name": "The Duel of the Great Khans",
       "start": "513PA",
@@ -11474,6 +11564,15 @@
       "wiki": "Religions/Gethric Faith/The Saints/Tytus"
     },
     {
+      "id": "ortwin-son-of-alberich-ii-is-born-in-secret",
+      "name": "Siara von Medlan secretly gives birth to Ortwin, son of Alberich II, who is raised as a foundling by the clergy of Bellhome",
+      "start": "514PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Wartas II#The Escape"
+    },
+    {
       "id": "tormas-i-forbids-the-candle-oath",
       "name": "King Tormas I forbids the Candle Oath in the royal domain of Korsfall, but the ban is never enforced",
       "start": "515PA",
@@ -11516,6 +11615,15 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 2
+    },
+    {
+      "id": "alberich-ii-and-rianne-break-out-of-the-silver-tower",
+      "name": "Alberich II and his sister Rianne break out of the Silver Tower, Rianne is killed by her brother's blade in the duel with Fionne Shallowstep, who brings him back to the tower",
+      "start": "~519PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Alberich II#The Death of Rianne"
     },
     {
       "id": "the-duke-of-battvia-declares-himself-prince-formation",
@@ -12215,6 +12323,15 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris III#Early Life and Accession"
     },
     {
+      "id": "wartas-ii-makes-peace-with-alberich-ii",
+      "name": "Wartas II makes peace with his nephew Alberich II, who is released, marries Siara and is proclaimed heir to Medlan together with their son Ortwin",
+      "start": "528PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Alberich II#The Peace and the Siege of Praum"
+    },
+    {
       "id": "floris-iii-of-weadland-begins-to-pay-the-sea-silver",
       "name": "Floris III of Weadland begins to pay the Sea Silver, a yearly tribute to the Baeling Emperors",
       "start": "~530PA",
@@ -12224,6 +12341,15 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris III#The Sea Silver"
     },
     {
+      "id": "death-of-wartas-ii-crowbeard-alberich-ii-becomes-lord",
+      "name": "Death of Wartas II \"Crowbeard\", his nephew Alberich II \"the Younger\" becomes Lord of Medlan",
+      "start": "531PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Wartas II#Death, Succession and Legacy"
+    },
+    {
       "id": "ophelia-nerille-is-slain-at-willowpeak-rise",
       "name": "Ophelia Nerille is slain by Endir Musellard of the Order of the Gryphon at Willowpeak Rise",
       "start": "539PA",
@@ -12231,6 +12357,15 @@
       "category": "person",
       "importance": 1,
       "wiki": "Arcanum Obscuriae/Transmogrification#History"
+    },
+    {
+      "id": "death-of-alberich-ii-the-younger-ortwin-ii-becomes-lord",
+      "name": "Death of Alberich II \"the Younger\", his son Ortwin II becomes Lord of Medlan",
+      "start": "539PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Alberich II#Death, Succession and Legacy"
     },
     {
       "id": "battle-of-igden-fields",
@@ -17653,6 +17788,15 @@
       "wiki": "Nation Entries/Nations of Nirydia/Southern Nirydia/Kareli Hierarchy"
     },
     {
+      "id": "the-silver-tower-is-first-staged-at-jera",
+      "name": "Jaques Eluvi's play The Silver Tower is first staged at Jera",
+      "start": "752PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Cultures & Traditions/Plays, Sagas & Poems/The Silver Tower"
+    },
+    {
       "id": "the-hobgoblin-tazdirt-writes-the-four-sayings",
       "name": "The Hobgoblin Tazdirt writes the Four Sayings",
       "start": "753PA",
@@ -18576,6 +18720,15 @@
         }
       ],
       "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Barzin"
+    },
+    {
+      "id": "treeplague-ravages-ur-and-southern-vihr",
+      "name": "Treeplague ravages Ur and southern Vihr",
+      "start": "776PA",
+      "parent": "treeplague",
+      "track": "ilrakhan",
+      "category": "disaster",
+      "importance": 1
     },
     {
       "id": "fifth-zuhuri-holy-war",
@@ -21892,6 +22045,16 @@
         }
       ],
       "wiki": "Nation Entries/Nations of Behera/Guadaxerra"
+    },
+    {
+      "id": "battle-of-dilfields",
+      "name": "Battle of Dilfields: the Army of Gisvale, denied the support of the von Kran of Lesmere, is beaten alone on its march to the siege of Uhl",
+      "start": "851PA",
+      "parent": "war-of-horn-and-fang",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
     },
     {
       "id": "battle-of-the-bay",
