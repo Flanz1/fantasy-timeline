@@ -13614,7 +13614,7 @@
     },
     {
       "id": "diedrik-of-medlan-becomes-king-of-gisvale",
-      "name": "Diedrik of Medlan becomes King of Gisvale",
+      "name": "Night of the Fish: Diedrik of Medlan takes Giselstatt and Tibor II of Gisvale prisoner and becomes King of Gisvale",
       "start": "589PA",
       "track": "ilrakhan",
       "category": "politics",
@@ -29553,6 +29553,15 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor II#Death, Succession and Legacy"
+    },
+    {
+      "id": "death-of-johanna-regent-of-gisvale",
+      "name": "Death of Johanna, daughter of Floris III and longtime regent of Gisvale",
+      "start": "584PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor II#Early Life and the Regency of Johanna"
     }
   ],
   "integrations": {
