@@ -13619,7 +13619,7 @@
       "track": "ilrakhan",
       "category": "politics",
       "importance": 2,
-      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Medlan"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor II#The Night of the Fish"
     },
     {
       "id": "emperor-erik-ii-falls-aboard-the-gyllehelm-to-the-skald",
@@ -29472,6 +29472,87 @@
       "category": "war",
       "importance": 1,
       "wiki": "Dramatis Personae/Scoundrels & Villains/Lurgak"
+    },
+    {
+      "id": "tibor-ii",
+      "name": "Tibor II",
+      "start": "~562PA",
+      "end": "~611PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 562PA, Giselstatt"
+        },
+        {
+          "label": "Died",
+          "value": "c. 611PA, Wormill"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Gisvale"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Gisvale"
+        },
+        {
+          "label": "Culture",
+          "value": "Gismer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Gismar"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor II"
+    },
+    {
+      "id": "accession-of-tibor-ii-the-feeble-of-gisvale",
+      "name": "Death of Hildegunde II of Gisvale, her seven-year-old son Tibor II \"the Feeble\" becomes King under the regency of his grandmother Johanna",
+      "start": "569PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor II#Early Life and the Regency of Johanna"
+    },
+    {
+      "id": "diedrik-of-medlan-named-protector-of-gisvale",
+      "name": "Diedrik of Medlan quells a feud among the vassals of Gisvale and is named Protector of the Realm by Tibor II",
+      "start": "587PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor II#The King in his Chambers"
+    },
+    {
+      "id": "duke-of-turfield-retakes-barbridge-for-urland",
+      "name": "The Duke of Turfield, on the orders of John III of Urland, retakes Barbridge, the conquests of Gisdol II are lost to Gisvale",
+      "start": "590PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor II#Merigold Bridge"
+    },
+    {
+      "id": "battle-of-merigold-bridge",
+      "name": "Battle of Merigold Bridge: Diedrik of Medlan crushes the loyalist lords of Gisvale, Count Fabian von Trinfurt falls",
+      "start": "590PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor II#Merigold Bridge"
+    },
+    {
+      "id": "death-of-tibor-ii-the-feeble-hostage-at-wormill",
+      "name": "Death of Tibor II \"the Feeble\", the deposed King of Gisvale, a hostage of Medlan at Wormill Keep",
+      "start": "~611PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Tibor II#Death, Succession and Legacy"
     }
   ],
   "integrations": {
