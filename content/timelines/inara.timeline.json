@@ -12336,6 +12336,24 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#Marriage"
     },
     {
+      "id": "birth-of-karl-iii-son-of-gunther-i",
+      "name": "Birth of Karl III, elder son of Gunther I and Odile du Bregelle",
+      "start": "~562PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#The Sons of the Flame"
+    },
+    {
+      "id": "birth-of-gunther-ii-son-of-gunther-i",
+      "name": "Birth of Gunther II, younger son of Gunther I and Odile du Bregelle",
+      "start": "~566PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gunther I#The Sons of the Flame"
+    },
+    {
       "id": "gunther-i-and-lucien-break-up-the-sons-of-the-flame",
       "name": "Gunther I and Lucien du Jera break up the Sons of the Flame",
       "start": "562PA",
