@@ -6640,6 +6640,15 @@
       "wiki": "Politics/Wars and Conflicts/Vihri-Reani War"
     },
     {
+      "id": "hildegunde-i-succeeds-ardol-i-as-the-first-queen-of-gisvale",
+      "name": "Hildegunde I succeeds her father Ardol I as the first Queen of Gisvale",
+      "start": "292PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale#History"
+    },
+    {
       "id": "siegmar-i-of-korsfall-and-the-levies-of-morelle-drive",
       "name": "Siegmar I of Korsfall and the levies of Morelle drive the Locni from the Arvale Pass and the larger vales of the Lowsteps",
       "start": "293PA",
@@ -14600,6 +14609,15 @@
       "importance": 1
     },
     {
+      "id": "kylian-i-the-false-gryphon-is-deposed-by-uther-iii",
+      "name": "Kylian I \"the False Gryphon\" of Urland is deposed by his stepbrother Uther III after seven years of civil war over his legitimacy",
+      "start": "626PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Lists/Rulers of Urland#The Rassel Dynasty"
+    },
+    {
       "id": "early-yoroy-period-begins-in-the-twintail-imperium",
       "name": "Early Yoroy Period begins in the Twintail Imperium",
       "start": "627PA",
@@ -16461,6 +16479,16 @@
       "category": "war",
       "importance": 2,
       "wiki": "Nation Entries/Historical Realms/Ilrakhan/Urland"
+    },
+    {
+      "id": "uther-iv-the-last-gryphon-falls-in-the-siege-of-the-capital",
+      "name": "Uther IV \"the Last Gryphon\" falls in the siege of the capital with Duke Oswald III of Turfield and most of the nobility of Urland",
+      "start": "696PA",
+      "parent": "hobgoblin-invasion",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Lists/Rulers of Urland#The Rassel Dynasty"
     },
     {
       "id": "ak-saray-is-formed",
