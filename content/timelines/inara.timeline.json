@@ -8229,6 +8229,15 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
     },
     {
+      "id": "aart-i-is-chosen-king-of-weadland",
+      "name": "Aart I is chosen King of Weadland by the Hillmoot, his brother Floris serves him as captain of his household",
+      "start": "374PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris I#Early Life"
+    },
+    {
       "id": "aart-i-the-martyr-of-weadland-is-slain-at-the-hillmoot",
       "name": "Aart I \"the Martyr\" of Weadland is slain by his own magnates at the Hillmoot and venerated as a martyr in Raalbrug",
       "start": "381PA",
@@ -8245,6 +8254,15 @@
       "category": "war",
       "importance": 1,
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris I#The Sea Raiders"
+    },
+    {
+      "id": "law-of-floris",
+      "name": "Floris I has the customs of the Four Tribes written down as the Law of Floris, the first written law of the Weadi",
+      "start": "~400PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris I#Law and Learning"
     },
     {
       "id": "floris-i-the-great-is-chosen-king-of-weadland",
@@ -12577,6 +12595,16 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Floris III#The Sea Silver"
     },
     {
+      "id": "gisdol-ii-raises-a-line-of-forts-along-the-dell-river",
+      "name": "Gisdol II raises a line of forts along the Dell River against the Baeling",
+      "start": "~530PA",
+      "end": "~550PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisdol II#The Dell River and the Fall of Weadland"
+    },
+    {
       "id": "death-of-wartas-ii-crowbeard-alberich-ii-becomes-lord",
       "name": "Death of Wartas II \"Crowbeard\", his nephew Alberich II \"the Younger\" becomes Lord of Medlan",
       "start": "531PA",
@@ -12789,6 +12817,15 @@
       "category": "war",
       "importance": 1,
       "wiki": "Politics/Wars and Conflicts/Baeling Conquest of Weadland#The Last Bulls Ride"
+    },
+    {
+      "id": "giselfing-of-gisvale-is-ransomed-by-gisdol-ii-and-returns",
+      "name": "Prince Giselfing of Gisvale is ransomed by Gisdol II for his weight in gold and returns home",
+      "start": "556PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisdol II#Death, Succession and Legacy"
     },
     {
       "id": "korsfall-college-of-astronomy-and-magicks-is-founded",
@@ -15056,6 +15093,15 @@
       "category": "politics",
       "importance": 2,
       "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
+    },
+    {
+      "id": "birth-of-gildher-son-of-liara-i-and-gunther-iii",
+      "name": "Birth of Gildher, firstborn son of Liara I and Gunther III, the future Gildher I of Meadrath",
+      "start": "647PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath"
     },
     {
       "id": "battle-of-greyfields",
@@ -18109,6 +18155,15 @@
       "wiki": "Cultures & Traditions/Plays, Sagas & Poems/The Silver Tower"
     },
     {
+      "id": "the-bellhome-version-of-the-silver-tower-is-written",
+      "name": "The Bellhome version of The Silver Tower is written for a clerical audience, with no prophecy or ghost",
+      "start": "~795PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Cultures & Traditions/Plays, Sagas & Poems/The Silver Tower#The Bellhome Version"
+    },
+    {
       "id": "the-hobgoblin-tazdirt-writes-the-four-sayings",
       "name": "The Hobgoblin Tazdirt writes the Four Sayings",
       "start": "753PA",
@@ -21019,6 +21074,15 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1
+    },
+    {
+      "id": "rivalt-du-chian-is-exchanged-for-sir-berengar-harffan",
+      "name": "Rivalt du Chian is exchanged for his Cimfoni prisoner Sir Berengar Harffan and returns to Meadrath to a hero's reception",
+      "start": "828PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath"
     },
     {
       "id": "floating-ore-carts-of-deepforged-silver-run-in-the-inos",
