@@ -3,19 +3,33 @@
 // name, each account is listed once, the model's rules) run on the same files in tests/model-rules.test.ts, with the
 // code the page and the API use. Schema errors are worded by src/core/schema-errors.js, the same words the timeline
 // API sends back when it refuses a save (`schemaErrors`).
-// Run with: npm run validate
+//
+// Run with: npm run validate. It works in a fresh checkout too, before npm ci: without Ajv it uses the validators the
+// timeline API ships (worker/src/generated/validators.js, the same schemas compiled), which check everything but the
+// "uri" format of a few addresses. CI always has Ajv, and fails here when it does not.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import Ajv2020 from "ajv/dist/2020.js";
-import addFormats from "ajv-formats";
 import { describeSchemaErrors } from "../src/core/schema-errors.js";
 
 const read = (url) => JSON.parse(readFileSync(url, "utf8"));
 const at = (rel) => new URL(`../${rel}`, import.meta.url);
-const ajv = new Ajv2020({ allErrors: true });
-addFormats(ajv);
-const timeline = ajv.compile(read(at("schema/timeline.schema.json")));
-const access = ajv.compile(read(at("schema/access.schema.json")));
+const { timeline, access } = await validators();
+
+async function validators() {
+  let Ajv2020, addFormats;
+  try {
+    ({ default: Ajv2020 } = await import("ajv/dist/2020.js"));
+    ({ default: addFormats } = await import("ajv-formats"));
+  } catch (e) {
+    if (e.code !== "ERR_MODULE_NOT_FOUND" || process.env.CI) throw e;
+    console.log("Ajv is not installed: using the timeline API's validators, which leave the format of addresses to CI.");
+    const { validateTimeline, validateAccess } = await import("../worker/src/generated/validators.js");
+    return { timeline: validateTimeline, access: validateAccess };
+  }
+  const ajv = new Ajv2020({ allErrors: true });
+  addFormats(ajv);
+  return { timeline: ajv.compile(read(at("schema/timeline.schema.json"))), access: ajv.compile(read(at("schema/access.schema.json"))) };
+}
 
 let failed = 0;
 
