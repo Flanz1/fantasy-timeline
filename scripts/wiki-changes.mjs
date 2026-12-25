@@ -73,7 +73,7 @@ const sameDate = (s) => s.replace(/[~\s,]/g, "").toUpperCase();
 export const datesIn = (text) => new Set((text.match(/\d[\d.,]*\s?[KMB]?\s?(?:PA|BA)\b/gi) ?? []).map(sameDate));
 
 /** Whether a sentence says when, in any form: also "the 6th century PA", "the 600s", "in the year 612". */
-export const saysWhen = (s) => /\b(?:PA|BA)\b|\d(?:PA|BA)\b|\bcentur|\byears?\b|\b\d{3,}s?\b/i.test(s);
+export const saysWhen = (s) => /\b(?:PA|BA)\b|\d[KMB]?(?:PA|BA)\b|\bcentur|\byears?\b|\b\d{3,}s?\b/i.test(s);
 
 /** The events that start or end on one of `dates`, one line each, in the file's order. */
 export function eventsOn(events, dates) {

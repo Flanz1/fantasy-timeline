@@ -27,7 +27,7 @@ describe("scripts/wiki-changes.mjs", () => {
   });
 
   it("keeps a new note's sentences that say when in any form", () => {
-    for (const s of ["It fell in 612PA.", "Built c. 10k BA.", "In the 6th century PA it grew.", "By the 600s it was gone.", "Ten years later he died.", "In early PA times."]) expect(saysWhen(s), s).toBe(true);
+    for (const s of ["It fell in 612PA.", "Built c. 10k BA.", "Built c. 10kBA.", "The seas formed 2.8MBA.", "In the 6th century PA it grew.", "By the 600s it was gone.", "Ten years later he died.", "In early PA times."]) expect(saysWhen(s), s).toBe(true);
     expect(saysWhen("He was a cautious man with 3 dogs.")).toBe(false);
   });
 
