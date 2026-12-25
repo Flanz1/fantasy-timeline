@@ -30,6 +30,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      issues: read
       pull-requests: read
     outputs:
       tested: ${{ steps.ask.outputs.tested }}

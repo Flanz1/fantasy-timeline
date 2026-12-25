@@ -6,14 +6,18 @@ import deploy from "../.github/workflows/deploy.yml?raw";
 import e2e from "../.github/workflows/e2e.yml?raw";
 import { JOBS, testedInPullRequest } from "../scripts/tested-in-pr.mjs";
 
-const repo = { full_name: "o/r" };
+const repo = { full_name: "o/r", owner: { login: "o" } };
+const base = { repo, ref: "master" };
+const CLOSED = "pulls?state=closed&sort=updated&direction=desc&per_page=100";
 const passed = JOBS.map((name) => ({ name, conclusion: "success" }));
 /** GitHub's answers for a squash merge `m` (parent `p`) of the up-to-date branch head `h`, tested by run 7. */
 const good = (): Record<string, unknown> => ({
-  "commits/m/pulls": [{ number: 5, merged_at: "2026-12-23T00:00:00Z", merge_commit_sha: "m", head: { sha: "h", repo }, base: { repo } }],
+  [CLOSED]: [{ number: 5, merged_at: "2026-12-23T00:00:00Z", merge_commit_sha: "m", head: { sha: "h", ref: "fix/a", repo }, base }],
   "git/commits/m": { tree: { sha: "t" }, parents: [{ sha: "p" }] },
   "git/commits/h": { tree: { sha: "t" } },
   "compare/p...h?per_page=1": { behind_by: 0 },
+  "issues/5/events?per_page=100": [{ event: "merged" }],
+  "pulls?state=all&head=o%3Afix%2Fa&per_page=100": [{ number: 5, base }],
   "actions/workflows/ci.yml/runs?event=pull_request&status=success&head_sha=h&per_page=10": { workflow_runs: [{ id: 7, html_url: "run 7" }] },
   "actions/runs/7/jobs?per_page=100": { jobs: passed },
 });
@@ -21,7 +25,7 @@ const ask = (over: Record<string, unknown> = {}) => {
   const answers = { ...good(), ...over };
   return testedInPullRequest((path) => (path in answers ? Promise.resolve(answers[path]) : Promise.reject(new Error(`unexpected ${path}`))), "m");
 };
-const pull = (over: object) => ({ "commits/m/pulls": [{ ...(good()["commits/m/pulls"] as object[])[0], ...over }] });
+const pull = (over: object) => ({ [CLOSED]: [{ ...(good()[CLOSED] as object[])[0], ...over }] });
 
 describe("testedInPullRequest", () => {
   it("is true for the merge of an up-to-date branch whose checks passed", async () => {
@@ -29,7 +33,7 @@ describe("testedInPullRequest", () => {
   });
 
   it("is false for a commit pushed to master, and for one that a pull request only contains", async () => {
-    expect((await ask({ "commits/m/pulls": [] })).tested).toBe(false);
+    expect((await ask({ [CLOSED]: [] })).tested).toBe(false);
     expect((await ask(pull({ merge_commit_sha: "other" }))).tested).toBe(false);
     expect((await ask(pull({ merged_at: null }))).tested).toBe(false);
   });
@@ -39,6 +43,14 @@ describe("testedInPullRequest", () => {
     expect((await ask(pull({ head: { sha: "h", repo: null } }))).tested).toBe(false);
     expect((await ask({ "compare/p...h?per_page=1": { behind_by: 1 } })).tested).toBe(false);
     expect((await ask({ "git/commits/h": { tree: { sha: "other" } } })).tested).toBe(false);
+  });
+
+  it("is false when the checks may have run against another base", async () => {
+    const siblings = "pulls?state=all&head=o%3Afix%2Fa&per_page=100";
+    expect((await ask({ "issues/5/events?per_page=100": [{ event: "base_ref_changed" }] })).tested).toBe(false);
+    expect((await ask({ "issues/5/events?per_page=100": [{ event: "automatic_base_change_succeeded" }] })).tested).toBe(false);
+    expect((await ask({ [siblings]: [{ number: 5, base }, { number: 4, base: { repo, ref: "stack/one" } }] })).tested).toBe(false);
+    expect((await ask({ [siblings]: [] })).tested).toBe(false);
   });
 
   it("is false when no run passed, or the browser check was skipped or missing", async () => {
