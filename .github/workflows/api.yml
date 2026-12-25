@@ -1,13 +1,13 @@
 name: Timeline API
 
 # Deploys the timeline API (worker/) to Cloudflare Workers whenever it, or the code and schemas it is built from,
-# change on master. Pull requests that touch the same paths run the tests and the typecheck, never the deploy.
+# change on master. Not on pull requests: ci.yml runs the same typecheck and all of the tests on every one of them.
 # Does nothing until the Cloudflare and GitHub App secrets are set (see docs/backend.md); once the variable
 # API_DEPLOY_REQUIRED is "true", a master run that cannot deploy fails instead of passing with a notice.
 on:
   push:
     branches: [master]
-    paths: &paths
+    paths:
       - "worker/**"
       # The Worker bundles the access rules, the calendar engine and the model from here.
       - "src/core/**"
@@ -21,20 +21,18 @@ on:
       - ".github/workflows/api.yml"
       # The setup action every job uses.
       - ".github/actions/setup/**"
-  pull_request:
-    paths: *paths
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Deploys queue one at a time and are never cancelled; a newer push to a pull request cancels that PR's older run.
+# Deploys queue one at a time and are never cancelled.
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('timeline-api-pr-{0}', github.ref) || 'timeline-api' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: timeline-api
+  cancel-in-progress: false
 
 jobs:
-  # No secrets here: runs on every trigger (pull requests, forks, a repository that isn't set up yet).
+  # No secrets here: runs on every trigger (other branches, a repository that isn't set up yet).
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -54,10 +52,10 @@ jobs:
       - name: Worker tests
         run: npx vitest run worker validators session crypto
 
-  # Only master deploys; pull requests and runs on other branches stop after the tests. Only this job reads secrets.
+  # Only master deploys; runs on other branches stop after the tests. Only this job reads secrets.
   deploy:
     needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -120,8 +118,8 @@ jobs:
             SESSION_KEY
 
   # A failed or timed-out test or deploy on master otherwise only shows as a red run, and nobody hears of it. Open an
-  # issue (or comment on the open one) so it is seen, and close it when a later deploy goes through. Pull requests and
-  # runs on other branches never get here; a deploy skipped because the secrets aren't set leaves the issue as it is.
+  # issue (or comment on the open one) so it is seen, and close it when a later deploy goes through.
+  # Runs on other branches never get here; a deploy skipped because the secrets aren't set leaves the issue as it is.
   # No checkout and no npm, so no third-party code runs next to a token that can write issues.
   report:
     needs: [test, deploy]

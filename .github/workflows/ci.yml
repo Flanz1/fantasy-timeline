@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels that PR's older run. Manual runs (wiki-theme.yml starts one) are never cancelled.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   # Decides whether the browser check is needed. A job-level condition (not workflow-level paths-ignore) so that a
   # docs-only pull request still gets every check reported, with e2e as "skipped", which a required check accepts.
@@ -50,7 +55,8 @@ jobs:
       - uses: ./.github/actions/setup
       - run: npm run validate
       - run: npm run check
-      - run: npm run build
+      # Not `npm run build`: its typecheck has just run.
+      - run: npm run bundle
 
   # The browser check: reading and edit mode on the built demo page (VITE_API unset), in headless Chromium. The job
   # itself is .github/workflows/e2e.yml, which deploy.yml also calls before every deploy.
