@@ -7,9 +7,11 @@ name: E2E
 #
 # Four shards on four runners, each its own job with its own log and report. Chromium runs on the runner itself: the
 # stock ubuntu runner already has every system library it needs, and the one download (the headless shell, about 130 MB)
-# takes a few seconds, less than pulling the Playwright container image did. Tests are cut into contiguous quarters by
-# Playwright (the first quarter holds the slow chronicle.spec.ts, so it is the one that sets the pace), so a shard's
-# length depends on where tests sit, not on how many there are.
+# takes a few seconds, less than pulling the Playwright container image did. Playwright cuts the tests, in file order,
+# into contiguous shards, and the first file (chronicle.spec.ts: 7 tests, about as long as the other 53 together)
+# is slow, so the first shard gets only 7/60 of the tests (PWTEST_SHARD_WEIGHTS, a Playwright setting that is not in its
+# docs: where a release ignores it the shards are merely less even, and where the number of weights differs from the
+# number of shards it fails loudly; tests/tested-in-pr.test.ts keeps them in step with the shard list).
 on:
   workflow_call:
     inputs:
@@ -63,6 +65,8 @@ jobs:
       # Builds the page and serves it with vite preview (playwright.config.ts webServer).
       - name: Run this shard
         if: steps.scope.outputs.run == 'true'
+        env:
+          PWTEST_SHARD_WEIGHTS: "7:18:18:17"
         run: npm run test:e2e -- --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()

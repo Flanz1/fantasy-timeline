@@ -87,6 +87,8 @@ describe("testedInPullRequest", () => {
     expect(e2e).toContain("    name: e2e (${{ matrix.shard }})\n");
     expect(e2e).toContain(`        shard: ["1/4", "2/4", "3/4", "4/4"]\n`);
     expect(e2e).toContain(`      - name: ${SHARD_STEP}\n`);
+    // One weight per shard (Playwright refuses to run otherwise).
+    expect(e2e.match(/PWTEST_SHARD_WEIGHTS: "([\d:]+)"/)?.[1].split(":")).toHaveLength(4);
   });
 });
 
