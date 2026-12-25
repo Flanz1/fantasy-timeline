@@ -4,12 +4,13 @@ import { describe, expect, it } from "vitest";
 import ci from "../.github/workflows/ci.yml?raw";
 import deploy from "../.github/workflows/deploy.yml?raw";
 import e2e from "../.github/workflows/e2e.yml?raw";
-import { JOBS, testedInPullRequest } from "../scripts/tested-in-pr.mjs";
+import { JOBS, SHARD_STEP, shardsPassed, testedInPullRequest } from "../scripts/tested-in-pr.mjs";
 
 const repo = { full_name: "o/r", owner: { login: "o" } };
 const base = { repo, ref: "master" };
 const CLOSED = "pulls?state=closed&sort=updated&direction=desc&per_page=100";
-const passed = JOBS.map((name) => ({ name, conclusion: "success" }));
+const shard = (n: number, over: object = {}) => ({ name: `e2e / e2e (${n}/4)`, conclusion: "success", steps: [{ name: SHARD_STEP, conclusion: "success" }], ...over });
+const passed = [...JOBS.map((name) => ({ name, conclusion: "success" })), shard(1), shard(2), shard(3), shard(4)];
 /** GitHub's answers for a squash merge `m` (parent `p`) of the up-to-date branch head `h`, tested by run 7. */
 const good = (): Record<string, unknown> => ({
   [CLOSED]: [{ number: 5, merged_at: "2026-12-23T00:00:00Z", merge_commit_sha: "m", head: { sha: "h", ref: "fix/a", repo }, base }],
@@ -58,14 +59,34 @@ describe("testedInPullRequest", () => {
     const jobs = "actions/runs/7/jobs?per_page=100";
     expect((await ask({ [runs]: { workflow_runs: [] } })).tested).toBe(false);
     expect((await ask({ [jobs]: { jobs: [passed[0], { name: "e2e", conclusion: "skipped" }] } })).tested).toBe(false);
-    expect((await ask({ [jobs]: { jobs: [passed[0], { ...passed[1], conclusion: "skipped" }] } })).tested).toBe(false);
+    expect((await ask({ [jobs]: { jobs: [passed[0]] } })).tested).toBe(false);
+    expect((await ask({ [jobs]: { jobs: passed.filter((j) => j.name !== "check") } })).tested).toBe(false);
+  });
+
+  it("is false unless every shard of the browser check ran its tests and passed", () => {
+    const shards = [shard(1), shard(2), shard(3), shard(4)];
+    expect(shardsPassed(shards)).toBe(true);
+    expect(shardsPassed([])).toBe(false);
+    expect(shardsPassed(shards.slice(0, 3))).toBe(false);
+    expect(shardsPassed([...shards.slice(0, 3), shard(3)])).toBe(false);
+    expect(shardsPassed([...shards.slice(0, 3), shard(4, { conclusion: "failure" })])).toBe(false);
+    expect(shardsPassed([...shards.slice(0, 3), shard(4, { conclusion: "skipped" })])).toBe(false);
+    // The shards of a docs-only pull request end successfully without running the browser.
+    expect(shardsPassed([...shards.slice(0, 3), shard(4, { steps: [{ name: SHARD_STEP, conclusion: "skipped" }] })])).toBe(false);
+    expect(shardsPassed([...shards.slice(0, 3), shard(4, { steps: undefined })])).toBe(false);
+    expect(shardsPassed([...shards.slice(0, 3), { ...shard(4), name: "e2e / e2e (4/5)" }])).toBe(false);
   });
 
   it("names jobs that ci.yml has", () => {
-    expect(JOBS).toEqual(["check", "e2e / e2e"]);
+    expect(JOBS).toEqual(["check"]);
     expect(ci).toMatch(/^ {2}check:$/m);
     expect(ci).toMatch(/^ {2}e2e:$/m);
+    // The matrix job "e2e (${{ matrix.shard }})" of e2e.yml, called by ci.yml's job e2e, with the shard list and the step
+    // that shardsPassed looks at.
     expect(e2e).toMatch(/^ {2}e2e:$/m);
+    expect(e2e).toContain("    name: e2e (${{ matrix.shard }})\n");
+    expect(e2e).toContain(`        shard: ["1/4", "2/4", "3/4", "4/4"]\n`);
+    expect(e2e).toContain(`      - name: ${SHARD_STEP}\n`);
   });
 });
 

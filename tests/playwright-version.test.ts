@@ -1,5 +1,6 @@
-// The e2e job's container image takes its version from package-lock.json (scripts/playwright-version.mjs), so a
-// Dependabot bump of @playwright/test moves the image with it.
+// scripts/playwright-version.mjs reads the one Playwright version package-lock.json installs. e2e.yml no longer needs it
+// (it installs the browser with `npx playwright install`, which uses that same lockfile version); the script stays
+// because it is a hand-kept copy of world-globe-embed's, which still builds a container image name from it.
 import { describe, expect, it } from "vitest";
 import { playwrightVersion } from "../scripts/playwright-version.mjs";
 import lock from "../package-lock.json";
@@ -28,8 +29,8 @@ describe("the e2e container's Playwright version", () => {
     expect(() => playwrightVersion(at({ "@playwright/test": "1.2.3-beta", playwright: "1.2.3-beta", "playwright-core": "1.2.3-beta" }))).toThrow(/plain release/);
   });
 
-  it("is what e2e.yml's container uses (no version written in the workflow)", () => {
-    expect(e2e).toContain("image: mcr.microsoft.com/playwright:v${{ needs.version.outputs.playwright }}-noble");
-    expect(e2e).not.toMatch(/playwright:v\d/);
+  it("is no longer written in e2e.yml: the browser comes from `playwright install`, at the lockfile's version", () => {
+    expect(e2e).toContain("run: npx playwright install --only-shell chromium");
+    expect(e2e).not.toMatch(/mcr\.microsoft\.com\/playwright|container:|playwright:v\d/);
   });
 });
