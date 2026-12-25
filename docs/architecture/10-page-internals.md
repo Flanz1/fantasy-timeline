@@ -8,7 +8,7 @@ This diagram shows how one timeline page is put together: where the `TimelineDoc
 flowchart LR
   subgraph SRC["document sources"]
     PUB["timelines/ID.json<br/>published copy"]
-    SAMPLE["bundled sample"]
+    SAMPLE["bundled sample<br/>a chunk of its own, fetched only<br/>without a published copy"]
     DEMO["localStorage demo<br/>fantasy-timeline:demo"]
     DRAFT["localStorage draft<br/>online, on top of base"]
   end

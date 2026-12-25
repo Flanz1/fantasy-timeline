@@ -27,6 +27,21 @@ test("the built site lists its timelines and serves each at /v/<id>/", async ({ 
   expect(errors).toEqual([]);
 });
 
+test("the bundled sample is fetched only when there is no published timeline to show", async ({ page }) => {
+  const samples: string[] = [];
+  page.on("request", (r) => {
+    if (/inara\.timeline.*\.js$/.test(r.url())) samples.push(r.url());
+  });
+  const errors = await open(page);
+  expect(samples).toEqual([]);
+  expect(errors).toEqual([]);
+  // A missing timeline may log its 404, so the errors of this visit are not looked at.
+  await open(page, "./?t=no-such-timeline");
+  await expect(page.locator("#banner")).toContainText("no published timeline called “no-such-timeline”");
+  expect(samples).toHaveLength(1);
+  expect(await page.evaluate(() => window.__ft!.getDoc().events.length)).toBeGreaterThan(0);
+});
+
 test("clicking an event opens its details beside the timeline, and Close details closes them", async ({ page }) => {
   const errors = await open(page);
   const dock = page.locator("#dock");

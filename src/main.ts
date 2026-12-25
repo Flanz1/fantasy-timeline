@@ -6,7 +6,6 @@
 // Without a timeline API (VITE_API unset: local dev, the demo) edits live in this browser's localStorage and leave
 // through Export. With one (worker/), people sign in with GitHub and Save commits the timeline to the repository.
 
-import sample from "../content/timelines/inara.timeline.json";
 import { errorText, handleApiError, isSignedOut, SIGNED_OUT_MESSAGE, type ApiErrorSinks } from "./api/errors";
 import { keepFresh } from "./page/renew";
 import { Api, ApiError, NotListed, type Me } from "./api/client";
@@ -42,10 +41,15 @@ const signInResult = online ? takeFragment() : {};
 
 const wanted = pageTimelineId();
 const live = await published(wanted);
+/**
+ * What the page starts from: the published copy, else the bundled sample. The sample is a chunk of its own, fetched only
+ * when there is no published copy: inside the main script every reader would download and parse the timeline twice.
+ */
+const original: TimelineDoc = live ?? ((await import("../content/timelines/inara.timeline.json")).default as unknown as TimelineDoc);
 const DEMO_STORE = demoKey(live?.id ?? null);
 
 function loadDoc(): { doc: TimelineDoc; state: SaveState } {
-  const start = live ?? (structuredClone(sample) as unknown as TimelineDoc);
+  const start = live ?? structuredClone(original);
   if (online) return { doc: start, state: "none" };
   // A saved copy that no longer loads is ignored; the sample is shown instead.
   const saved = tryStorage(() => {
@@ -325,7 +329,7 @@ $("reset").onclick = async () => {
   if (!yes) return;
   // If storage fails, nothing was stored, so there is nothing to remove.
   tryStorage(() => localStorage.removeItem(DEMO_STORE), undefined);
-  swapDoc(structuredClone(live ?? (sample as unknown as TimelineDoc)), { fresh: true });
+  swapDoc(structuredClone(original), { fresh: true });
   setSaveState("sample");
   renderPanel();
 };

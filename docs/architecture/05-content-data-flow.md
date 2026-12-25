@@ -23,7 +23,7 @@ flowchart LR
   end
 
   subgraph build["npm run build"]
-    vite["vite build<br/>bundles src/ + inara sample"]
+    vite["vite build<br/>bundles src/; the inara sample is a chunk of its own"]
     pagesgen["scripts/generate-pages.mjs"]
     dist[("dist/timelines/index.json<br/>dist/timelines/ID.json<br/>dist/v/ID/index.html")]
   end
