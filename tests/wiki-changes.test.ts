@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { datesIn, eventsOn, readQueue, textChanges } from "../scripts/wiki-changes.mjs";
+import { datesIn, eventsOn, readQueue, saysWhen, textChanges } from "../scripts/wiki-changes.mjs";
 
 describe("scripts/wiki-changes.mjs", () => {
   it("reads the queue: each note once, from a time before the oldest one in any European time zone", () => {
@@ -26,9 +26,15 @@ describe("scripts/wiki-changes.mjs", () => {
     expect(textChanges(patch)).toEqual({ removed: [], added: ["579PA: Death of Adalmar I"] });
   });
 
+  it("keeps a new note's sentences that say when in any form", () => {
+    for (const s of ["It fell in 612PA.", "Built c. 10k BA.", "In the 6th century PA it grew.", "By the 600s it was gone.", "Ten years later he died.", "In early PA times."]) expect(saysWhen(s), s).toBe(true);
+    expect(saysWhen("He was a cautious man with 3 dogs.")).toBe(false);
+  });
+
   it("finds dates as the wiki and the file write them, and the events on them", () => {
     const dates = datesIn("Born c. 555PA, died 622 PA; the seas 2.8M BA; in 1999 nothing");
     expect([...dates]).toEqual(["555PA", "622PA", "2.8MBA"]);
+    expect([...datesIn("about 10k BA")]).toEqual([...datesIn("~10K BA")]);
     const events = [
       { id: "a", name: "A", start: "~555PA", end: "622PA", importance: 1, wiki: "People/A" },
       { id: "b", name: "B", start: "~2.8M BA", parent: "a" },

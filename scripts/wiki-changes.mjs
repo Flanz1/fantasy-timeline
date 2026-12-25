@@ -4,7 +4,7 @@
 //   node scripts/wiki-changes.mjs <inbox file>...     the queue's files, lines like "2026-12-23T2242 · Meadi"
 //   node scripts/wiki-changes.mjs --since 2026-12-23T19:00:00Z [--until <time>]
 //
-// Edited notes: every sentence that changed. New notes: the sentences with a year in them, and how many have none.
+// Edited notes: every sentence that changed. New notes: the sentences that say when, and how many don't.
 // Read a note itself when its changes don't explain themselves.
 //
 // Reads LoopSimon/Garmeley (public, read only) in two API calls; GH_TOKEN raises the hourly limit but isn't needed.
@@ -70,7 +70,10 @@ export function textChanges(patch) {
 
 /** A date as the wiki or the file writes it, in one spelling: "~579 PA" and "579PA" are both "579PA". */
 const sameDate = (s) => s.replace(/[~\s,]/g, "").toUpperCase();
-export const datesIn = (text) => new Set((text.match(/\d[\d.,]*\s?[KMB]?\s?(?:PA|BA)\b/g) ?? []).map(sameDate));
+export const datesIn = (text) => new Set((text.match(/\d[\d.,]*\s?[KMB]?\s?(?:PA|BA)\b/gi) ?? []).map(sameDate));
+
+/** Whether a sentence says when, in any form: also "the 6th century PA", "the 600s", "in the year 612". */
+export const saysWhen = (s) => /\b(?:PA|BA)\b|\d(?:PA|BA)\b|\bcentur|\byears?\b|\b\d{3,}s?\b/i.test(s);
 
 /** The events that start or end on one of `dates`, one line each, in the file's order. */
 export function eventsOn(events, dates) {
@@ -111,9 +114,9 @@ async function main(args) {
       continue;
     }
     const { removed, added: all } = textChanges(f.patch);
-    const added = f.status === "added" ? all.filter((s) => datesIn(s).size) : all;
+    const added = f.status === "added" ? all.filter(saysWhen) : all;
     const left = all.length - added.length;
-    const note = !removed.length && !all.length ? ": only links or markup" : left ? `: ${left} more sentences without a year` : "";
+    const note = !removed.length && !all.length ? ": only links or markup" : left ? `: ${left} more sentences that name no date` : "";
     console.log(`\n## ${f.filename} (${f.status}${moved})${note}`);
     for (const [sign, lines] of [["-", removed], ["+", added]]) {
       for (const l of lines) console.log(`${sign} ${l.length > MAX_LINE ? `${l.slice(0, MAX_LINE)}… (cut, ${l.length} characters)` : l}`);
