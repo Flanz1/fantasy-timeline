@@ -60,7 +60,7 @@ flowchart LR
 
 | Rule | `npm run validate` | Tests (`npm run check`) | Worker on save | Page on load |
 |---|---|---|---|---|
-| JSON Schema (types, required fields, enums) | yes ([validate.mjs](../../scripts/validate.mjs)) | `tests/validators.test.ts`: the generated validators are fresh; `tests/schema-parity.test.ts`: `types.ts` and `access.ts` match the schemas | yes (generated validators) | no |
+| JSON Schema (types, required fields, enums) | yes ([validate.mjs](../../scripts/validate.mjs); before `npm ci` with the generated validators, without address formats) | `tests/validators.test.ts`: the generated validators are fresh; `tests/schema-parity.test.ts`: `types.ts` and `access.ts` match the schemas | yes (generated validators) | no |
 | file name = `id` | no | yes, on every file in `content/timelines/` ([model-rules.test.ts](../../tests/model-rules.test.ts)) | yes ([check.ts](../../worker/src/check.ts): the id in the URL) | – |
 | each account listed once in `access.json` | no | yes (model-rules.test.ts, through `checkAccessChange`) | yes (`PUT /access`) | – |
 | model rules: unique ids, references, dates parse, end ≥ start, one root calendar | no | yes, on every file in `content/timelines/` (`resolveDoc` has no issues) | yes (`timelineProblems` → `resolveDoc`, errors only) | yes (`resolveDoc` issues) |

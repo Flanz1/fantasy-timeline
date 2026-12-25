@@ -18,7 +18,7 @@ This repository holds the data format, the page, and the backend that lets peopl
 ```
 npm install
 npm run dev      # then open the address it prints
-npm run validate # every timeline in content/ and the access list against the schemas
+npm run validate # every timeline in content/ and the access list against the schemas (works before npm ci)
 npm run check    # types, ESLint (eslint.config.js, the globe's rules) and tests (the rules a schema can't state,
                  # such as id = file name, are in tests/model-rules.test.ts)
 npm run test:e2e # the browser check: builds, then reading, the phone layout and edit mode in headless Chromium
