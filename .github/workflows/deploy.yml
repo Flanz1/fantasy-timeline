@@ -1,6 +1,7 @@
 name: Deploy
 
-# Runs the browser check (e2e.yml), then builds the site and publishes it to GitHub Pages on every push to master:
+# Runs the browser check (e2e.yml) and the tests, unless the pull request this commit merged passed them on the very same
+# files (job tested), then builds the site and publishes it to GitHub Pages on every push to master:
 # code merged through a pull request, and every timeline saved from the page (the timeline API commits it to
 # content/). Does nothing until Pages is switched on for the repository (docs/backend.md); once the variable
 # PAGES_DEPLOY_REQUIRED is "true", a master run that cannot deploy fails instead of passing with a notice. A failed or
@@ -20,15 +21,46 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Has this commit been tested already? The merge of an up-to-date pull request gives master the tree ci.yml passed on,
+  # and testing it again only delays the deploy (scripts/tested-in-pr.mjs has the exact conditions). A save from the
+  # page, a branch that was behind master, a manual run or an error here: not tested, so everything below runs.
+  tested:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+      pull-requests: read
+    outputs:
+      tested: ${{ steps.ask.outputs.tested }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'push'
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/tested-in-pr.mjs
+          sparse-checkout-cone-mode: false
+      # The runner's own Node is enough: no npm ci.
+      - id: ask
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/tested-in-pr.mjs "$GITHUB_SHA"
+
   # The browser check (e2e.yml, the same one pull requests run) on the commit being deployed; nothing is built or
-  # published until it passes. It runs even while Pages is off, which only costs a few minutes.
+  # published until it has passed, here or on the pull request. It runs even while Pages is off, which only costs a few
+  # minutes.
   e2e:
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
     permissions:
       contents: read
     uses: ./.github/workflows/e2e.yml
 
   build:
-    needs: e2e
+    needs: [tested, e2e]
+    if: ${{ !cancelled() && (needs.e2e.result == 'success' || (needs.e2e.result == 'skipped' && needs.tested.outputs.tested == 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -70,7 +102,7 @@ jobs:
         run: npm run validate
 
       - name: Typecheck and test
-        if: steps.ready.outputs.ready == 'true'
+        if: steps.ready.outputs.ready == 'true' && needs.tested.outputs.tested != 'true'
         run: npm run check
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
@@ -91,8 +123,9 @@ jobs:
 
   deploy:
     needs: build
-    # Only master deploys: a run on another branch (to test this workflow) stops after the build.
-    if: needs.build.outputs.ready == 'true' && github.ref == 'refs/heads/master'
+    # Only master deploys: a run on another branch (to test this workflow) stops after the build. The result of build is
+    # asked for by name: without a status function GitHub also skips this job when e2e, further up, was skipped.
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.build.outputs.ready == 'true' && github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -109,6 +142,7 @@ jobs:
   # (or comment on the open one) so it is seen, and close it when a later deploy goes through. A job skipped on
   # purpose (Pages not switched on yet) neither fails nor passes, so it leaves the issue as it is.
   # No checkout and no npm, so no third-party code runs next to a token that can write issues.
+  # Job tested is left out: when it fails, the checks run, and nothing is wrong with the site.
   report:
     needs: [e2e, build, deploy]
     # Every run on master that wasn't cancelled as a whole (a newer push replacing a waiting run) reports. A job that
