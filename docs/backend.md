@@ -119,7 +119,7 @@ demo. Once both are live, set the two switches in step 2 so a skipped deploy on 
 passing with a notice.
 
 `deploy.yml` builds and publishes only after the browser tests (`e2e.yml`, the same ones pull requests run) pass on
-the commit being deployed, so a failing browser test holds the site back and opens the issue below. A run of
+the commit being deployed (or passed on the pull request it merged, when the files are the same: `scripts/tested-in-pr.mjs`), so a failing browser test holds the site back and opens the issue below. A run of
 `deploy.yml` or `api.yml` on `master` that fails, or that times out, opens an issue (**Deploy failed** /
 **Timeline API deploy failed**), or comments on the one already open with that title, with a link to the run and the
 commit. The next run that goes through (the site published, or the Worker deployed) closes the issue with a link to

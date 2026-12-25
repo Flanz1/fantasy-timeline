@@ -1,0 +1,71 @@
+// scripts/tested-in-pr.mjs decides whether a deploy may skip checks that a pull request already passed, so every way in
+// which the two could differ has to answer "not tested".
+import { describe, expect, it } from "vitest";
+import ci from "../.github/workflows/ci.yml?raw";
+import deploy from "../.github/workflows/deploy.yml?raw";
+import e2e from "../.github/workflows/e2e.yml?raw";
+import { JOBS, testedInPullRequest } from "../scripts/tested-in-pr.mjs";
+
+const repo = { full_name: "o/r" };
+const passed = JOBS.map((name) => ({ name, conclusion: "success" }));
+/** GitHub's answers for a squash merge `m` (parent `p`) of the up-to-date branch head `h`, tested by run 7. */
+const good = (): Record<string, unknown> => ({
+  "commits/m/pulls": [{ number: 5, merged_at: "2026-12-23T00:00:00Z", merge_commit_sha: "m", head: { sha: "h", repo }, base: { repo } }],
+  "git/commits/m": { tree: { sha: "t" }, parents: [{ sha: "p" }] },
+  "git/commits/h": { tree: { sha: "t" } },
+  "compare/p...h?per_page=1": { behind_by: 0 },
+  "actions/workflows/ci.yml/runs?event=pull_request&status=success&head_sha=h&per_page=10": { workflow_runs: [{ id: 7, html_url: "run 7" }] },
+  "actions/runs/7/jobs?per_page=100": { jobs: passed },
+});
+const ask = (over: Record<string, unknown> = {}) => {
+  const answers = { ...good(), ...over };
+  return testedInPullRequest((path) => (path in answers ? Promise.resolve(answers[path]) : Promise.reject(new Error(`unexpected ${path}`))), "m");
+};
+const pull = (over: object) => ({ "commits/m/pulls": [{ ...(good()["commits/m/pulls"] as object[])[0], ...over }] });
+
+describe("testedInPullRequest", () => {
+  it("is true for the merge of an up-to-date branch whose checks passed", async () => {
+    expect(await ask()).toEqual({ tested: true, why: "#5 passed on the same files: run 7" });
+  });
+
+  it("is false for a commit pushed to master, and for one that a pull request only contains", async () => {
+    expect((await ask({ "commits/m/pulls": [] })).tested).toBe(false);
+    expect((await ask(pull({ merge_commit_sha: "other" }))).tested).toBe(false);
+    expect((await ask(pull({ merged_at: null }))).tested).toBe(false);
+  });
+
+  it("is false for a fork, a branch behind master and a tree that differs", async () => {
+    expect((await ask(pull({ head: { sha: "h", repo: { full_name: "x/r" } } }))).tested).toBe(false);
+    expect((await ask(pull({ head: { sha: "h", repo: null } }))).tested).toBe(false);
+    expect((await ask({ "compare/p...h?per_page=1": { behind_by: 1 } })).tested).toBe(false);
+    expect((await ask({ "git/commits/h": { tree: { sha: "other" } } })).tested).toBe(false);
+  });
+
+  it("is false when no run passed, or the browser check was skipped or missing", async () => {
+    const runs = "actions/workflows/ci.yml/runs?event=pull_request&status=success&head_sha=h&per_page=10";
+    const jobs = "actions/runs/7/jobs?per_page=100";
+    expect((await ask({ [runs]: { workflow_runs: [] } })).tested).toBe(false);
+    expect((await ask({ [jobs]: { jobs: [passed[0], { name: "e2e", conclusion: "skipped" }] } })).tested).toBe(false);
+    expect((await ask({ [jobs]: { jobs: [passed[0], { ...passed[1], conclusion: "skipped" }] } })).tested).toBe(false);
+  });
+
+  it("names jobs that ci.yml has", () => {
+    expect(JOBS).toEqual(["check", "e2e / e2e"]);
+    expect(ci).toMatch(/^ {2}check:$/m);
+    expect(ci).toMatch(/^ {2}e2e:$/m);
+    expect(e2e).toMatch(/^ {2}e2e:$/m);
+  });
+});
+
+describe("deploy.yml", () => {
+  const job = (name: string): string => deploy.split(`\n  ${name}:\n`)[1].split(/\n {2}[a-z0-9]+:\n/)[0];
+
+  it("runs the browser check unless the commit was tested, also when that could not be found out", () => {
+    expect(job("e2e")).toContain("    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}\n");
+  });
+
+  it("builds only after a browser check that passed, here or on the pull request", () => {
+    expect(job("build")).toContain("    if: ${{ !cancelled() && (needs.e2e.result == 'success' || (needs.e2e.result == 'skipped' && needs.tested.outputs.tested == 'true')) }}\n");
+    expect(job("deploy")).toContain("needs.build.result == 'success'");
+  });
+});

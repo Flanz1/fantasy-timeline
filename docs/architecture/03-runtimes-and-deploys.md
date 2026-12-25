@@ -44,7 +44,7 @@ flowchart LR
   worker -->|"read and commit content/ as the App"| repo
 
   repo -. "push to master" .-> ci
-  ci -. "deploy.yml: e2e first, then validate, check, build, generate-pages" .-> dist
+  ci -. "deploy.yml: e2e first, then validate, check, build, generate-pages<br/>(e2e and check only if the merged PR did not pass them on the same files)" .-> dist
   ci -. "api.yml: test job, then deploy job on master only" .-> worker
   ci -. "a failed or timed-out master run opens an issue; the next good run closes it" .-> repo
   ci -. "wiki-theme.yml: daily, a pull request when the wiki's colours change" .-> repo
@@ -60,6 +60,11 @@ flowchart LR
 | [`api.yml`](../../.github/workflows/api.yml) | pull request or push to `master` touching `worker/**`, `src/core/**`, `schema/*.schema.json`, `scripts/build-worker-validators.mjs`, `package.json`, `package-lock.json`, `tsconfig.json` or the workflow itself; manual | job `test` (no secrets, always runs): typecheck and the worker tests. Job `deploy` (needs `test`, `master` pushes only, the only job that reads secrets): `wrangler deploy` with the App and session secrets | Cloudflare Worker (the `deploy` job skips with a notice until the secrets are set; fails instead once the repo variable `API_DEPLOY_REQUIRED` is `true`). A failed or timed-out `master` run opens (or comments on) the issue "Timeline API deploy failed"; the next run that deploys the Worker closes it. |
 | [`wiki-theme.yml`](../../.github/workflows/wiki-theme.yml) "Wiki theme" | daily 05:23, dispatch, pull request touching the sync (path filter) | job `sync` ([`sync-wiki-theme.mjs`](../../scripts/sync-wiki-theme.mjs), no npm: reads the wiki's `quartz/styles/custom.scss` from LoopSimon/Garmeley, read only, and writes `src/css/wiki-theme.gen.css`); job `pr` (not on pull requests): opens or updates the pull request on `bot/wiki-theme` when the colours changed and starts `ci.yml` on it, or closes it when they match `master` again; job `report`: the "Wiki theme sync failed" issue, closed by the next run that reads the colours ([docs/wiki-theme.md](../wiki-theme.md)) | the `bot/wiki-theme` branch and its pull request, issues |
 | [`copies.yml`](../../.github/workflows/copies.yml) "Hand-kept copies" | pull request touching a copy (path filter), Mondays 06:17, dispatch | [`check-copies.mjs`](../../scripts/check-copies.mjs) (world-globe-embed's script, kept by hand): compares the copies in `scripts/hand-kept-copies.json` with world-globe-embed's public files; warning annotations, never a failure ([diagram 2](02-embed-contract.md#hand-kept-copies)) | nothing |
+
+`deploy.yml` starts with a job `tested` ([`scripts/tested-in-pr.mjs`](../../scripts/tested-in-pr.mjs)): when the commit is
+the merge of an up-to-date pull request whose `ci.yml` run passed on the very same tree, `e2e` and the tests in `build`
+are skipped, because they have passed on those files. Every other commit (a save from the page, a branch that was behind
+`master`) and every manual run is tested in full.
 
 Without `VITE_API` (local `npm run dev`, CI builds, forks) the page never talks to the Worker: edits stay in
 `localStorage` and leave through Export.
