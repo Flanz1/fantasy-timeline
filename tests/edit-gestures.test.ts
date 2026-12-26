@@ -1,6 +1,7 @@
 // Edit-mode drags against a fake page: what reaches the document, the unsaved mark and the undo history.
 
 import { describe, expect, it } from "vitest";
+import type { Precision } from "../src/core/calendar";
 import { resolveDoc, type Resolved } from "../src/core/model";
 import type { TimelineDoc } from "../src/core/types";
 import { Editor, type EditorHost } from "../src/edit/editor";
@@ -14,8 +15,9 @@ const base = (): TimelineDoc => ({
 });
 
 /** A page where x is a year: x 0 or less is not a date. Counts what the real page would save. */
-function setup() {
+function setup(dates: { start: string; end: string } = { start: "900PA", end: "910PA" }, unit: Precision = "year") {
   let doc = base();
+  doc.events[0] = { ...doc.events[0], ...dates };
   let resolved: Resolved = resolveDoc(doc);
   const sets: { transient: boolean }[] = [];
   const validity: (string | null)[] = [];
@@ -30,7 +32,7 @@ function setup() {
     select: (s: typeof selection) => void (selection = s),
     dateAt: (x: number) => (x <= 0 ? "not a date" : `${x}PA`),
     xToDay: (x: number) => x * 400,
-    snapUnit: () => "year" as const,
+    snapUnit: () => unit,
     trackAt: () => null,
   };
   const host = {
@@ -110,6 +112,21 @@ describe("moving an event", () => {
     t.editor.undo();
     expect(t.getDoc()).toBe(before);
     expect(t.editor.canUndo).toBe(false);
+  });
+
+  it("keeps the length of a period with year-only dates when it moves by days", () => {
+    // x is a year of 400 days, so a day is 1/400.
+    const drag = (dates: { start: string; end: string }, days: number) => {
+      const t = setup(dates, "day");
+      const length = () => t.view.resolved.events[0].end - t.view.resolved.events[0].start;
+      const before = length();
+      t.grab().up(905 + days / 400, 0, true);
+      expect(t.view.resolved.issues.filter((i) => i.severity === "error")).toEqual([]);
+      expect(length()).toBe(before);
+      return t.getDoc().events[0];
+    };
+    expect(drag({ start: "900PA", end: "910PA" }, 3)).toMatchObject({ start: "900-1-4PA", end: "911-1-3PA" });
+    expect(drag({ start: "903-6-1PA", end: "903PA" }, 1)).toMatchObject({ start: "903-6-2PA", end: "904-1-1PA" });
   });
 
   it("cancelling before anything moved changes nothing", () => {

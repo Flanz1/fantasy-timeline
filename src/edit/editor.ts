@@ -197,7 +197,7 @@ export class Editor implements Delegate {
       const unit = view.snapUnit(x);
       const data = "ev" in item ? item.ev : item.era;
       const start = shiftDate(data.start, item.startP, startSpan, delta, unit, defaultCal);
-      const end = item.endP && endSpan && data.end !== undefined ? shiftDate(data.end, item.endP, endSpan, delta, unit, defaultCal) : data.end;
+      const end = item.endP && endSpan && data.end !== undefined ? shiftDate(data.end, item.endP, endSpan, delta, unit, defaultCal, "end") : data.end;
       let doc: TimelineDoc;
       if ("ev" in item) {
         const next: TimelineEvent = { ...item.ev, start };
