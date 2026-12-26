@@ -197,6 +197,15 @@ describe("date strings", () => {
     expect(formatYearsCompact(cal("zuhuri"), day("644PA").start, day("652PA").end)).toBe("1268 – 1276");
   });
 
+  it("shortens millions of years only when no digit is lost", () => {
+    const c = cal("common");
+    const span = (a: string, b: string) => formatYearsCompact(c, day(a).start, day(b).end);
+    expect(span("2800000BA", "2800000BA")).toBe("2.8M BA");
+    expect(span("2799000BA", "2799000BA")).toBe("2.799M BA");
+    expect(span("2799990BA", "2799990BA")).toBe("2799990 BA");
+    expect(span("2800000BA", "2798000BA")).toBe("2.8M – 2.798M BA");
+  });
+
   it("writes a stretch of years as years, and part of one year by its days", () => {
     const c = cal("common");
     expect(formatSpanCompact(c, day("900PA").start, day("909PA").end)).toBe("900 – 909 PA");

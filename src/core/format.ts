@@ -22,7 +22,7 @@ export function formatYear(cal: CalendarRt, y: number): string {
 export function formatYearCompact(cal: CalendarRt, y: number): string {
   const { n, side } = cal.yearNumber(y);
   let num: string;
-  if (n >= 1_000_000) num = `${+(n / 1_000_000).toFixed(2)}M`;
+  if (n >= 1_000_000 && n % 1_000 === 0) num = `${n / 1_000_000}M`;
   else if (n >= 10_000 && n % 1_000 === 0) num = `${n / 1_000}k`;
   else num = String(n);
   const suffix = side === "after" ? cal.after : cal.before;
