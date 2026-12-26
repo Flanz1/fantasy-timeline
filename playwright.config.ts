@@ -15,7 +15,9 @@ export default defineConfig({
   // down, and with 4 every test takes longer (measured in December 2026).
   workers: process.env.CI ? 3 : undefined,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
-  use: { baseURL: `http://127.0.0.1:${PORT}/`, trace: "retain-on-failure" },
+  // Recording a trace makes every test about half as slow again, so only CI's retry of a failed test is traced; the first
+  // failure keeps its error and a screenshot. To trace a test locally: npx playwright test <file> --trace on
+  use: { baseURL: `http://127.0.0.1:${PORT}/`, trace: "on-first-retry", screenshot: "only-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } }],
   webServer: {
     // A fresh build each run, so the check always sees the current code; VITE_API is cleared so it is the demo. Types
