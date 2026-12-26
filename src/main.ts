@@ -353,13 +353,14 @@ async function openLatest({ discard = false } = {}): Promise<void> {
   const changed = docState.pageId;
   // The page's own timeline: a discarded import doesn't count.
   const own = discard ? loaded.doc.id : docState.doc.id;
+  let id = changed;
   let remote: Awaited<ReturnType<Api["timeline"]>>;
   try {
-    remote = await session.api.timeline(docState.pageId);
+    remote = await session.api.timeline(id);
     // The address names a timeline that doesn't exist anywhere: the page shows another one (the sample), so work on that.
-    if (!remote && docState.pageId !== own) {
-      docState.switchPage(own);
-      remote = await session.api.timeline(docState.pageId);
+    if (!remote && id !== own) {
+      id = own;
+      remote = await session.api.timeline(id);
     }
     if (remote) {
       const resolved = resolveDoc(remote.doc);
@@ -369,6 +370,8 @@ async function openLatest({ discard = false } = {}): Promise<void> {
     handleApiError(e, apiSinks, (x) => `Couldn't open the saved timeline${discard ? ", so nothing was discarded" : ""}: ${errorText(x)}`);
     return;
   }
+  // Only now: a failure above leaves the page, and where its changes are kept, as they were.
+  docState.switchPage(id);
   if (discard) clearDraft(changed);
   const draft = readDraft(docState.pageId);
   // A draft keeps the version it was started on, so saving it over a newer one asks first.
