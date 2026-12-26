@@ -61,9 +61,9 @@ describe("DocumentState", () => {
     expect([s.base, s.dirty]).toEqual([null, false]);
   });
 
-  it("following the document's id moves the page, and the next opened version belongs to it", () => {
+  it("switching from an address that names no timeline moves the page, and the next opened version belongs to it", () => {
     const s = new DocumentState(fixture("sample"), "missing");
-    s.followDocId();
+    s.switchPage("sample");
     expect(s.pageId).toBe("sample");
     expect(s.baseId).toBe("missing");
     s.openedVersion("v1", false);
