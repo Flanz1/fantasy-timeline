@@ -13,14 +13,33 @@
 //  - the commit's tree is the branch's tree;
 //  - the pull request was always against the same base, and its branch had none against another: ci.yml would have tested
 //    the branch merged with that one, and a run doesn't say which (its pull_requests is empty once they are closed);
-//  - a ci.yml run on the branch's last commit passed, with the jobs in JOBS run and not skipped (e2e is, for docs).
+//  - a ci.yml run on the branch's last commit passed: job check, and every shard of the browser check (e2e.yml) with its
+//    step "Run this shard" run and passed. On a pull request that changes only docs the shards end successfully without
+//    that step (nothing was looked at), so they don't count.
 
 import { appendFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** The jobs of ci.yml that have to have passed, by the name the API gives them (e2e is a called workflow). */
-export const JOBS = ["check", "e2e / e2e"];
+/** The plain jobs of ci.yml that have to have passed, by the name the API gives them. */
+export const JOBS = ["check"];
+/** A shard of the browser check as the API names it (e2e is a called workflow, its matrix job "e2e (1/4)"). */
+export const SHARD = /^e2e \/ e2e \((\d+)\/(\d+)\)$/;
+/** The step of a shard that runs the browser, and is skipped when there is nothing to look at. */
+export const SHARD_STEP = "Run this shard";
+
+/** Did every shard of the browser check run its tests and pass? False when there are none. */
+export function shardsPassed(jobs) {
+  const shards = jobs.map((j) => ({ job: j, match: SHARD.exec(j.name) })).filter((s) => s.match);
+  if (!shards.length) return false;
+  const total = Number(shards[0].match[2]);
+  const passed = new Set();
+  for (const { job, match } of shards) {
+    if (Number(match[2]) !== total) return false;
+    if (job.conclusion === "success" && job.steps?.some((st) => st.name === SHARD_STEP && st.conclusion === "success")) passed.add(Number(match[1]));
+  }
+  return total > 0 && passed.size === total && [...passed].every((n) => n >= 1 && n <= total);
+}
 
 /** `api(path)` reads one address under /repos/{owner}/{repo}/. Resolves to { tested, why }. */
 export async function testedInPullRequest(api, sha) {
@@ -40,9 +59,9 @@ export async function testedInPullRequest(api, sha) {
   const { workflow_runs: runs } = await api(`actions/workflows/ci.yml/runs?event=pull_request&status=success&head_sha=${head}&per_page=10`);
   for (const run of runs) {
     const { jobs } = await api(`actions/runs/${run.id}/jobs?per_page=100`);
-    if (JOBS.every((name) => jobs.some((j) => j.name === name && j.conclusion === "success"))) return { tested: true, why: `#${pull.number} passed on the same files: ${run.html_url}` };
+    if (JOBS.every((name) => jobs.some((j) => j.name === name && j.conclusion === "success")) && shardsPassed(jobs)) return { tested: true, why: `#${pull.number} passed on the same files: ${run.html_url}` };
   }
-  return no(`no run of ci.yml on #${pull.number} passed with ${JOBS.join(" and ")}`);
+  return no(`no run of ci.yml on #${pull.number} passed with ${JOBS.join(" and ")} and every shard of the browser check`);
 }
 
 async function main(sha) {

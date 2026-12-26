@@ -1,57 +1,77 @@
 name: E2E
 
 # The browser check: reading and edit mode on the built demo page (VITE_API unset), in headless Chromium
-# (playwright.config.ts). Not run on its own: ci.yml calls it on pull requests (skipped for docs-only changes) and
-# deploy.yml calls it before every deploy of master, so the site is never published from a commit whose browser
-# check has not passed. By hand (Run workflow) it runs on the branch you pick.
+# (playwright.config.ts). Not run on its own: ci.yml calls it on pull requests and deploy.yml calls it before every deploy
+# of master, so the site is never published from a commit whose browser check has not passed. By hand (Run workflow) it
+# runs on the branch you pick.
+#
+# Four shards on four runners, each its own job with its own log and report. Chromium runs on the runner itself: the
+# stock ubuntu runner already has every system library it needs, and the one download (the headless shell, about 130 MB)
+# takes a few seconds, less than pulling the Playwright container image did. Playwright cuts the tests, in file order,
+# into contiguous shards, and the first file (chronicle.spec.ts: 7 tests, about as long as the other 53 together)
+# is slow, so the first shard gets only 7/60 of the tests (PWTEST_SHARD_WEIGHTS, a Playwright setting that is not in its
+# docs: where a release ignores it the shards are merely less even, and where the number of weights differs from the
+# number of shards it fails loudly; tests/tested-in-pr.test.ts keeps them in step with the shard list).
 on:
   workflow_call:
+    inputs:
+      # ci.yml: on a pull request that changes only docs/ or *.md files there is nothing to look at in a browser, so the
+      # shards end after a few seconds of checking that. They still run and report success (never absent), so every check
+      # is reported for a docs-only pull request too. deploy.yml leaves it off: a deploy always gets the full check.
+      skip-docs-only:
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  # The Playwright version package-lock.json installs, which the container image below must match exactly (the image
-  # holds the browser build that release expects). Read from the lockfile so a Dependabot bump moves the image too; it
-  # fails with an error annotation when the version can't be read (scripts/playwright-version.mjs).
-  version:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      playwright: ${{ steps.read.outputs.playwright }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            package-lock.json
-            scripts/playwright-version.mjs
-          sparse-checkout-cone-mode: false
-      # The runner's own Node is enough: no npm ci.
-      - id: read
-        run: node scripts/playwright-version.mjs
-
   e2e:
-    needs: version
+    name: e2e (${{ matrix.shard }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Chromium and its system libraries come with the image, so there is no browser download or apt install per run
-    # (that step hung twice).
-    container:
-      image: mcr.microsoft.com/playwright:v${{ needs.version.outputs.playwright }}-noble
-      options: --ipc=host
+    strategy:
+      # Every shard reports, so one failure doesn't hide another.
+      fail-fast: false
+      matrix:
+        shard: ["1/4", "2/4", "3/4", "4/4"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Two commits: on a pull request HEAD is the merge commit and HEAD^1 the base, so the diff is what the PR changes.
+          fetch-depth: 2
           persist-credentials: false
+      # Anything but a clean docs-only result (manual run, deploy, empty or failed diff) runs the browser check.
+      - id: scope
+        env:
+          SKIP_DOCS_ONLY: ${{ inputs.skip-docs-only }}
+        run: |
+          run=true
+          if [ "$SKIP_DOCS_ONLY" = true ] && [ "$GITHUB_EVENT_NAME" = "pull_request" ] && files=$(git diff --name-only HEAD^1 HEAD) && [ -n "$files" ]; then
+            if [ -z "$(echo "$files" | grep -v -E '(^docs/|\.md$)')" ]; then
+              run=false
+              echo "::notice title=Browser check skipped::This pull request changes only docs/ and .md files."
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/setup
+        if: steps.scope.outputs.run == 'true'
+      # The headless shell is what headless Chromium runs in here; it comes at the version package-lock.json installs,
+      # so a Dependabot bump of Playwright moves the browser with it.
+      - name: Install Chromium
+        if: steps.scope.outputs.run == 'true'
+        run: npx playwright install --only-shell chromium
       # Builds the page and serves it with vite preview (playwright.config.ts webServer).
-      - run: npm run test:e2e
+      - name: Run this shard
+        if: steps.scope.outputs.run == 'true'
+        env:
+          PWTEST_SHARD_WEIGHTS: "7:18:18:17"
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ strategy.job-index }}
           path: |
             playwright-report/
             test-results/
