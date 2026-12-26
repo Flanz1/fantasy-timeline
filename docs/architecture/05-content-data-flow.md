@@ -16,7 +16,7 @@ flowchart LR
   subgraph checks["Checks"]
     validate["scripts/validate.mjs<br/>npm run validate: schemas only"]
     model["src/core/model.ts resolveDoc<br/>rules a schema can't express, as errors and warnings"]
-    rules["tests/model-rules.test.ts<br/>npm run check: id = file name, no issues, one account per person"]
+    rules["tests/model-rules.test.ts<br/>npm run check: id = file name, no errors, one account per person"]
     genval["scripts/build-worker-validators.mjs<br/>npm run worker:validators"]
     gen[("worker/src/generated/validators.js")]
     vtest["tests/validators.test.ts<br/>generated file is fresh"]
@@ -63,8 +63,8 @@ flowchart LR
 | JSON Schema (types, required fields, enums) | yes ([validate.mjs](../../scripts/validate.mjs); before `npm ci` with the generated validators, without address formats) | `tests/validators.test.ts`: the generated validators are fresh; `tests/schema-parity.test.ts`: `types.ts` and `access.ts` match the schemas | yes (generated validators) | no |
 | file name = `id` | no | yes, on every file in `content/timelines/` ([model-rules.test.ts](../../tests/model-rules.test.ts)) | yes ([check.ts](../../worker/src/check.ts): the id in the URL) | – |
 | each account listed once in `access.json` | no | yes (model-rules.test.ts, through `checkAccessChange`) | yes (`PUT /access`) | – |
-| model rules: unique ids, references, dates parse, end ≥ start, one root calendar | no | yes, on every file in `content/timelines/` (`resolveDoc` has no issues) | yes (`timelineProblems` → `resolveDoc`, errors only) | yes (`resolveDoc` issues) |
-| model warnings: a calendar, band or globe calendar that does not exist, overlapping eras, a parent chain that loops | no | listed only as warnings; a content file must have none | never refuse a save | shown in the info box as "worth a look" |
+| model rules: unique ids, references, dates parse, end ≥ start, one root calendar | no | yes, on every file in `content/timelines/` (`resolveDoc` has no errors) | yes (`timelineProblems` → `resolveDoc`, errors only) | yes (`resolveDoc` issues) |
+| model warnings: a calendar, band or globe calendar that does not exist, overlapping eras, a parent chain that loops | no | printed only, never fail (model-rules.test.ts) | never refuse a save | shown in the info box as "worth a look" |
 | a document with no usable calendar | no | – | refused (no calendar) | opens empty, with its issue in the info box |
 | size limits (events, eras, calendars, leap years) | no | no | yes ([check.ts](../../worker/src/check.ts)) | no |
 

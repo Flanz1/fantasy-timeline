@@ -11,13 +11,20 @@ import { timelineProblems } from "../worker/src/check";
 
 const saved = import.meta.glob<TimelineDoc>("../content/timelines/*.timeline.json", { eager: true, import: "default" });
 
+/** What stops a timeline from being published: the errors that refuse a save too. Warnings are only printed. */
+function blockers(doc: TimelineDoc) {
+  const { issues } = resolveDoc(doc);
+  for (const i of issues) if (i.severity === "warning") console.warn(`Warning in ${doc.id}: ${i.id ? `${i.kind} "${i.id}": ` : ""}${i.message}`);
+  return issues.filter((i) => i.severity === "error");
+}
+
 describe("every timeline in content/timelines/", () => {
   it("is there to check", () => {
     expect(Object.keys(saved).length).toBeGreaterThan(0);
   });
 
-  it.each(Object.entries(saved))("%s resolves without issues", (_, doc) => {
-    expect(resolveDoc(doc).issues).toEqual([]);
+  it.each(Object.entries(saved))("%s resolves without errors", (_, doc) => {
+    expect(blockers(doc)).toEqual([]);
   });
 
   // The page and the API find a timeline by its file name, so its id must be that name.
@@ -55,6 +62,13 @@ const messages = (doc: TimelineDoc) => errors(doc).map((i) => i.message);
 describe("model rules", () => {
   it("accept the tiny timeline", () => {
     expect(resolveDoc(tiny()).issues).toEqual([]);
+  });
+
+  it("publish what the API saves: a timeline with only warnings", () => {
+    const doc = tiny({ eras: [{ id: "e", name: "E", start: "1", end: "5" }, { id: "f", name: "F", start: "5", end: "9" }] });
+    expect(resolveDoc(doc).issues).toMatchObject([{ severity: "warning", id: "f" }]);
+    expect(timelineProblems(doc, "tiny")).toEqual([]);
+    expect(blockers(doc)).toEqual([]);
   });
 
   it("refuse ids used twice", () => {
