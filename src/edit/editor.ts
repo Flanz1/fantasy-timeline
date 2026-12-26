@@ -61,6 +61,7 @@ export class Editor implements Delegate {
     const prev = this.history.undo(this.host.getDoc());
     if (!prev) return;
     this.host.setDoc(prev, false);
+    this.dropLostSelection();
     this.host.onHistory();
   }
 
@@ -68,7 +69,14 @@ export class Editor implements Delegate {
     const next = this.history.redo(this.host.getDoc());
     if (!next) return;
     this.host.setDoc(next, false);
+    this.dropLostSelection();
     this.host.onHistory();
+  }
+
+  /** Undo and redo can take the selected item away (or give it another id): then nothing is selected. */
+  private dropLostSelection(): void {
+    const sel = this.host.view.selection;
+    if (sel && !this.rawOf(sel)) this.host.view.select(null);
   }
 
   /** The form is gone or rebuilt, so an empty Name in it no longer blocks Save. */
@@ -130,7 +138,7 @@ export class Editor implements Delegate {
   /** @internal */
   deleteSelected(): void {
     const sel = this.host.view.selection;
-    if (!sel) return;
+    if (!sel || !this.rawOf(sel)) return;
     const doc = this.host.getDoc();
     this.host.view.select(null);
     this.commit(sel.type === "event" ? this.withEvent(doc, sel.id, null) : this.withEra(doc, sel.id, null), doc);
@@ -147,6 +155,10 @@ export class Editor implements Delegate {
 
   down(hit: Hit, x: number, y: number, e: PointerEvent): Gesture | null {
     const { view } = this.host;
+    const before = view.selection;
+    // What is being typed in the form goes to the item it was typed for, before this press selects another one or
+    // starts a drag from the document as it is.
+    this.host.panel.querySelector<HTMLElement>(":focus")?.blur();
     // Shift-drag always draws something new, even on top of what is there.
     if (e.shiftKey && hit.type !== "axis") {
       const inStrip = hit.type === "strip" || hit.type === "era";
@@ -164,7 +176,9 @@ export class Editor implements Delegate {
       };
     }
     if (hit.type === "event" || hit.type === "era") {
-      const sel = { type: hit.type, id: hit.id! } as NonNullable<Selection>;
+      // A new item takes its id from its first name, so the pressed item may just have got another one.
+      const same = before?.type === hit.type && before.id === hit.id;
+      const sel = (same && view.selection) || ({ type: hit.type, id: hit.id! } as NonNullable<Selection>);
       view.select(sel);
       return hit.edge ? this.resizeGesture(sel, hit.edge) : this.moveGesture(sel, x);
     }
