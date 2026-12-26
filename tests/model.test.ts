@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildCalendars } from "../src/core/calendar";
 import { formatDuration } from "../src/core/format";
-import { resolveDoc, uniqueId } from "../src/core/model";
+import { resolveDoc, slug, uniqueId } from "../src/core/model";
 import type { Calendar, TimelineDoc } from "../src/core/types";
 import { timelineProblems } from "../worker/src/check";
 
@@ -85,6 +85,13 @@ describe("no usable calendar", () => {
 
   it("is usable with a working calendar", () => {
     expect(resolveDoc(base()).usable).toBe(true);
+  });
+});
+
+describe("slug", () => {
+  it("is always one the schema takes, or empty", () => {
+    expect(["(old)", "Époque", "Ages of Man", "--", "Эпоха"].map((s) => slug(s))).toEqual(["old", "epoque", "ages-of-man", "", ""]);
+    expect(slug(`${"a".repeat(63)} b`, 64)).toBe("a".repeat(63));
   });
 });
 
