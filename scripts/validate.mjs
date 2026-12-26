@@ -5,8 +5,7 @@
 // API sends back when it refuses a save (`schemaErrors`).
 //
 // Run with: npm run validate. It works in a fresh checkout too, before npm ci: without Ajv it uses the validators the
-// timeline API ships (worker/src/generated/validators.js, the same schemas compiled), which check everything but the
-// "uri" format of a few addresses. CI always has Ajv, and fails here when it does not.
+// timeline API ships (worker/src/generated/validators.js, the same schemas compiled). CI always has Ajv, and fails here when it does not.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describeSchemaErrors } from "../src/core/schema-errors.js";
@@ -22,7 +21,7 @@ async function validators() {
     ({ default: addFormats } = await import("ajv-formats"));
   } catch (e) {
     if (e.code !== "ERR_MODULE_NOT_FOUND" || process.env.CI) throw e;
-    console.log("Ajv is not installed: using the timeline API's validators, which leave the format of addresses to CI.");
+    console.log("Ajv is not installed: using the timeline API's validators.");
     const { validateTimeline, validateAccess } = await import("../worker/src/generated/validators.js");
     return { timeline: validateTimeline, access: validateAccess };
   }

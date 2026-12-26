@@ -2886,6 +2886,7 @@ return errors === 0;
 validate37.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema67 = {"type":"object","additionalProperties":false,"required":["baseUrl"],"properties":{"baseUrl":{"type":"string","format":"uri","description":"The globe embed, e.g. 'https://editor.garmeley.com/v/inara/'."},"year":{"type":"object","additionalProperties":false,"description":"How a date becomes the embed's integer `year` parameter.","properties":{"calendar":{"$ref":"#/$defs/slug","description":"Defaults to defaultCalendar."},"before":{"enum":["negative","astronomical"],"default":"negative","description":"negative: 229BA -> -229. astronomical: 1BA -> 0, 229BA -> -228."}}},"followCursor":{"type":"boolean","default":true,"description":"Reserved: not used yet. Keep the globe's year in step with the timeline's selected date."},"params":{"type":"object","description":"Extra URL parameters sent on every globe embed, e.g. { \"controls\": \"0\", \"timeline\": \"0\" }.","additionalProperties":{"type":"string"}}}};
+const formats0 = /^(?:[a-z][a-z0-9+\-.]*:)(?:\/?\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:]|%[0-9a-f]{2})*@)?(?:\[(?:(?:(?:(?:[0-9a-f]{1,4}:){6}|::(?:[0-9a-f]{1,4}:){5}|(?:[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){4}|(?:(?:[0-9a-f]{1,4}:){0,1}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){3}|(?:(?:[0-9a-f]{1,4}:){0,2}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){2}|(?:(?:[0-9a-f]{1,4}:){0,3}[0-9a-f]{1,4})?::[0-9a-f]{1,4}:|(?:(?:[0-9a-f]{1,4}:){0,4}[0-9a-f]{1,4})?::)(?:[0-9a-f]{1,4}:[0-9a-f]{1,4}|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?))|(?:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4})?::[0-9a-f]{1,4}|(?:(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})?::)|[Vv][0-9a-f]+\.[a-z0-9\-._~!$&'()*+,;=:]+)\]|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)|(?:[a-z0-9\-._~!$&'()*+,;=]|%[0-9a-f]{2})*)(?::\d*)?(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*|\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)?|(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)(?:\?(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?(?:#(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?$/i;
 
 function validate43(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -2921,8 +2922,10 @@ errors++;
 }
 }
 if(data.baseUrl !== undefined){
-if(!(typeof data.baseUrl === "string")){
-const err2 = {instancePath:instancePath+"/baseUrl",schemaPath:"#/properties/baseUrl/type",keyword:"type",params:{type: "string"},message:"must be string"};
+let data0 = data.baseUrl;
+if(typeof data0 === "string"){
+if(!(formats0.test(data0))){
+const err2 = {instancePath:instancePath+"/baseUrl",schemaPath:"#/properties/baseUrl/format",keyword:"format",params:{format: "uri"},message:"must match format \""+"uri"+"\""};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -2932,12 +2935,8 @@ vErrors.push(err2);
 errors++;
 }
 }
-if(data.year !== undefined){
-let data1 = data.year;
-if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
-for(const key1 in data1){
-if(!((key1 === "calendar") || (key1 === "before"))){
-const err3 = {instancePath:instancePath+"/year",schemaPath:"#/properties/year/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+else {
+const err3 = {instancePath:instancePath+"/baseUrl",schemaPath:"#/properties/baseUrl/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -2947,11 +2946,12 @@ vErrors.push(err3);
 errors++;
 }
 }
-if(data1.calendar !== undefined){
-let data2 = data1.calendar;
-if(typeof data2 === "string"){
-if(!pattern4.test(data2)){
-const err4 = {instancePath:instancePath+"/year/calendar",schemaPath:"#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
+if(data.year !== undefined){
+let data1 = data.year;
+if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
+for(const key1 in data1){
+if(!((key1 === "calendar") || (key1 === "before"))){
+const err4 = {instancePath:instancePath+"/year",schemaPath:"#/properties/year/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -2961,8 +2961,11 @@ vErrors.push(err4);
 errors++;
 }
 }
-else {
-const err5 = {instancePath:instancePath+"/year/calendar",schemaPath:"#/$defs/slug/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data1.calendar !== undefined){
+let data2 = data1.calendar;
+if(typeof data2 === "string"){
+if(!pattern4.test(data2)){
+const err5 = {instancePath:instancePath+"/year/calendar",schemaPath:"#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -2972,10 +2975,8 @@ vErrors.push(err5);
 errors++;
 }
 }
-if(data1.before !== undefined){
-let data3 = data1.before;
-if(!((data3 === "negative") || (data3 === "astronomical"))){
-const err6 = {instancePath:instancePath+"/year/before",schemaPath:"#/properties/year/properties/before/enum",keyword:"enum",params:{allowedValues: schema67.properties.year.properties.before.enum},message:"must be equal to one of the allowed values"};
+else {
+const err6 = {instancePath:instancePath+"/year/calendar",schemaPath:"#/$defs/slug/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -2985,9 +2986,10 @@ vErrors.push(err6);
 errors++;
 }
 }
-}
-else {
-const err7 = {instancePath:instancePath+"/year",schemaPath:"#/properties/year/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data1.before !== undefined){
+let data3 = data1.before;
+if(!((data3 === "negative") || (data3 === "astronomical"))){
+const err7 = {instancePath:instancePath+"/year/before",schemaPath:"#/properties/year/properties/before/enum",keyword:"enum",params:{allowedValues: schema67.properties.year.properties.before.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -2997,9 +2999,9 @@ vErrors.push(err7);
 errors++;
 }
 }
-if(data.followCursor !== undefined){
-if(typeof data.followCursor !== "boolean"){
-const err8 = {instancePath:instancePath+"/followCursor",schemaPath:"#/properties/followCursor/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+}
+else {
+const err8 = {instancePath:instancePath+"/year",schemaPath:"#/properties/year/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -3009,12 +3011,9 @@ vErrors.push(err8);
 errors++;
 }
 }
-if(data.params !== undefined){
-let data5 = data.params;
-if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
-for(const key2 in data5){
-if(typeof data5[key2] !== "string"){
-const err9 = {instancePath:instancePath+"/params/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/params/additionalProperties/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.followCursor !== undefined){
+if(typeof data.followCursor !== "boolean"){
+const err9 = {instancePath:instancePath+"/followCursor",schemaPath:"#/properties/followCursor/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -3024,9 +3023,12 @@ vErrors.push(err9);
 errors++;
 }
 }
-}
-else {
-const err10 = {instancePath:instancePath+"/params",schemaPath:"#/properties/params/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.params !== undefined){
+let data5 = data.params;
+if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
+for(const key2 in data5){
+if(typeof data5[key2] !== "string"){
+const err10 = {instancePath:instancePath+"/params/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/params/additionalProperties/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -3038,12 +3040,24 @@ errors++;
 }
 }
 else {
-const err11 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err11 = {instancePath:instancePath+"/params",schemaPath:"#/properties/params/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err11];
 }
 else {
 vErrors.push(err11);
+}
+errors++;
+}
+}
+}
+else {
+const err12 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
 }
 errors++;
 }
@@ -3835,8 +3849,10 @@ errors++;
 }
 }
 if(data18.baseUrl !== undefined){
-if(!(typeof data18.baseUrl === "string")){
-const err27 = {instancePath:instancePath+"/integrations/wiki/baseUrl",schemaPath:"#/$defs/wikiIntegration/properties/baseUrl/type",keyword:"type",params:{type: "string"},message:"must be string"};
+let data20 = data18.baseUrl;
+if(typeof data20 === "string"){
+if(!(formats0.test(data20))){
+const err27 = {instancePath:instancePath+"/integrations/wiki/baseUrl",schemaPath:"#/$defs/wikiIntegration/properties/baseUrl/format",keyword:"format",params:{format: "uri"},message:"must match format \""+"uri"+"\""};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -3846,9 +3862,8 @@ vErrors.push(err27);
 errors++;
 }
 }
-if(data18.contentHost !== undefined){
-if(typeof data18.contentHost !== "string"){
-const err28 = {instancePath:instancePath+"/integrations/wiki/contentHost",schemaPath:"#/$defs/wikiIntegration/properties/contentHost/type",keyword:"type",params:{type: "string"},message:"must be string"};
+else {
+const err28 = {instancePath:instancePath+"/integrations/wiki/baseUrl",schemaPath:"#/$defs/wikiIntegration/properties/baseUrl/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err28];
 }
@@ -3858,9 +3873,9 @@ vErrors.push(err28);
 errors++;
 }
 }
-if(data18.siteId !== undefined){
-if(typeof data18.siteId !== "string"){
-const err29 = {instancePath:instancePath+"/integrations/wiki/siteId",schemaPath:"#/$defs/wikiIntegration/properties/siteId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data18.contentHost !== undefined){
+if(typeof data18.contentHost !== "string"){
+const err29 = {instancePath:instancePath+"/integrations/wiki/contentHost",schemaPath:"#/$defs/wikiIntegration/properties/contentHost/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err29];
 }
@@ -3870,12 +3885,9 @@ vErrors.push(err29);
 errors++;
 }
 }
-if(data18.contentHost !== undefined){
-if(data18.siteId === undefined){
-const err30 = {instancePath:instancePath+"/integrations/wiki",schemaPath:"#/$defs/wikiIntegration/dependentRequired",keyword:"dependentRequired",params:{property: "contentHost",
-    missingProperty: "siteId",
-    depsCount: 1,
-    deps: "siteId"},message:"must have property siteId when property contentHost is present"};
+if(data18.siteId !== undefined){
+if(typeof data18.siteId !== "string"){
+const err30 = {instancePath:instancePath+"/integrations/wiki/siteId",schemaPath:"#/$defs/wikiIntegration/properties/siteId/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -3885,12 +3897,12 @@ vErrors.push(err30);
 errors++;
 }
 }
-if(data18.siteId !== undefined){
-if(data18.contentHost === undefined){
-const err31 = {instancePath:instancePath+"/integrations/wiki",schemaPath:"#/$defs/wikiIntegration/dependentRequired",keyword:"dependentRequired",params:{property: "siteId",
-    missingProperty: "contentHost",
+if(data18.contentHost !== undefined){
+if(data18.siteId === undefined){
+const err31 = {instancePath:instancePath+"/integrations/wiki",schemaPath:"#/$defs/wikiIntegration/dependentRequired",keyword:"dependentRequired",params:{property: "contentHost",
+    missingProperty: "siteId",
     depsCount: 1,
-    deps: "contentHost"},message:"must have property contentHost when property siteId is present"};
+    deps: "siteId"},message:"must have property siteId when property contentHost is present"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -3900,14 +3912,29 @@ vErrors.push(err31);
 errors++;
 }
 }
-}
-else {
-const err32 = {instancePath:instancePath+"/integrations/wiki",schemaPath:"#/$defs/wikiIntegration/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data18.siteId !== undefined){
+if(data18.contentHost === undefined){
+const err32 = {instancePath:instancePath+"/integrations/wiki",schemaPath:"#/$defs/wikiIntegration/dependentRequired",keyword:"dependentRequired",params:{property: "siteId",
+    missingProperty: "contentHost",
+    depsCount: 1,
+    deps: "contentHost"},message:"must have property contentHost when property siteId is present"};
 if(vErrors === null){
 vErrors = [err32];
 }
 else {
 vErrors.push(err32);
+}
+errors++;
+}
+}
+}
+else {
+const err33 = {instancePath:instancePath+"/integrations/wiki",schemaPath:"#/$defs/wikiIntegration/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err33];
+}
+else {
+vErrors.push(err33);
 }
 errors++;
 }
@@ -3920,12 +3947,12 @@ errors = vErrors.length;
 }
 }
 else {
-const err33 = {instancePath:instancePath+"/integrations",schemaPath:"#/properties/integrations/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err34 = {instancePath:instancePath+"/integrations",schemaPath:"#/properties/integrations/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err33];
+vErrors = [err34];
 }
 else {
-vErrors.push(err33);
+vErrors.push(err34);
 }
 errors++;
 }
@@ -3938,12 +3965,12 @@ errors = vErrors.length;
 }
 }
 else {
-const err34 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err35 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err34];
+vErrors = [err35];
 }
 else {
-vErrors.push(err34);
+vErrors.push(err35);
 }
 errors++;
 }

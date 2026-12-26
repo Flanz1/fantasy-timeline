@@ -13,11 +13,16 @@ import standaloneCode from "ajv/dist/standalone/index.js";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const VALIDATORS_FILE = path.join(ROOT, "worker/src/generated/validators.js");
 
+// The one format the schemas use, "uri" on the wiki and globe addresses, as ajv-formats 3 reads it. Written out because
+// ajv-formats has it as a function, which the generated code would have to import at run time; a pattern is copied into
+// it. `npm run validate` uses ajv-formats itself, and tests/validators.test.ts checks that both answer the same.
+const URI =
+  /^(?:[a-z][a-z0-9+\-.]*:)(?:\/?\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:]|%[0-9a-f]{2})*@)?(?:\[(?:(?:(?:(?:[0-9a-f]{1,4}:){6}|::(?:[0-9a-f]{1,4}:){5}|(?:[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){4}|(?:(?:[0-9a-f]{1,4}:){0,1}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){3}|(?:(?:[0-9a-f]{1,4}:){0,2}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){2}|(?:(?:[0-9a-f]{1,4}:){0,3}[0-9a-f]{1,4})?::[0-9a-f]{1,4}:|(?:(?:[0-9a-f]{1,4}:){0,4}[0-9a-f]{1,4})?::)(?:[0-9a-f]{1,4}:[0-9a-f]{1,4}|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?))|(?:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4})?::[0-9a-f]{1,4}|(?:(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})?::)|[Vv][0-9a-f]+\.[a-z0-9\-._~!$&'()*+,;=:]+)\]|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)|(?:[a-z0-9\-._~!$&'()*+,;=]|%[0-9a-f]{2})*)(?::\d*)?(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*|\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)?|(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)(?:\?(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?(?:#(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?$/i;
+
 export function generateValidators() {
-  // Formats are left out (the generated code would need ajv-formats at run time). The one the schemas use, "uri" on
-  // the wiki and globe addresses, is checked more strictly in worker/src/check.ts: http(s) only.
   // allErrors: a refused save lists every schema error, as `npm run validate` does (src/core/schema-errors.js words them).
-  const ajv = new Ajv2020({ allErrors: true, validateFormats: false, code: { source: true, esm: true, lines: true } });
+  const ajv = new Ajv2020({ allErrors: true, code: { source: true, esm: true, lines: true } });
+  ajv.addFormat("uri", URI);
   for (const name of ["timeline", "access"]) ajv.addSchema(JSON.parse(readFileSync(path.join(ROOT, "schema", `${name}.schema.json`), "utf8")), name);
   const gen = standaloneCode.default ?? standaloneCode;
   const code = gen(ajv, { validateTimeline: "timeline", validateAccess: "access" })
