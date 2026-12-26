@@ -208,8 +208,9 @@ describe("date strings", () => {
 
 describe("resolving the sample", () => {
   const r = resolveDoc(doc);
-  it("has no issues", () => {
-    expect(r.issues).toEqual([]);
+  // Errors only: the sample is a live timeline, and one with warnings can be saved (tests/model-rules.test.ts prints them).
+  it("has no errors", () => {
+    expect(r.issues.filter((i) => i.severity === "error")).toEqual([]);
     expect(r.events).toHaveLength(doc.events.length);
     expect(r.eras).toHaveLength(doc.eras!.length);
   });
@@ -232,7 +233,7 @@ describe("resolving the sample", () => {
       ],
     };
     const rb = resolveDoc(bad);
-    expect(rb.issues.map((i) => i.id)).toEqual(["x", "y", "z"]);
+    expect(rb.issues.filter((i) => i.severity === "error").map((i) => i.id)).toEqual(["x", "y", "z"]);
     expect(rb.events).toHaveLength(doc.events.length + 1);
   });
 });

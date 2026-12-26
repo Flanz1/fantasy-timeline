@@ -74,9 +74,9 @@ describe("unnamed", () => {
 describe("shiftDate", () => {
   const d = inara as unknown as TimelineDoc;
   const set = buildCalendars(d.calendars, d.defaultCalendar);
-  const shift = (text: string, delta: number, unit: "year" | "month" | "day") => {
+  const shift = (text: string, delta: number, unit: "year" | "month" | "day", edge?: "start" | "end") => {
     const p = parseDate(text, set);
-    return shiftDate(text, p, spanOf(p), delta, unit, set.defaultCal);
+    return shiftDate(text, p, spanOf(p), delta, unit, set.defaultCal, edge);
   };
 
   it("moves a year by whole years, rounding the distance", () => {
@@ -92,5 +92,23 @@ describe("shiftDate", () => {
   it("snaps to days and months when asked", () => {
     expect(shift("927-3-14PA", 2, "day")).toBe("927-3-16PA");
     expect(shift("927-3PA", 40, "month")).toBe("927-4PA");
+  });
+
+  it("moves an end from the last day or month it covers, not the first", () => {
+    expect(shift("910PA", 3, "day", "end")).toBe("911-1-3PA");
+    expect(shift("910PA", -3, "day", "end")).toBe("910-10-37PA");
+    expect(shift("910-3PA", 3, "day", "end")).toBe("910-4-3PA");
+    expect(shift("910PA", 40, "month", "end")).toBe("911-1PA");
+    expect(shift("910PA", -40, "month", "end")).toBe("910-9PA");
+    expect(shift("910-3PA", 40, "month", "end")).toBe("910-4PA");
+    expect(shift("910-3-14PA", 2, "day", "end")).toBe("910-3-16PA");
+    expect(shift("910PA", 2 * 400, "year", "end")).toBe("912PA");
+  });
+
+  it("keeps an end as written when nothing moved", () => {
+    for (const unit of ["year", "month", "day"] as const) {
+      expect(shift("910PA", 0, unit, "end")).toBe("910PA");
+      expect(shift("910-3PA", 0, unit, "end")).toBe("910-3PA");
+    }
   });
 });
