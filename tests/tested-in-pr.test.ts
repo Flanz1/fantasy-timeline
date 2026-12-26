@@ -99,8 +99,17 @@ describe("deploy.yml", () => {
     expect(job("e2e")).toContain("    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}\n");
   });
 
-  it("builds only after a browser check that passed, here or on the pull request", () => {
-    expect(job("build")).toContain("    if: ${{ !cancelled() && (needs.e2e.result == 'success' || (needs.e2e.result == 'skipped' && needs.tested.outputs.tested == 'true')) }}\n");
-    expect(job("deploy")).toContain("needs.build.result == 'success'");
+  it("runs the tests unless the commit was tested, also when that could not be found out", () => {
+    expect(job("test")).toContain("    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}\n");
+  });
+
+  it("builds at once, and publishes only after a browser check and tests that passed, here or on the pull request", () => {
+    expect(job("build")).not.toMatch(/^ {4}needs:/m);
+    const deployJob = job("deploy");
+    expect(deployJob).toContain("    needs: [tested, e2e, test, build]\n");
+    expect(deployJob).toContain("needs.build.result == 'success'");
+    expect(deployJob).toContain("github.ref == 'refs/heads/master'");
+    expect(deployJob).toContain("(needs.e2e.result == 'success' && needs.test.result == 'success')");
+    expect(deployJob).toContain("(needs.e2e.result == 'skipped' && needs.test.result == 'skipped' && needs.tested.outputs.tested == 'true')");
   });
 });
