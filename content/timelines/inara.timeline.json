@@ -3707,7 +3707,7 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1,
-      "wiki": "The World/Ilrakhan/Sertova"
+      "wiki": "The World/Ilrakhan/Visia/Sertova"
     },
     {
       "id": "league-of-orestis-disbands-following-the-destruction-of",
@@ -3883,7 +3883,7 @@
         },
         {
           "label": "Disbanded",
-          "value": "609PA"
+          "value": "605PA"
         },
         {
           "label": "Capital",
@@ -3953,7 +3953,7 @@
       "id": "thirdonis",
       "name": "Maelzad of Thirdonis",
       "start": "68BA",
-      "end": "629PA",
+      "end": "493PA",
       "track": "ilrakhan",
       "category": "realm",
       "importance": 1,
@@ -3964,7 +3964,7 @@
         },
         {
           "label": "Disbanded",
-          "value": "629PA"
+          "value": "493PA"
         },
         {
           "label": "Capital",
@@ -5212,7 +5212,7 @@
     {
       "id": "grand-duchy-of-martella",
       "name": "Grand Duchy of Martella",
-      "start": "195PA",
+      "start": "~289PA",
       "ongoing": true,
       "track": "ilrakhan",
       "category": "realm",
@@ -5236,7 +5236,7 @@
         },
         {
           "label": "Formed",
-          "value": "195PA"
+          "value": "approx. 289PA"
         }
       ],
       "wiki": "Nation Entries/Nations of Ilrakhan/Cevoli Nations/Martella"
@@ -8437,7 +8437,7 @@
       "track": "ilrakhan",
       "category": "disaster",
       "importance": 2,
-      "wiki": "The World/Ilrakhan/Othirdon"
+      "wiki": "The World/Ilrakhan/Visia/Othirdon"
     },
     {
       "id": "death-of-ras-zervind-ii-his-son-boris-i-the-pious",
@@ -10854,7 +10854,7 @@
         },
         {
           "label": "Capital",
-          "value": "Afgilion"
+          "value": "Afgillion"
         },
         {
           "label": "Preceded by",
@@ -16131,7 +16131,7 @@
     },
     {
       "id": "sokol-venzur-is-born-in-proske",
-      "name": "Sokol Venzur is born in Proske",
+      "name": "Sokol Venzur is born in Proske in south-central Nyrida",
       "start": "682PA",
       "track": "nirydia",
       "category": "person",
