@@ -17124,6 +17124,38 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Othir Nations/Lissvalley"
     },
     {
+      "id": "dominion-of-ballina",
+      "name": "Dominion of Ballina",
+      "start": "830PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "realm",
+      "importance": 2,
+      "fields": [
+        {
+          "label": "Government",
+          "value": "Semi-independent Lordship"
+        },
+        {
+          "label": "Head of State",
+          "value": "Kyan Treffyn Effel"
+        },
+        {
+          "label": "Capital",
+          "value": "Ballina"
+        },
+        {
+          "label": "Preceded by",
+          "value": "County of Ballina"
+        },
+        {
+          "label": "Formed",
+          "value": "830PA"
+        }
+      ],
+      "wiki": "Nation Entries/Nations of Ilrakhan/Othir Nations/Ballina"
+    },
+    {
       "id": "free-city-of-korwyn",
       "name": "Free City of Korwyn",
       "start": "713PA",
