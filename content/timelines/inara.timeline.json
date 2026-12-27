@@ -5138,7 +5138,7 @@
     },
     {
       "id": "cevoli-settlers-in-sertova-are-granted-royal-blessings",
-      "name": "Cevoli settlers in Sertova are granted royal blessings and form Martella",
+      "name": "Cevoli settlers on the Lions Bay in Sertova are granted the royal blessing",
       "start": "185PA",
       "track": "ilrakhan",
       "category": "peoples",
@@ -5239,6 +5239,15 @@
           "value": "approx. 289PA"
         }
       ],
+      "wiki": "Nation Entries/Nations of Ilrakhan/Cevoli Nations/Martella"
+    },
+    {
+      "id": "martella-is-raised-to-a-grand-duchy",
+      "name": "Martella is raised to a Grand Duchy",
+      "start": "289PA",
+      "track": "ilrakhan",
+      "category": "founding",
+      "importance": 1,
       "wiki": "Nation Entries/Nations of Ilrakhan/Cevoli Nations/Martella"
     },
     {
@@ -8432,7 +8441,7 @@
     },
     {
       "id": "wrath-of-isara-hits-sertovis-othirdon",
-      "name": "Wrath of Isara hits Sertovis & Othirdon",
+      "name": "Wrath of Isara hits Visia",
       "start": "388PA",
       "track": "ilrakhan",
       "category": "disaster",
@@ -10822,7 +10831,7 @@
     },
     {
       "id": "the-kingdom-of-cimfon-is-formed-following-the-battle-of",
-      "name": "The Kingdom of Cimfon is formed following the Battle of Wightswound",
+      "name": "Fall of Thirdonis, the Maelzad of Cimfon is formed following the Battle of Wightswound",
       "start": "493PA",
       "track": "ilrakhan",
       "category": "war",
@@ -13039,7 +13048,7 @@
     },
     {
       "id": "baeling-conquest-of-droil-and-northern-tintarol",
-      "name": "Baeling Conquest of Droil and northern Tintarol",
+      "name": "Baeling Conquest of Droil, northern Tintarol is held by a Baeling warder for a short time",
       "start": "563PA",
       "track": "ilrakhan",
       "category": "war",
@@ -14030,7 +14039,7 @@
     },
     {
       "id": "rebels-seize-the-capital-of-aerlan-and-end-of-the",
-      "name": "Rebels seize the Capital of Aerlan and end of the Aerlian Empire",
+      "name": "Rebels seize Mirkard, the Capital of Aerlan, the city is sacked and destroyed, ending the Aerlian Empire",
       "start": "605PA",
       "parent": "age-of-disgrace",
       "track": "ilrakhan",
@@ -14714,7 +14723,7 @@
     },
     {
       "id": "grachi-disaster-fall-of-thirdonis",
-      "name": "Grachi Disaster, Fall of Thirdonis",
+      "name": "Grachi Disaster",
       "start": "629PA",
       "track": "ilrakhan",
       "category": "disaster",
@@ -17066,11 +17075,12 @@
     },
     {
       "id": "battle-of-morfwen-plains",
-      "name": "Battle of Morfwen Plains",
+      "name": "The Elven Sorcerer Leye Ayinfal invades Lissean with a host of elves and is defeated at the Battle of Morfwen Plains, though he evades capture",
       "start": "712PA",
       "track": "ilrakhan",
       "category": "war",
-      "importance": 1
+      "importance": 1,
+      "wiki": "Nation Entries/Historical Realms/Ilrakhan/Lissean"
     },
     {
       "id": "the-last-king-of-lissean-gives-up-power-lissvalley",
@@ -19100,7 +19110,7 @@
     {
       "id": "drogo-barzin",
       "name": "Drogo Barzin",
-      "start": "775PA",
+      "start": "742PA",
       "end": "816PA",
       "track": "ilrakhan",
       "category": "person",
@@ -19108,15 +19118,15 @@
       "fields": [
         {
           "label": "Born",
-          "value": "775PA, Mindahl"
+          "value": "742PA, Mindahl"
         },
         {
           "label": "Died",
-          "value": "816PA, Laram (technically), undead"
+          "value": "816PA, Alzir (technically), undead"
         },
         {
           "label": "Occupation",
-          "value": "Undead Lord of Laram"
+          "value": "Undead Lord of Alzir"
         },
         {
           "label": "Allegiance",
@@ -19298,7 +19308,7 @@
         },
         {
           "label": "Preceded by",
-          "value": "Aerlian Empire"
+          "value": "Republic of Nahr"
         },
         {
           "label": "Formed",
@@ -20870,12 +20880,12 @@
     },
     {
       "id": "barzin-laram-ascends-as-the-lord-of-marrow-in-erlmondy",
-      "name": "Barzin Laram ascends as the Lord of Marrow in Erlmondy",
+      "name": "Drogo Barzin ascends as the Lord of Marrow at Alzir in Erlmondy",
       "start": "816PA",
       "track": "ilrakhan",
       "category": "faith",
       "importance": 1,
-      "wiki": "Nation Entries/Nations of Ilrakhan/Sertovan Nations/Erlmondy"
+      "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Barzin"
     },
     {
       "id": "pact-of-orenburg-is-declared-by-the-original-orenburg",
@@ -27114,6 +27124,16 @@
       "wiki": "Religions/Gethric Faith/Diarism"
     },
     {
+      "id": "war-between-ravland-and-erlmondy",
+      "name": "War between Ravland and Erlmondy",
+      "start": "894PA",
+      "end": "899PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 2,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Sertovan Nations/Ravland"
+    },
+    {
       "id": "vargul",
       "name": "Vargul",
       "start": "894PA",
@@ -27806,7 +27826,7 @@
     },
     {
       "id": "visian-league-is-formed-as-a-defensive-military",
-      "name": "\"Visian League\" is formed as a defensive military cooperation between Lissvalley, Cimfon & Erlmondy",
+      "name": "In reaction Erlmondy joins the alliance of Cimfon and Lissvalley, forming the \"Visian League\" as a defensive military cooperation",
       "start": "899PA",
       "track": "ilrakhan",
       "category": "politics",
