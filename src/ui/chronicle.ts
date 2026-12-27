@@ -167,7 +167,7 @@ export function underWayList(r: Resolved, shown: readonly REvent[], year: number
   const n = ending.length + running.length;
   return {
     title: `Under way in ${label}`,
-    subtitle: n === 1 ? "1 period that began earlier and still runs" : `${n.toLocaleString("en")} periods that began earlier and still run`,
+    subtitle: n === 1 ? "1 period that began earlier" : `${n.toLocaleString("en")} periods that began earlier`,
     sections,
   };
 }
@@ -413,7 +413,7 @@ export function wireChronicle(root: HTMLElement, host: ChronicleHost): Chronicle
         h(
           "div",
           { class: "fc-empty" },
-          h("p", null, data.total ? "No events show with this filter." : "This timeline has no events yet."),
+          h("p", null, data.total ? "No events match the filter." : "This timeline has no events yet."),
           data.total ? h("button", { class: "ghost", type: "button", onclick: () => host.showAll() }, "Show all") : null,
         ),
       );

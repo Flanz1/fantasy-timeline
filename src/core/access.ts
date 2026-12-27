@@ -70,9 +70,9 @@ export function checkAccessChange(before: AccessFile | null, next: readonly Acce
     const b = now.get(id);
     if (a && b && sameSet(a, b)) continue;
     if (id === ownerId) return "Only the owner can change the owner's entry.";
-    if (id === actor.id) return "You can't change your own entry. Ask someone else who manages people.";
+    if (id === actor.id) return "You can't change your own entry. Ask someone else with People access.";
     for (const p of [...(a ?? []), ...(b ?? [])]) {
-      if (!actor.permissions.has(p)) return `You can only add, change or remove people with permissions you hold yourself (not "${p}").`;
+      if (!actor.permissions.has(p)) return `You can only manage permissions you have yourself (not "${p}").`;
     }
   }
   return null;

@@ -67,7 +67,7 @@ export function signInDialog(): Promise<{ remember: boolean } | null> {
     const { dlg, body, foot } = buildDialog("Sign in");
     const remember = h("input", { type: "checkbox", name: "remember" });
     body.append(
-      h("p", null, "Sign in with your GitHub account to edit this timeline. The site only learns your username: it gets no access to your repositories."),
+      h("p", null, "Sign in with GitHub to edit. The site sees your username, but not your repositories."),
       h("label", { class: "check" }, remember, "Keep me signed in on this device"),
     );
     foot.append(

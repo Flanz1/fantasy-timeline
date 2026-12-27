@@ -9,9 +9,9 @@ import { buildDialog, openDialog } from "./dialog";
 import { showSnackbar } from "./snackbar";
 
 const LABELS: Record<Permission, [string, string]> = {
-  edit: ["Edit", "Create timelines and save changes to any of them"],
+  edit: ["Edit", "Create and edit timelines"],
   delete: ["Delete", "Delete timelines"],
-  users: ["People", "Add, change and remove people"],
+  users: ["People", "Manage people"],
 };
 
 interface Row {
@@ -52,9 +52,9 @@ export function peopleDialog(api: Api, me: Me, onSignedOut: () => void): void {
   /** Why this row can't be changed by the person signed in, or "" when it can. The API enforces the same rules. */
   const locked = (r: Row): string => {
     if (me.owner) return "";
-    if (r.id === owner) return "Only the owner can change the owner's entry";
+    if (r.id === owner) return "Only the owner can change this";
     if (r.id === me.id) return "You can't change your own entry";
-    return [...r.permissions].every((p) => mine.has(p)) ? "" : "They hold a permission you don't, so you can't change their entry";
+    return [...r.permissions].every((p) => mine.has(p)) ? "" : "You can't change them: they have a permission you don't";
   };
 
   function personRow(r: Row): HTMLElement {
@@ -100,7 +100,7 @@ export function peopleDialog(api: Api, me: Me, onSignedOut: () => void): void {
 
   function add(account: { id: number; login: string }): void {
     if (rows.some((r) => r.id === account.id)) return void (error.textContent = `${account.login} is already on the list.`);
-    if (account.id === owner) return void (error.textContent = `${account.login} is the owner, who can always do everything.`);
+    if (account.id === owner) return void (error.textContent = `${account.login} is the owner and can already do everything.`);
     rows.push({ id: account.id, login: account.login, permissions: new Set<Permission>(mine.has("edit") ? ["edit"] : []) });
     waiting = waiting.filter((w) => w.id !== account.id);
     touched();
@@ -140,7 +140,7 @@ export function peopleDialog(api: Api, me: Me, onSignedOut: () => void): void {
     body.replaceChildren(
       rows.length
         ? h("ul", { class: "people" }, ...rows.map(personRow))
-        : h("div", { class: "empty" }, h("p", null, "Nobody has been added yet. The owner can always sign in and do everything.")),
+        : h("div", { class: "empty" }, h("p", null, "No one added yet. The owner can always do everything.")),
       waiting.length
         ? h(
             "div",
@@ -177,7 +177,7 @@ export function peopleDialog(api: Api, me: Me, onSignedOut: () => void): void {
             ),
           )
         : "",
-      h("div", { class: "add-row" }, h("label", null, "Add someone by their GitHub username", name), addButton),
+      h("div", { class: "add-row" }, h("label", null, "Add by GitHub username", name), addButton),
       error,
     );
   }
@@ -199,7 +199,7 @@ export function peopleDialog(api: Api, me: Me, onSignedOut: () => void): void {
         sha,
       );
       dlg.close("");
-      showSnackbar("Saved who has access");
+      showSnackbar("Access saved");
     } catch (e) {
       fail(e);
       save.disabled = false;

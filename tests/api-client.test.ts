@@ -50,13 +50,13 @@ describe("Api error mapping", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
     const e = (await fail(api.me())) as ApiError;
     expect(e.status).toBe(0);
-    expect(e.message).toMatch(/Couldn't reach the timeline API/);
+    expect(e.message).toMatch(/Can't reach the server/);
   });
 
   it("a non-JSON error body gets a generic message with the status", async () => {
     reply(502, "<html>Bad gateway</html>");
     const e = (await fail(api.me())) as ApiError;
-    expect([e.status, e.message, e.body]).toEqual([502, "The timeline API answered 502.", {}]);
+    expect([e.status, e.message, e.body]).toEqual([502, "Server error (502).", {}]);
   });
 
   it("a missing timeline (404) is null, other errors pass through", async () => {

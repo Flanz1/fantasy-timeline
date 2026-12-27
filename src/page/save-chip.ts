@@ -18,7 +18,7 @@ export interface SaveChipParts {
 /** What the chip shows for a state, online (signed in, saving to the site) or in the demo (this browser). */
 export function saveChipParts(state: SaveState, online: boolean, why?: string): SaveChipParts {
   const words = {
-    sample: online ? "Sample · Save puts it on the site" : "Sample · your changes stay in this browser",
+    sample: online ? "Sample · Save puts it on the site" : "Sample · changes stay in this browser",
     saved: online ? "Saved" : "Saved in this browser",
     failed: why ?? (online ? "Not saved" : "Not saved: this browser blocks storage"),
     unsaved: "Unsaved changes",

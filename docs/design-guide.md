@@ -82,7 +82,7 @@ the deployed site also *Sign in…*, *Sign out*, *Save*, *People…* and *Discar
 - An **era** is a named span in the strip along the top; a **track** is one horizontal lane of events, with a heading.
   A row of the era strip is a *row* to a person (`band` in the data).
 - The **details** are what the page shows about the selected event or era. Older text, the code and the embed's
-  `infobox=0` parameter call them the info box; the arrow that makes them taller still says *Expand the info box*.
+  `infobox=0` parameter call them the info box; the arrow that makes them taller says *Expand details*.
 - Code, files and addresses keep the schema's names (`band`, `importance`, `ongoing`). Only what a person reads
   changes: *Still going* for `ongoing`.
 
@@ -136,8 +136,8 @@ reaches past them, measured from inside the 1 px border).
   230 px (190 px on a phone). The most important are placed first, then the earliest; nothing ever overlaps.
 - **What has no room is behind a button, in words.** Events that find no row (three rows of them, four on a phone,
   eight with *More rows*) are counted by a **+N events** button under the track's events, one for each stretch of
-  years that is wide enough for it ("900 – 904 PA"). It opens a list: *Without a label on the track*, then *Labelled
-  on the track*, each event with its full name, date and category. Periods that find no row (two rows, six with
+  years that is wide enough for it ("900 – 904 PA"). It opens a list: *No label on track*, then *Labelled
+  on track*, each event with its full name, date and category. Periods that find no row (two rows, six with
   *More rows*), or are wider than the view, are counted by the heading's **+N periods…**, whose list is sorted by
   category. Choosing a row selects the event, draws it on its track and opens its details. Beside a sidebar the list
   stays open with the chosen row marked (`aria-current`, tonal and bold, never colour alone); pressing its button
@@ -216,8 +216,8 @@ reaches past them, measured from inside the 1 px border).
   themes, with its own fixed colours). It covers nothing.
 - While editing, the details are a dock under the timeline, at every width: the form of what is selected, or the
   overview with what could not be placed and **+ Event**. It never closes and keeps one height (256 px, less on a
-  short page), so the timeline never jumps while clicking around; the arrow at its top right (*Expand the info box* /
-  *Collapse the info box*, `aria-expanded`) takes it to 70% of the height and back, and the choice is kept in this
+  short page), so the timeline never jumps while clicking around; the arrow at its top right (*Expand details* /
+  *Collapse details*, `aria-expanded`) takes it to 70% of the height and back, and the choice is kept in this
   browser. Leaving edit mode with nothing selected closes it.
 - Dragging an event near the top or bottom of the tracks scrolls them, so it can be taken to a track that is out of
   sight; a double-click on an empty stretch adds an event on the track under the pointer. In edit mode a finger drags

@@ -2,16 +2,26 @@
 
 # fantasy-timeline
 
-A web timeline for invented worlds: custom calendars, eras, events, and links out to a wiki and a globe embed.
+A web timeline for invented worlds: custom calendars, eras, events, and links to a wiki and a globe.
 
-This repository holds the data format, the page, and the backend that lets people sign in with GitHub and save timelines to it. The site is static files on GitHub Pages (target: timeline.garmeley.com) plus a small Cloudflare Worker; run locally, the page is a demo with no server.
+The site is static files on GitHub Pages (target: timeline.garmeley.com) plus a small Cloudflare Worker for GitHub sign-in and saving. Run locally, it is a demo with no server.
 
-- [`schema/timeline.schema.json`](schema/timeline.schema.json) is the data format (JSON Schema 2020-12). Every field is described there. Six are marked "Reserved": `category.icon`, `event.tags`, `event.image`, `integrations.globe.followCursor`, `view.infoBox.position` and `view.minImportance` are valid but nothing uses them yet.
-- [`content/timelines/inara.timeline.json`](content/timelines/inara.timeline.json) is the Inara timeline, built from wiki.garmeley.com and kept in step with it. The site shows it, and the local demo opens on it.
-- `src/core` is the calendar engine, `src/view` the timeline and the details of what is selected, `src/edit` the edit mode, `src/ui` the widgets around it (dialogs, menu, snackbar, filter, the lists behind "+N events", search, Jump to year, About, the People dialog, icons), `src/page` the page's state and wiring (session, document, draft, theme, renewal, the conflict preview, the reading panels), `src/shared` small neutral helpers (the element builder, the embed theme, the wording of a timeline's issues), `src/css` the styles, `src/api` the page's side of the backend.
-- `worker/` is the timeline API (sign-in, permissions, saving), `content/` the saved timelines and the access list. [`docs/backend.md`](docs/backend.md) explains how they fit together, the API, and the one-time setup.
-- [`docs/architecture/`](docs/architecture/README.md) has the diagrams: runtimes, folder dependencies, data flow, sign-in, save and the page's internals, plus the architecture review.
-- [`docs/design-guide.md`](docs/design-guide.md) is how it should look and behave: Material You, shared with editor.garmeley.com. [`AGENTS.md`](AGENTS.md) is how work on this repository is done.
+| Where | What |
+| --- | --- |
+| [`schema/timeline.schema.json`](schema/timeline.schema.json) | data format (JSON Schema 2020-12), every field described. "Reserved" fields are valid but unused: `category.icon`, `event.tags`, `event.image`, `integrations.globe.followCursor`, `view.infoBox.position`, `view.minImportance` |
+| [`content/timelines/inara.timeline.json`](content/timelines/inara.timeline.json) | the Inara timeline, kept in step with wiki.garmeley.com; shown on the site and in the demo |
+| `content/` | saved timelines and the access list |
+| `worker/` | timeline API: sign-in, permissions, saving ([`docs/backend.md`](docs/backend.md): how it works, routes, setup) |
+| `src/core` | calendar engine |
+| `src/view` | timeline and details |
+| `src/edit` | edit mode |
+| `src/ui` | widgets: dialogs, menu, snackbar, filter, lists, search, Jump to year, About, People, icons |
+| `src/page` | page state and wiring |
+| `src/api` | the page's side of the API |
+| `src/shared`, `src/css` | small shared helpers, styles |
+| [`docs/architecture/`](docs/architecture/README.md) | diagrams and the architecture review |
+| [`docs/design-guide.md`](docs/design-guide.md) | look and behaviour (Material You, shared with editor.garmeley.com) |
+| [`AGENTS.md`](AGENTS.md) | how to work on this repository |
 
 ## Running the demo
 
@@ -26,33 +36,59 @@ npm run test:e2e # the browser check: builds, then reading, the phone layout and
 npm run build    # static files in dist/, servable from any folder
 ```
 
-The browser check (`e2e/`) drives the page through `window.__ft` (the view, the editor and `getDoc()`), a test hook that ships in production on purpose.
+The browser check (`e2e/`) drives the page through `window.__ft` (view, editor, `getDoc()`), a test hook that ships in production on purpose.
 
-**Looking around.** The tracks sit under one date axis and scroll up and down like a page: the wheel scrolls them, Ctrl (or Cmd) and the wheel zooms, Shift and the wheel or a drag moves through time. Events are a dot with their title, periods a bar with their name and years. Where a track is too crowded to write everything, a **+N events** button under it lists the rest by name, and **+N periods…** in its heading lists the periods that are not drawn; **More rows** gives the track more room, and the arrow before its name collapses it. Click an event or era (or choose one from a list) to read about it in the details, which open beside the timeline and close again with **Close details** or Esc.
+## Using it
 
-**Reading it as a list.** **Chronicle**, beside **Timeline** at the start of the find bar, shows the same events as a list to read, oldest first, a section a year, with every title written out. A row opens in place with the details, and **Show on timeline** goes to that event on the timeline. The periods that began earlier and are still running in the year at the top are behind **N periods under way…**. The filter, the selected event and the place in time are the same in both, and the page remembers which one you chose; a phone opens on the Chronicle. Above the timeline, **Search events** finds an event by name, **Jump to year** goes to a year ("904", "12 BA"), and the buttons beside it zoom, fit everything and go full screen; **Log scale**, on unless the timeline or `?scale=linear` says otherwise, compresses the deep past so 2.8 million years and the last decade fit on one screen. **Filter…** hides whole tracks and categories, and shows which colour is which category: untick what you don't want, or press **Only** to see one alone, which is also what clicking the name of a track does. Add `?tracks=ilrakhan&categories=war,realm` to the address to open the page that way. **About** says what the timeline is and how much is in it. `[` and `]` step through events in order. The round swatch in the top bar opens the colour theme menu, as on the wiki: the accent colour (the editor's and the wiki's presets, or any colour) and Light / Dark / System (System, the default, follows the device); the choice stays in this browser ([`docs/colour-theme.md`](docs/colour-theme.md)).
+**Moving around**
 
-**Editing.** Press **Edit**, then:
+- Scroll: move up and down the tracks. Ctrl/Cmd + wheel: zoom. Shift + wheel or drag: move through time.
+- Events are dots, periods are bars.
+- Crowded track: **+N events** lists the rest, **+N periods…** lists periods not drawn, **More rows** adds room. The arrow by a track's name collapses it.
+- Click an event or era for details. **Close details** or Esc closes them. `[` and `]` step through events.
+
+**Find bar and view bar**
+
+- **Chronicle** / **Timeline**: the same events as a list (oldest first, by year) or on a time axis. Phones open on Chronicle; your choice is remembered.
+  - A row opens its details; **Show on timeline** jumps there.
+  - **N periods under way…**: earlier periods still running in the top year.
+- **Search events**: by name. **Jump to year**: e.g. "904" or "12 BA".
+- Zoom, fit everything, full screen.
+- **Log scale**: shrinks the distant past so 2.8 million years and the last decade fit on one screen. On unless the timeline or `?scale=linear` turns it off.
+- **Filter…**: show or hide tracks and categories, and see category colours. **Only**, or clicking a track's name, shows one alone. In the address: `?tracks=ilrakhan&categories=war,realm`.
+- **About**: what the timeline is and how big.
+- Round swatch: accent colour and Light / Dark / System (default). Saved in this browser ([`docs/colour-theme.md`](docs/colour-theme.md)).
+
+**Editing**: press **Edit**, then:
 
 | To | Do |
 | --- | --- |
-| move an event or era | drag it; drag an event up or down to change its track |
-| change when it starts or ends | select it, then drag either end |
-| add an event | double-click empty space in a track, or Shift-drag to draw a span |
+| move an event or era | drag it (up or down changes an event's track) |
+| change start or end | select it, drag either end |
+| add an event | double-click empty space in a track, or Shift-drag a span |
 | add an era | double-click or Shift-drag in the era strip |
-| change details | use the form in the dock under the timeline |
-| remove | select it and press Delete, or use **Delete event** in the form; **Undo** in the message that follows brings it back |
+| change details | use the form under the timeline |
+| delete | select and press Delete, or **Delete event** / **Delete era**; **Undo** brings it back |
 | undo, redo | Ctrl+Z, Ctrl+Shift+Z |
 
-Dragging snaps to years, months or days depending on how far you are zoomed in. Changes are kept in this browser only, and the chip beside the name says whether they were saved. Under **More…**, **Export JSON** downloads the timeline, **Import…** loads one and **Reset to sample…** goes back to the start.
+- Dragging snaps to years, months or days, depending on zoom.
+- Demo: changes stay **in this browser only**; the label by the name says if they saved.
+- **More…**: **Export JSON** (download), **Import…** (load), **Reset to sample…** (discards your changes).
 
-**On the deployed site** editing needs a sign-in: **Sign in…**, then **Edit**. Changes are kept as a draft in the browser until **Save** commits them to the repository; the site shows them a minute or two later. **People…** (under your username) is where the owner adds others. See [`docs/backend.md`](docs/backend.md).
+**On the deployed site**
 
-**Not there yet:** a list of timelines to pick from (open one with `?t=<id>` or `/v/<id>/`; importing a file with a new id and saving it creates one), and forms for calendars, tracks and categories (edit those in the JSON and import it).
+- **Sign in…**, then **Edit**.
+- Changes are a draft in your browser until **Save** commits them. They go live in a minute or two.
+- The owner adds others under **People…** (under your username). See [`docs/backend.md`](docs/backend.md).
+
+**Not there yet**
+
+- A list of timelines. Open one with `?t=<id>` or `/v/<id>/`; import a file with a new id and save it to create one.
+- Forms for calendars, tracks and categories. Edit the JSON and import it.
 
 ## Layout
 
-Each part of the screen is drawn from one part of the document.
+Which part of the document draws what:
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -74,9 +110,9 @@ Each part of the screen is drawn from one part of the document.
 
 ## Time
 
-Every date resolves to an integer **absolute day**. Day 0 is the zero point of the root calendar (the one calendar with no `epoch`); every other calendar states its own zero point as a date in another calendar. That is the whole conversion model: calendar date → absolute day → any other calendar.
+Every date becomes an integer **absolute day**. Day 0 is the zero point of the root calendar (the one with no `epoch`); every other calendar gives its zero point as a date in another calendar. So: calendar date → absolute day → any calendar.
 
-Calendars come in three kinds:
+Three kinds of calendar:
 
 | kind | years are | example |
 | --- | --- | --- |
@@ -93,28 +129,33 @@ Dates are written as short strings, `[~]YEAR[-MONTH[-DAY]] SUFFIX[@calendar]`:
 | `927-3-14PA` | day 14 of month 3, 927PA |
 | `1551@zuhuri` | year 1551 of the Zuhuri calendar |
 
-A date is as precise as it is written. As a `start` it means the first day of that period, as an `end` the last, so `644PA`–`652PA` covers all of 652PA.
+A date is as precise as you write it. A `start` means the first day of that period, an `end` the last: `644PA`–`652PA` includes all of 652PA.
 
 ## Wiki (wiki.garmeley.com)
 
-The wiki is a static Quartz site on GitHub Pages (`integrations.wiki.type: "quartz"`), built from the public repository [LoopSimon/Garmeley](https://github.com/LoopSimon/Garmeley) (not ours: we only read it). That shapes four things:
+A static Quartz site on GitHub Pages (`integrations.wiki.type: "quartz"`), built from [LoopSimon/Garmeley](https://github.com/LoopSimon/Garmeley). Not our repository: we only read it.
 
-- **Linking out.** `event.wiki` is the note's full vault path, optionally with `#Heading`. The page URL is `baseUrl` + `/` + the path as Quartz writes it: every folder and the name lower-cased, spaces as `-`, `&` as `-and-` (`Cities, Locations & Wonders/…` → `cities,-locations--and--wonders/…`). A folder note (`The World/Behera/Behera`) is the folder's index page (`the-world/behera/`). A bare note name does not work in a URL. Headings on the wiki have no anchors yet, so `#Heading` links open the top of the page.
-- **Reading in.** GitHub Pages allows cross-origin reads, so the details load the note's page itself and take the opening paragraph from its `<article>`, as text only.
-- **Colours.** The wiki sends the embedded timeline its theme (the mode showing, its card colour, text colour and accent) as a `wge-theme` message, so the embed follows Quartz's light/dark toggle and the reader's accent. A host that sends nothing gets the bundled defaults, which are the wiki's own colours: a daily workflow reads its theme, `quartz/styles/custom.scss`, and opens a pull request when they change ([`docs/wiki-theme.md`](docs/wiki-theme.md)). Colours in the embed's URL win over both.
-- **Existing dates.** The date strings accept the wiki's own notation unchanged. All 849 `data-date` values in the Complete Timeline note parse, so that note can be imported as a starting set of events.
+- **Links:** `event.wiki` is the note's full vault path, optionally with `#Heading`.
+  - URL: `baseUrl` + `/` + the path as Quartz writes it: lower-cased, spaces as `-`, `&` as `-and-` (`Cities, Locations & Wonders/…` → `cities,-locations--and--wonders/…`).
+  - A folder note (`The World/Behera/Behera`) is the folder's index (`the-world/behera/`). A bare note name does not work.
+  - The wiki has no heading anchors yet, so `#Heading` links open the top of the page.
+- **Excerpts:** details fetch the note's page (GitHub Pages allows cross-origin reads) and show the first paragraph of its `<article>`, as text only.
+- **Colours:** the wiki sends the embed its theme (mode, card, text, accent) as a `wge-theme` message. Without one, the embed uses bundled wiki colours; a daily workflow opens a PR when they change ([`docs/wiki-theme.md`](docs/wiki-theme.md)). Colours in the embed's URL win over both.
+- **Dates:** the wiki's notation works as is. All 849 `data-date` values in the Complete Timeline note parse, so it can be imported as a starting set.
 
 ## Globe (editor.garmeley.com)
 
-`event.globe` holds the globe embed's own URL parameters (`region`, `regions`, `pins`, `routes`, `lat`, `lon`, `zoom`, `view`). The details build its iframe as `integrations.globe.baseUrl` + those parameters + `year`.
-
-The embed's `year` is a signed integer, so `integrations.globe.year` says how a date becomes one: `negative` sends 229BA as `-229`.
-
-The embed reads `year` only from its URL, so the details set it when they build the iframe's address; a year beyond ±1,000,000 (which the globe ignores) is left out of the address. A "set year" message is not supported: neither the globe nor the timeline builds one. The timeline does tell the globe in the info box about its theme (light or dark and its colours) with a `wge-theme` message, sent only to the frame's own origin and again whenever the theme changes.
+- `event.globe` holds the globe embed's URL parameters (`region`, `regions`, `pins`, `routes`, `lat`, `lon`, `zoom`, `view`).
+- The iframe address is `integrations.globe.baseUrl` + those + `year`.
+- `year` is a signed integer; `integrations.globe.year` says how dates convert (`negative`: 229BA → `-229`).
+- The globe reads `year` only from its URL (there is no "set year" message). Years beyond ±1,000,000 are left out.
+- The timeline sends the globe its theme with a `wge-theme` message, only to the frame's own origin, and again on every change.
 
 ## Embedding the timeline
 
-The page can be dropped into a wiki note the same way the globe is, as an iframe. Inside an iframe it shows only the timeline, a small pill of buttons in its corner (Filter…, zoom, Fit everything, Log scale, Full screen) and, once something is selected, its details: no top bar, no search, no Jump to year and no editing. URL parameters the demo reads:
+Embed it in a wiki note as an iframe, like the globe. An embed shows only the timeline, a few corner buttons (Filter…, zoom, Fit everything, Log scale, Full screen) and details of what you select. No top bar, search, Jump to year or editing.
+
+URL parameters:
 
 | parameter | effect |
 | --- | --- |
@@ -130,6 +171,10 @@ The page can be dropped into a wiki note the same way the globe is, as an iframe
 | `embed` | `1` shows the embedded layout outside an iframe |
 | `edit` | `1` opens in edit mode (on the deployed site: once signed in) |
 
-The embedded page takes its colours the way the globe embed does, from the same four tokens (`--wge-bg`, `--wge-on`, `--wge-accent`, `--wge-on-accent`), so a host page that styles the globe styles the timeline too; by default they are the wiki's own colours ([`docs/wiki-theme.md`](docs/wiki-theme.md)). It posts `{ type: "wge-theme-request" }` to its parent on load and accepts a `{ type: "wge-theme", theme, panel, text, accent }` reply; colours in the URL win over the page's. It also posts `{ type: "ft-select", event }` to its parent when the selection changes: an intended hook for any page that frames the timeline. It goes to `"*"` (the parent is unknown) and carries only the selected event's id, or `null` when nothing or an era is selected.
+**Colours and messages**
+
+- Same four tokens as the globe embed (`--wge-bg`, `--wge-on`, `--wge-accent`, `--wge-on-accent`), so styling the globe styles the timeline. Default: the wiki's colours ([`docs/wiki-theme.md`](docs/wiki-theme.md)).
+- On load it posts `{ type: "wge-theme-request" }` to its parent and accepts `{ type: "wge-theme", theme, panel, text, accent }`. Colours in the URL win.
+- When the selection changes it posts `{ type: "ft-select", event }` to `"*"`, for any page that frames it. Only the event id, or `null` (nothing or an era).
 
 Still to come: a `calendar` parameter.

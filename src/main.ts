@@ -160,8 +160,8 @@ function renderHint(): void {
   if (!docState.editing) return;
   const sel = view.selection;
   const [what, step] = !sel
-    ? ["Edit", "Double-click empty space to add an event. Shift-drag draws a span."]
-    : [sel.type === "event" ? "Event" : "Era", "Drag to move it. Drag an end to change its dates."];
+    ? ["Edit", "Double-click empty space to add an event. Shift-drag for a span."]
+    : [sel.type === "event" ? "Event" : "Era", "Drag to move. Drag an end to change dates."];
   if (hint.dataset.shown === what) return;
   hint.dataset.shown = what;
   hint.replaceChildren(Object.assign(document.createElement("b"), { textContent: what }), step);
@@ -307,12 +307,12 @@ $("reset").onclick = async () => {
   if (online) {
     const yes = await confirmDialog({
       title: "Discard your changes?",
-      message: "Everything you changed since the last save is discarded, and so is the undo history. Export first to keep a copy.",
+      message: "All changes since your last save, and undo history, will be lost. Export first to keep a copy.",
       action: "Discard",
       danger: true,
     });
     if (!yes) return;
-    if (docState.saving) return showSnackbar("Still saving. Discard again when it is done.");
+    if (docState.saving) return showSnackbar("Still saving. Try Discard again in a moment.");
     // No save while the newest version is on its way: it would change the version the page is about to show.
     docState.beginSave();
     refreshTools();
@@ -326,7 +326,7 @@ $("reset").onclick = async () => {
   }
   const yes = await confirmDialog({
     title: "Reset to the sample?",
-    message: "Everything you changed in this browser is discarded, and so is the undo history. Export first to keep a copy.",
+    message: "All your changes in this browser, and undo history, will be lost. Export first to keep a copy.",
     action: "Reset",
     danger: true,
   });
@@ -440,8 +440,8 @@ async function saveToSite(over = false): Promise<void> {
       const yes = await confirmDialog({
         title: other ? `A timeline called “${sent.id}” already exists` : "Someone else saved this timeline",
         message: other
-          ? "Saving replaces it with the one you have open. To keep it, cancel and give yours another id before importing it."
-          : "It changed in the repository since you opened it. Saving now replaces their version with yours. To keep theirs instead, cancel and use More… → Discard my changes….",
+          ? "Saving replaces it with yours. To keep it, cancel, give your file a new id and import it again."
+          : "It changed since you opened it. Saving replaces their version with yours. To keep theirs, cancel and use More… → Discard my changes….",
         action: other ? "Replace it" : "Replace theirs",
         detailsTitle: "What you would overwrite",
         details,
@@ -491,7 +491,7 @@ async function startSession(token: string, fresh: boolean): Promise<void> {
       if (!fresh) return;
       const out = await confirmDialog({
         title: "Waiting for access",
-        message: `You're signed in as ${e.login}, but nobody has added you yet. Ask the site's owner: they can see that you asked.`,
+        message: `Signed in as ${e.login}, but you don't have access yet. Ask the site's owner; they can see your request.`,
         action: "Sign out",
       });
       if (out) signOut();
@@ -522,7 +522,7 @@ wireMenu($<HTMLButtonElement>("account"), $("account-menu"));
 
 if (wanted && !live) {
   docState.noteMissingShown();
-  showBanner(`There's no published timeline called “${wanted}”. This is the sample.`);
+  showBanner(`No published timeline “${wanted}”. Showing the sample.`);
 }
 if (online) {
   if (signInResult.session) sessionStore.set(signInResult.session);

@@ -212,7 +212,7 @@ test("a “+N events” button lists its track's events of those years; choosing
   await expect(list(page)).toBeVisible();
   await expect(page.locator("#list-title")).toHaveText(new RegExp(`^${literal(trackName)} · .*\\d`));
   await expect(list(page)).toContainText(`${source.ids.length} events start here`);
-  await expect(list(page).locator("h3")).toHaveText([`Without a label on the track (${g.hidden.length})`, `Labelled on the track (${g.labelled.length})`]);
+  await expect(list(page).locator("h3")).toHaveText([`No label on track (${g.hidden.length})`, `Labelled on track (${g.labelled.length})`]);
   // Every event of the source, once, in order of time within each half.
   expect(await rowIds(page)).toEqual([...g.hidden, ...g.labelled]);
   expect(new Set(await rowIds(page)).size).toBe(source.ids.length);
@@ -369,7 +369,7 @@ test("a track's “+N periods…” lists the periods not drawn, by category; ch
   await chip.click();
   await expect(list(page)).toBeVisible();
   await expect(page.locator("#list-title")).toHaveText(`${where!.name} · periods`);
-  await expect(list(page)).toContainText(new RegExp(`${want.ids.length} running through .+, not drawn at this zoom`));
+  await expect(list(page)).toContainText(new RegExp(`${want.ids.length} running in .+, no room at this zoom`));
 
   // One heading per category that has any, in the timeline's own order, each saying how many it holds.
   const heads = await list(page).locator("h3").allTextContents();
@@ -434,7 +434,7 @@ test("Search events finds an event that has no label on the track, says when not
 
   // Nothing by that name.
   await search.fill("zzqqxx");
-  await expect(results.locator(".lempty")).toContainText("No event has “zzqqxx” in its name.");
+  await expect(results.locator(".lempty")).toContainText("No event names match “zzqqxx”.");
   await expect(results.locator(".lrow")).toHaveCount(0);
   await expect(results.getByRole("button", { name: "Show all" })).toHaveCount(0);
   // Escape closes the results and keeps what was typed.
@@ -450,7 +450,7 @@ test("Search events finds an event that has no label on the track, says when not
   await expect(page.locator("#filter")).toHaveAttribute("data-on", "");
   expect(await selection(page)).toBeNull();
   await search.fill(name.toLowerCase());
-  await expect(results.locator(".lempty")).toContainText("1 match is hidden by the filter.");
+  await expect(results.locator(".lempty")).toContainText("1 match hidden by the filter.");
   await results.getByRole("button", { name: "Show all" }).click();
   await expect(results.locator(".lrow .lname")).toHaveText([name]);
   await expect(results.locator(".lrow").first()).toBeFocused();

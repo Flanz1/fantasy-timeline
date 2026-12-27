@@ -82,8 +82,8 @@ export function groupList(r: Resolved, g: GroupData): ListData {
   const add = (title: string, list: readonly REvent[]) => {
     if (list.length) sections.push({ title: `${title} (${list.length})`, rows: list.map((e) => eventRow(r, e)) });
   };
-  add("Without a label on the track", g.hidden);
-  add("Labelled on the track", g.labelled);
+  add("No label on track", g.hidden);
+  add("Labelled on track", g.labelled);
   return {
     title: heading(g.trackName, formatSpanCompact(r.axisCal, g.start, g.end)),
     subtitle: `${plural(n, "event starts", "events start")} here`,
@@ -115,7 +115,7 @@ export function periodList(r: Resolved, p: PeriodsData): ListData {
   const range = from <= to ? formatYearsCompact(r.axisCal, from, to) : formatYearsCompact(r.axisCal, Math.floor(p.start), Math.floor(p.start));
   return {
     title: heading(p.trackName, "periods"),
-    subtitle: `${p.periods.length} running through ${range}, not drawn at this zoom`,
+    subtitle: `${p.periods.length} running in ${range}, no room at this zoom`,
     sections,
   };
 }

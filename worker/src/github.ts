@@ -45,14 +45,14 @@ async function appToken(env: Env, up: Upstream): Promise<string> {
   if (installToken && installToken.key === key && installToken.until > Date.now()) return installToken.token;
   const jwt = await appJwt(env.APP_ID, env.APP_PRIVATE_KEY);
   const inst = await up(`${API}${repoPath(env)}/installation`, { headers: ghHeaders(jwt) });
-  if (!inst.ok) throw new HttpError(502, `The timeline API's GitHub App isn't installed on ${env.REPO} (GitHub said ${inst.status}).`);
+  if (!inst.ok) throw new HttpError(502, `The server's GitHub App isn't installed on ${env.REPO} (GitHub said ${inst.status}).`);
   const { id } = await readJson<{ id: number }>(inst);
   const r = await up(`${API}/app/installations/${id}/access_tokens`, {
     method: "POST",
     headers: ghHeaders(jwt, true),
     body: JSON.stringify({ repositories: [env.REPO.split("/")[1]], permissions: { contents: "write", metadata: "read" } }),
   });
-  if (!r.ok) throw new HttpError(502, `GitHub refused the timeline API a token (${r.status}).`);
+  if (!r.ok) throw new HttpError(502, `GitHub refused the server a token (${r.status}).`);
   const t = await readJson<{ token: string; expires_at: string }>(r);
   // Renew five minutes early.
   installToken = { key, token: t.token, until: Date.parse(t.expires_at) - 5 * 60_000 };

@@ -16,7 +16,7 @@ export interface AboutData {
 
 /** The name of the About button: it says so when something could not be placed. */
 export function aboutLabel(errors: number): string {
-  return errors ? `About this timeline (${countOf(errors, "thing")} could not be placed)` : "About this timeline";
+  return errors ? `About this timeline (${countOf(errors, "thing")} couldn't be shown)` : "About this timeline";
 }
 
 function issueList(s: IssueSummary | null, cls: string): HTMLElement | string {

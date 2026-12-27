@@ -72,7 +72,7 @@ export class Api {
         headers: { Accept: "application/json", Authorization: `Bearer ${this.token}`, ...(init.body ? { "Content-Type": "application/json" } : {}) },
       });
     } catch {
-      throw new ApiError(0, "Couldn't reach the timeline API. Check your connection and try again.");
+      throw new ApiError(0, "Can't reach the server. Check your connection and try again.");
     }
     if (!r.ok) {
       let body: Record<string, unknown> = {};
@@ -81,7 +81,7 @@ export class Api {
       } catch {
         // No JSON body.
       }
-      const message = typeof body.message === "string" ? body.message : `The timeline API answered ${r.status}.`;
+      const message = typeof body.message === "string" ? body.message : `Server error (${r.status}).`;
       if (r.status === 403 && body.notListed) throw new NotListed(message, typeof body.login === "string" ? body.login : "");
       throw new ApiError(r.status, message, body);
     }

@@ -8,7 +8,7 @@ export interface IssueLine {
 }
 
 export interface IssueSummary {
-  /** "3 things could not be placed on the timeline:" */
+  /** "3 things couldn't be shown:" */
   heading: string;
   /** The first six, each as "id: what is wrong". */
   lines: string[];
@@ -30,7 +30,7 @@ function summary(list: readonly IssueLine[], noun: string, what: string): IssueS
 }
 
 /** Content that could not be placed on the timeline. Null when there is none. */
-export const errorSummary = (list: readonly IssueLine[]): IssueSummary | null => summary(list, "thing", "could not be placed on the timeline:");
+export const errorSummary = (list: readonly IssueLine[]): IssueSummary | null => summary(list, "thing", "couldn't be shown:");
 
 /** Content that is odd but harmless. Null when there is none. */
-export const warningSummary = (list: readonly IssueLine[]): IssueSummary | null => summary(list, "note", "worth a look (saving is still fine):");
+export const warningSummary = (list: readonly IssueLine[]): IssueSummary | null => summary(list, "note", "to check (you can still save):");

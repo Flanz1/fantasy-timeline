@@ -28,7 +28,7 @@ describe("sessions", () => {
     };
     const r = await handle(new Request(`${API}/timelines`, { headers: { Authorization: `Bearer ${token}` } }), env, up);
     expect(r.status).toBe(500);
-    expect(await r.json()).toEqual({ message: "The timeline API hit an unexpected error." });
+    expect(await r.json()).toEqual({ message: "Something went wrong on the server." });
     expect(logged.mock.calls).toEqual([["timeline API: unexpected error:", "RangeError"]]);
     const args = logged.mock.calls[0].map(String).join(" ");
     // Not the message or the stack (either can carry a URL or a token), the request, or a secret.
