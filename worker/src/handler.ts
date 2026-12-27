@@ -49,7 +49,7 @@ export async function handle(req: Request, env: Env, up: Upstream): Promise<Resp
   if (await rateLimited(req.headers.get("CF-Connecting-IP"), p, env.RATE_LIMITER, env.AUTH_RATE_LIMITER))
     return (p.startsWith("/auth/") && (await authRateLimited(req, env))) || withCors(json(429, { message: "Too many requests. Wait a minute and try again." }, { "Retry-After": "60" }));
   try {
-    if (!env.SESSION_KEY || env.SESSION_KEY.length < 32) throw new HttpError(500, "The timeline API isn't set up yet (SESSION_KEY is missing or too short).");
+    if (!env.SESSION_KEY || env.SESSION_KEY.length < 32) throw new HttpError(500, "The server isn't set up yet (SESSION_KEY is missing or too short).");
     const method = req.method;
     if (method === "GET" && p === "/auth/login") return await authLogin(req, env);
     if (method === "GET" && p === "/auth/callback") return await authCallback(req, env, up);
@@ -74,6 +74,6 @@ export async function handle(req: Request, env: Env, up: Upstream): Promise<Resp
     if (e instanceof HttpError) return withCors(json(e.status, { ...e.extra, message: e.message }));
     // Always leave a trace in the Worker's logs, but only the error's name (logError).
     logError("unexpected error", e);
-    return withCors(json(500, { message: "The timeline API hit an unexpected error." }));
+    return withCors(json(500, { message: "Something went wrong on the server." }));
   }
 }

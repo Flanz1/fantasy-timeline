@@ -62,8 +62,8 @@ test.describe("at 375 px", () => {
     await expect(chip).toBeVisible();
     await expect(chip).toHaveRole("status");
     await expect(chip.locator("svg.narrow")).toBeVisible();
-    await expect(chip).toHaveAccessibleName("Sample · your changes stay in this browser");
-    await expect(chip.locator(".words")).toHaveText("Sample · your changes stay in this browser");
+    await expect(chip).toHaveAccessibleName("Sample · changes stay in this browser");
+    await expect(chip.locator(".words")).toHaveText("Sample · changes stay in this browser");
 
     // A slow save: Saving… stays on screen and in the status while the request is out.
     await page.evaluate(() => window.__ft!.showSaveState!("saving"));

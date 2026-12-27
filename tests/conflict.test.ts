@@ -62,7 +62,7 @@ describe("lossLines", () => {
 
   it("mentions other settings when only they changed them", () => {
     const started = doc([ev("a")]);
-    expect(lossLines(started, doc([ev("a")], [], { title: "New" }), started)).toEqual(["Other settings of the timeline (title, tracks, calendars…) differ"]);
+    expect(lossLines(started, doc([ev("a")], [], { title: "New" }), started)).toEqual(["Other settings differ (title, tracks, calendars…)"]);
     // You changed the title, they didn't: nothing of theirs is lost.
     expect(lossLines(started, started, doc([ev("a")], [], { title: "Mine" }))).toEqual(["Nothing they changed would be overwritten."]);
   });

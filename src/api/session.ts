@@ -84,6 +84,6 @@ export function takeFragment(): { session?: string; error?: string } {
       return { error: "Sign-in didn't work. Try again." };
     }
   }
-  if (!ours) return { error: "That sign-in didn't start on this page, so it was ignored. Sign in again." };
+  if (!ours) return { error: "That sign-in didn't start on this page. Sign in again." };
   return { session: m[2] };
 }

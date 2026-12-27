@@ -14,7 +14,7 @@ import { HttpError, type Env, type Upstream } from "./types";
  */
 async function currentList(env: Env, up: Upstream): ReturnType<typeof loadAccess> {
   const now = await loadAccess(env, up);
-  if (now.sha !== null && !now.access) throw new HttpError(502, `The people list (${ACCESS_PATH}) can't be read: there is a mistake in the file. Fix it in the repository first.`);
+  if (now.sha !== null && !now.access) throw new HttpError(502, `Can't read the people list (${ACCESS_PATH}): the file has a mistake. Fix it in the repository first.`);
   return now;
 }
 

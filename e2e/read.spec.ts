@@ -52,7 +52,7 @@ test("the bundled sample is fetched only when there is no published timeline to 
   expect(errors).toEqual([]);
   // A missing timeline may log its 404, so the errors of this visit are not looked at.
   await open(page, "./?t=no-such-timeline");
-  await expect(page.locator("#banner")).toContainText("no published timeline called “no-such-timeline”");
+  await expect(page.locator("#banner")).toContainText("No published timeline “no-such-timeline”");
   expect(samples).toHaveLength(1);
   expect(await page.evaluate(() => window.__ft!.getDoc().events.length)).toBeGreaterThan(0);
 });

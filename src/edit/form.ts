@@ -135,7 +135,7 @@ export function eventForm(this: Editor, ev: TimelineEvent, item: REvent | undefi
           "Still going",
         ),
       ),
-      h("p", { class: "reading muted", "data-reading": "" }, item ? "" : "This date cannot be placed yet."),
+      h("p", { class: "reading muted", "data-reading": "" }, item ? "" : "Can't place this date yet."),
       field(
         "Summary",
         h("textarea", {

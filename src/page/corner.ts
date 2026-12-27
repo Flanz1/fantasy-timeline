@@ -48,7 +48,7 @@ export function wireCorner({ view, dock, refreshTools }: { view: TimelineView; d
 
   function setExpanded(on: boolean): void {
     const button = $("expand");
-    const label = on ? "Collapse the info box" : "Expand the info box";
+    const label = on ? "Collapse details" : "Expand details";
     dock.classList.toggle("expanded", on);
     setIcon(button, on ? "chevron-down" : "chevron-up");
     button.setAttribute("aria-expanded", String(on));

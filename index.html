@@ -67,8 +67,8 @@
         <div id="findbar" class="findbar" role="group" aria-label="Find">
           <!-- Timeline or Chronicle: the same events along a date axis, or as a list to read (src/page/chronicle.ts). -->
           <div id="view-switch" class="seg" role="group" aria-label="View as">
-            <button id="view-timeline" type="button" aria-pressed="true" aria-label="Timeline" title="Timeline: events along a date axis"><span class="ico" data-icon="timeline"></span><span class="w">Timeline</span></button>
-            <button id="view-chronicle" type="button" aria-pressed="false" aria-label="Chronicle" title="Chronicle: events as a list to read, year by year"><span class="ico" data-icon="list"></span><span class="w">Chronicle</span></button>
+            <button id="view-timeline" type="button" aria-pressed="true" aria-label="Timeline" title="Timeline: events by date"><span class="ico" data-icon="timeline"></span><span class="w">Timeline</span></button>
+            <button id="view-chronicle" type="button" aria-pressed="false" aria-label="Chronicle" title="Chronicle: events as a list"><span class="ico" data-icon="list"></span><span class="w">Chronicle</span></button>
           </div>
           <div class="search">
             <span class="ico" data-icon="search"></span>
@@ -80,14 +80,14 @@
         <div id="viewbar" class="viewbar" role="group" aria-label="View">
           <form id="jump" class="jump" novalidate>
             <input id="year" type="text" placeholder="Jump to year" aria-label="Jump to year" aria-describedby="year-error" autocomplete="off" spellcheck="false" />
-            <button class="ghost icon" id="jump-go" type="submit" data-icon="arrow-right" aria-label="Jump" title="Jump to this year (Enter)"></button>
+            <button class="ghost icon" id="jump-go" type="submit" data-icon="arrow-right" aria-label="Jump" title="Jump to year (Enter)"></button>
             <p id="year-error" class="field-error" role="alert" hidden></p>
           </form>
           <button class="ghost" id="under" type="button" aria-haspopup="dialog" hidden></button>
           <button class="ghost icon" id="zoom-out" type="button" data-icon="minus" aria-label="Zoom out" title="Zoom out (−)"></button>
           <button class="ghost icon" id="zoom-in" type="button" data-icon="plus" aria-label="Zoom in" title="Zoom in (+)"></button>
           <button class="ghost icon" id="fit" type="button" data-icon="fit" aria-label="Fit everything" title="Fit everything (Home)"></button>
-          <button class="ghost" id="log" type="button" aria-pressed="true" title="Compress the deep past so everything fits">Log scale</button>
+          <button class="ghost" id="log" type="button" aria-pressed="true" title="Shrink the distant past so it all fits">Log scale</button>
           <button class="ghost icon" id="fullscreen" type="button" data-icon="fullscreen" aria-label="Full screen" title="Full screen"></button>
         </div>
       </div>
@@ -100,7 +100,7 @@
              width, and the dock under it that holds the form while editing. -->
         <aside id="dock" class="dock" hidden>
           <div class="dock-bar">
-            <button class="text icon" id="expand" type="button" data-icon="chevron-up" aria-controls="panel" aria-expanded="false" aria-label="Expand the info box" title="Expand the info box"></button>
+            <button class="text icon" id="expand" type="button" data-icon="chevron-up" aria-controls="panel" aria-expanded="false" aria-label="Expand details" title="Expand details"></button>
             <button class="text icon" id="details-close" type="button" data-icon="close" aria-label="Close details" title="Close details (Esc)"></button>
           </div>
           <button class="text dock-back" id="details-back" type="button" hidden></button>

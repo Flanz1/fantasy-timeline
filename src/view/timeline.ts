@@ -126,7 +126,7 @@ export class TimelineView {
     this.canvas.setAttribute("role", "application");
     this.canvas.setAttribute(
       "aria-label",
-      "Timeline. Drag or use the arrow keys to move through time and up and down the tracks; hold Ctrl and scroll, or press plus and minus, to zoom.",
+      "Timeline. Drag or use arrow keys to move. Ctrl+scroll, or plus and minus, to zoom.",
     );
     this.ctx = this.canvas.getContext("2d")!;
     this.overlay = h("div", { class: "ft-overlay" });

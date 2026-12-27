@@ -32,7 +32,7 @@ describe("the save chip", () => {
       }
     }
     expect(saveChipParts("saving", true)).toEqual({ words: "Saving…", mark: "saving", narrowOnly: true });
-    expect(saveChipParts("sample", false)).toEqual({ words: "Sample · your changes stay in this browser", mark: "sample", narrowOnly: true });
+    expect(saveChipParts("sample", false)).toEqual({ words: "Sample · changes stay in this browser", mark: "sample", narrowOnly: true });
     // Saved, not saved and unsaved show their icon at every width.
     expect(saveChipParts("saved", true).narrowOnly).toBe(false);
     expect(saveChipParts("failed", true, "Not saved: the server said no").words).toBe("Not saved: the server said no");

@@ -207,9 +207,9 @@ describe("under way", () => {
   it("makes a list: what ends that year first, then the rest by category", () => {
     const list = underWayList(r, r.events, y904);
     expect(list.title).toBe("Under way in 904 PA");
-    expect(list.subtitle).toBe("3 periods that began earlier and still run");
+    expect(list.subtitle).toBe("3 periods that began earlier");
     expect(list.sections.map((s) => s.title)).toEqual(["Ending in 904 PA (1)", "Realm (1)", "No category (1)"]);
     expect(list.sections.map((s) => s.rows.map((row) => row.meta))).toEqual([["880 – 904 PA · Alpha · War"], ["890 – 950 PA · Alpha"], ["since 901 PA · Beta"]]);
-    expect(underWayList(r, [r.events.find((e) => e.ev.id === "long")!], y904).subtitle).toBe("1 period that began earlier and still runs");
+    expect(underWayList(r, [r.events.find((e) => e.ev.id === "long")!], y904).subtitle).toBe("1 period that began earlier");
   });
 });

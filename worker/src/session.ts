@@ -56,7 +56,7 @@ function actorOf(s: Session, access: AccessFile | null, env: Env): Actor | null 
 export async function requireSession(req: Request, env: Env): Promise<Session> {
   const m = /^Bearer (\S+)$/.exec(req.headers.get("Authorization") ?? "");
   const s = m ? await verify<Session>(m[1], env.SESSION_KEY) : null;
-  if (!s || !Number.isSafeInteger(s.id) || typeof s.login !== "string") throw new HttpError(401, "You're signed out (the session expired). Sign in again.");
+  if (!s || !Number.isSafeInteger(s.id) || typeof s.login !== "string") throw new HttpError(401, "Your session expired. Sign in again.");
   return s;
 }
 
@@ -88,7 +88,7 @@ export async function listedActor(req: Request, env: Env, up: Upstream, opts: { 
 }
 
 const REFUSED: Record<Permission, string> = {
-  edit: "You can look around, but you don't have permission to change timelines.",
+  edit: "You don't have permission to change timelines.",
   delete: "You don't have permission to delete timelines.",
   users: "You don't have permission to manage people.",
 };

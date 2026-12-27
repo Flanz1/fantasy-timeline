@@ -2,7 +2,7 @@
 
 import { ApiError } from "./client";
 
-export const SIGNED_OUT_MESSAGE = "You're signed out (the session expired). Sign in again; your unsaved changes are kept in this browser.";
+export const SIGNED_OUT_MESSAGE = "Your session expired. Sign in again. Unsaved changes stay in this browser.";
 
 export const isSignedOut = (e: unknown): boolean => e instanceof ApiError && e.status === 401;
 

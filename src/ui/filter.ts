@@ -79,7 +79,7 @@ export function wireFilter(button: HTMLButtonElement, panel: HTMLElement, host: 
     const categories = section("categories", coloured ? "Categories and their colours" : "Categories", new Map((doc.categories ?? []).map((c) => [c.id, c])));
     panel.replaceChildren(
       h("div", { class: "fhead" }, h("h2", null, "Filter"), summary, all),
-      tracks || categories ? h("div", { class: "fcols" }, tracks, categories) : h("p", { class: "muted small" }, "This timeline has no tracks or categories to filter by."),
+      tracks || categories ? h("div", { class: "fcols" }, tracks, categories) : h("p", { class: "muted small" }, "No tracks or categories to filter."),
     );
   };
 

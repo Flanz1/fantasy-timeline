@@ -211,10 +211,10 @@ function checkRefs(doc: TimelineDoc, events: TimelineEvent[], issues: Issue[]): 
 /** The calendar and band names the view settings refer to (the schema promises they exist). */
 function checkViewRefs(doc: TimelineDoc, set: CalendarSet, bands: string[], issues: Issue[]): void {
   for (const id of doc.view?.infoBox?.calendars ?? []) {
-    if (!set.cals.has(id)) warn(issues, { kind: "timeline", message: `The info box lists the calendar "${id}", which does not exist.` });
+    if (!set.cals.has(id)) warn(issues, { kind: "timeline", message: `The details list the calendar "${id}", which does not exist.` });
   }
   for (const b of doc.view?.eraStrip?.bands ?? []) {
-    if (!bands.includes(b)) warn(issues, { kind: "timeline", message: `The era strip lists the band "${b}", which has no eras.` });
+    if (!bands.includes(b)) warn(issues, { kind: "timeline", message: `The era strip lists the row "${b}", which has no eras.` });
   }
   const gc = doc.integrations?.globe?.year?.calendar;
   if (gc && !set.cals.has(gc)) warn(issues, { kind: "timeline", message: `The globe's year calendar "${gc}" does not exist.` });
@@ -232,7 +232,7 @@ function checkEraOverlaps(eras: REra[], issues: Issue[]): void {
     list.sort((a, b) => a.start - b.start);
     let last: REra | undefined;
     for (const e of list) {
-      if (last && e.start <= last.end) warn(issues, { kind: "era", id: e.era.id, message: `It overlaps the era "${last.era.id}" in the band "${band}".` });
+      if (last && e.start <= last.end) warn(issues, { kind: "era", id: e.era.id, message: `It overlaps the era "${last.era.id}" in the row "${band}".` });
       if (!last || e.end > last.end) last = e;
     }
   }

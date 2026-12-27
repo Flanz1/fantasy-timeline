@@ -92,7 +92,7 @@ export function lossLines(started: TimelineDoc | null, theirs: TimelineDoc, your
     if (c.removed.length) lines.push(line(c.removed.length, noun, "removed", c.removed));
   }
   const other = started ? !deepEqual(rest(started), rest(theirs)) && !deepEqual(rest(theirs), rest(yours)) : !deepEqual(rest(theirs), rest(yours));
-  if (other) lines.push("Other settings of the timeline (title, tracks, calendars…) differ");
+  if (other) lines.push("Other settings differ (title, tracks, calendars…)");
   if (!lines.length) return [started ? "Nothing they changed would be overwritten." : "Nothing in their copy differs from yours."];
   return lines.length > LINES ? [...lines.slice(0, LINES - 1), `…and ${lines.length - LINES + 1} more kinds of change`] : lines;
 }

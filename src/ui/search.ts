@@ -73,8 +73,8 @@ export function wireSearch(input: HTMLInputElement, panel: HTMLElement, host: Se
         h(
           "div",
           { class: "lempty", role: "status" },
-          h("p", null, `No event has “${query}” in its name.`),
-          hidden ? h("p", { class: "muted small" }, `${hidden} ${hidden === 1 ? "match is" : "matches are"} hidden by the filter.`) : null,
+          h("p", null, `No event names match “${query}”.`),
+          hidden ? h("p", { class: "muted small" }, `${hidden} ${hidden === 1 ? "match" : "matches"} hidden by the filter.`) : null,
           hidden
             ? h(
                 "button",

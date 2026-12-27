@@ -66,10 +66,10 @@ function overview(r: Resolved, onAdd?: () => void): HTMLElement {
       ? h(
           "div",
           { class: "empty" },
-          h("p", null, onAdd ? "This timeline is empty. Add its first event to start." : "This timeline has no events yet."),
+          h("p", null, onAdd ? "Empty timeline. Add your first event." : "This timeline has no events yet."),
           onAdd ? h("button", { type: "button", class: "ghost", onclick: onAdd }, "+ Event") : null,
         )
-      : h("p", { class: "muted" }, `${count(r.events.length, "event")}, ${count(r.eras.length, "era")}. ${onAdd ? "Select one to change it." : "Select one to read about it."}`),
+      : h("p", { class: "muted" }, `${count(r.events.length, "event")}, ${count(r.eras.length, "era")}. ${onAdd ? "Select one to edit it." : "Select one to read more."}`),
     issueList(errorSummary(r.issues.filter((i) => i.severity === "error")), "error small"),
     issueList(warningSummary(r.issues.filter((i) => i.severity === "warning")), "warnings small"),
   );
@@ -129,7 +129,7 @@ export function renderInfo(el: HTMLElement, r: Resolved, sel: Selection, opts: {
   const wiki = doc.integrations?.wiki;
   const wikiHref = wiki && data.wiki ? wikiUrl(wiki, data.wiki) : null;
   if (wiki && data.wiki && wikiHref) {
-    const quote = h("p", { class: "muted" }, cfg.wiki !== false ? "Loading the wiki note…" : "");
+    const quote = h("p", { class: "muted" }, cfg.wiki !== false ? "Loading wiki note…" : "");
     const block = h(
       "div",
       { class: "info-wiki" },
@@ -144,7 +144,7 @@ export function renderInfo(el: HTMLElement, r: Resolved, sel: Selection, opts: {
         },
         () => {
           // Nothing to act on here: the link below still opens the note.
-          quote.textContent = "The wiki note could not be loaded.";
+          quote.textContent = "Couldn't load the wiki note.";
         },
       );
     }
