@@ -115,7 +115,7 @@ export function periodList(r: Resolved, p: PeriodsData): ListData {
   const range = from <= to ? formatYearsCompact(r.axisCal, from, to) : formatYearsCompact(r.axisCal, Math.floor(p.start), Math.floor(p.start));
   return {
     title: heading(p.trackName, "periods"),
-    subtitle: `${p.periods.length} running in ${range}, no room at this zoom`,
+    subtitle: `${p.periods.length} running in ${range}, not shown at this zoom`,
     sections,
   };
 }

@@ -369,7 +369,7 @@ test("a track's “+N periods…” lists the periods not drawn, by category; ch
   await chip.click();
   await expect(list(page)).toBeVisible();
   await expect(page.locator("#list-title")).toHaveText(`${where!.name} · periods`);
-  await expect(list(page)).toContainText(new RegExp(`${want.ids.length} running in .+, no room at this zoom`));
+  await expect(list(page)).toContainText(new RegExp(`${want.ids.length} running in .+, not shown at this zoom`));
 
   // One heading per category that has any, in the timeline's own order, each saying how many it holds.
   const heads = await list(page).locator("h3").allTextContents();

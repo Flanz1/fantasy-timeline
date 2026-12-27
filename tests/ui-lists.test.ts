@@ -107,7 +107,7 @@ describe("the list of a lane's periods", () => {
     const window = yearSpan(r, 900, 927);
     const list = periodList(r, { trackName: "Alpha", start: window.start, end: window.end + 1, periods: pick(r, "faith1", "war1", "none1", "war2", "gone1") });
     expect(list.title).toBe("Alpha · periods");
-    expect(list.subtitle).toBe("5 running in 900 – 927 PA, no room at this zoom");
+    expect(list.subtitle).toBe("5 running in 900 – 927 PA, not shown at this zoom");
     expect(list.sections.map((s) => s.title)).toEqual(["War (2)", "Faith (1)", "No category (2)"]);
     // The order they came in (most important first, then by time) is kept inside a category.
     expect(list.sections.map((s) => s.rows.map((row) => row.id))).toEqual([["war1", "war2"], ["faith1"], ["none1", "gone1"]]);
@@ -117,6 +117,6 @@ describe("the list of a lane's periods", () => {
 
   it("names a window no wider than the timeline itself", () => {
     const list = periodList(r, { trackName: "Alpha", start: r.extent.min - 5000, end: r.extent.max + 5000, periods: pick(r, "war1") });
-    expect(list.subtitle).toBe("1 running in 600 – 990 PA, no room at this zoom");
+    expect(list.subtitle).toBe("1 running in 600 – 990 PA, not shown at this zoom");
   });
 });
