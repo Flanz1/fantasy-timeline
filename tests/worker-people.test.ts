@@ -67,6 +67,24 @@ describe("the people list", () => {
     expect(gh.commits).toHaveLength(0);
   });
 
+  it("is neither shown nor replaced while the file can't be read, so nobody is dropped from it", async () => {
+    for (const broken of [`{"users": [{"id": ${ANN}, "login": "ann", "permissions": ["edit"]},]}`, "{}"]) {
+      gh.put("content/access.json", broken);
+      const read = await call("GET", "/access", { as: owner });
+      expect(read.status).toBe(502);
+      expect(read.body.message).toMatch(/content\/access\.json/);
+      expect((await call("PUT", "/access", { as: owner, body: { users: [{ id: BEN, permissions: ["edit"] }], base: sha() } })).status).toBe(502);
+      expect(gh.text("content/access.json")).toBe(broken);
+    }
+    expect(gh.commits).toHaveLength(0);
+  });
+
+  it("starts empty when there is no file yet", async () => {
+    gh.files.delete("content/access.json");
+    expect((await call("GET", "/access", { as: owner })).body).toMatchObject({ users: [], sha: null });
+    expect((await call("PUT", "/access", { as: owner, body: { users: [{ id: BEN, permissions: ["edit"] }], base: null } })).status).toBe(200);
+  });
+
   it("refuses a stale list, a doubled person, a made-up permission or an account that does not exist", async () => {
     const put = (users: unknown[], base: string | null = sha()) => call("PUT", "/access", { as: owner, body: { users, base } });
     expect((await put(current(), "f".repeat(40))).status).toBe(409);

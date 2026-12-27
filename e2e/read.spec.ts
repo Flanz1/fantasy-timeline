@@ -17,6 +17,21 @@ test("the front page shows the timeline", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("the account menu starts on the first item in sight, and the arrow keys move through it", async ({ page }) => {
+  const errors = await open(page);
+  // The demo has no sign-in, so the menu's button is shown by hand. "People…" stays hidden, as for someone who may only edit.
+  await page.evaluate(() => (document.getElementById("account")!.hidden = false));
+  const signOut = page.locator("#signout");
+  await page.locator("#account").click();
+  await expect(page.locator("#people")).toBeHidden();
+  await expect(signOut).toBeFocused();
+  for (const key of ["ArrowDown", "ArrowUp", "Home", "End"]) {
+    await page.keyboard.press(key);
+    await expect(signOut).toBeFocused();
+  }
+  expect(errors).toEqual([]);
+});
+
 test("the built site lists its timelines and serves each at /v/<id>/", async ({ page, request }) => {
   const index = await request.get("timelines/index.json");
   expect(index.ok()).toBe(true);

@@ -2,7 +2,7 @@
 // focus). This adds what a menu needs on top: its place under the button, arrow keys, and closing after a choice.
 
 export function wireMenu(button: HTMLButtonElement, menu: HTMLElement): void {
-  const items = () => [...menu.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+  const items = () => [...menu.querySelectorAll<HTMLButtonElement>("button:not(:disabled, [hidden])")];
 
   menu.addEventListener("toggle", (e) => {
     const isOpen = (e as ToggleEvent).newState === "open";

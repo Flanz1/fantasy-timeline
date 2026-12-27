@@ -66,6 +66,12 @@ describe("makeTicks", () => {
     expect(ticks.find((t) => t.label === "1 PA")!.x).toBe(500);
   });
 
+  it("gives every labelled year its own label, millions of years back too", () => {
+    const ticks = labels(linear(cal.yearStart(-2_800_000), cal.yearStart(-2_799_900)));
+    expect(ticks.length).toBeGreaterThan(5);
+    expect(new Set(ticks.map((t) => t.label)).size).toBe(ticks.length);
+  });
+
   it("never crowds labels, even on a log scale reaching millions of years back", () => {
     const now = cal.yearStart(927);
     const s = makeScale("log", now);

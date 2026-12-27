@@ -193,6 +193,41 @@ test("a cancelled resize drag changes nothing: the page stays unsaved-free and h
   expect(errors).toEqual([]);
 });
 
+test("a name still being typed is kept when another event is pressed", async ({ page }) => {
+  const errors = await startEditing(page);
+  const first = await selectWidest(page);
+  const other = (await eventsOnScreen(page, { clear: true })).find((o) => o.id !== first.id)!;
+  const name = async (id: string) => (await currentDoc(page)).events.find((e) => e.id === id)?.name;
+  const otherName = await name(other.id);
+  await page.locator("#panel input[name=name]").click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type("Typed and not left");
+  await page.mouse.click((other.xa + other.xb) / 2, other.y);
+  await expect(page.locator("#panel input[name=name]")).toHaveValue(otherName!);
+  expect(await name(first.id)).toBe("Typed and not left");
+  expect(await name(other.id)).toBe(otherName);
+  expect(errors).toEqual([]);
+});
+
+test("an era's row takes any name, and the field shows the one it was given", async ({ page }) => {
+  const errors = await startEditing(page);
+  const id = await page.evaluate(() => {
+    const { view } = window.__ft!;
+    const era = view.resolved.eras[0].era;
+    view.select({ type: "era", id: era.id });
+    return era.id;
+  });
+  const band = page.locator("#panel input[name=band]");
+  const row = async () => (await currentDoc(page)).eras!.find((e) => e.id === id)!.band;
+  for (const [typed, kept] of [["(Époque)", "epoque"], ["Эпоха", "epoque"], ["", ""]]) {
+    await band.fill(typed);
+    await band.press("Tab");
+    await expect(band).toHaveValue(kept);
+    expect((await row()) ?? "").toBe(kept);
+  }
+  expect(errors).toEqual([]);
+});
+
 test("clearing the Name shows an error under the field and changes nothing", async ({ page }) => {
   const errors = await startEditing(page);
   const ev = await selectWidest(page);

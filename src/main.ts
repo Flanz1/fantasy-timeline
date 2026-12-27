@@ -312,12 +312,16 @@ $("reset").onclick = async () => {
       danger: true,
     });
     if (!yes) return;
-    clearDraft(docState.pageId);
-    swapDoc(structuredClone(loaded.doc), { fresh: true });
-    setSaveState(docState.base === null ? "sample" : "saved");
+    if (docState.saving) return showSnackbar("Still saving. Discard again when it is done.");
+    // No save while the newest version is on its way: it would change the version the page is about to show.
+    docState.beginSave();
     refreshTools();
-    renderPanel();
-    await openLatest();
+    try {
+      await openLatest({ discard: true });
+    } finally {
+      docState.endSave();
+      refreshTools();
+    }
     return;
   }
   const yes = await confirmDialog({
@@ -339,32 +343,43 @@ $("reset").onclick = async () => {
 /** Where main.ts shows API errors (the banner), and what an ended session does. */
 const apiSinks: ApiErrorSinks = { signedOut: () => signedOut(), show: showBanner };
 
-/** The newest saved version of this timeline, with this browser's unsaved changes on top when there are any. */
-async function openLatest(): Promise<void> {
+/**
+ * The newest saved version of this timeline, with this browser's unsaved changes on top when there are any. `discard`
+ * drops those changes, but only once the saved version is here: the page never shows an older copy as if it were the
+ * newest, because the next save would then put that copy back over it.
+ */
+async function openLatest({ discard = false } = {}): Promise<void> {
   if (!session.api) return;
+  const changed = docState.pageId;
+  // The page's own timeline: a discarded import doesn't count.
+  const own = discard ? loaded.doc.id : docState.doc.id;
+  let id = changed;
   let remote: Awaited<ReturnType<Api["timeline"]>>;
   try {
-    remote = await session.api.timeline(docState.pageId);
+    remote = await session.api.timeline(id);
     // The address names a timeline that doesn't exist anywhere: the page shows another one (the sample), so work on that.
-    if (!remote && docState.pageId !== docState.doc.id) {
-      docState.followDocId();
-      remote = await session.api.timeline(docState.pageId);
+    if (!remote && id !== own) {
+      id = own;
+      remote = await session.api.timeline(id);
     }
     if (remote) {
       const resolved = resolveDoc(remote.doc);
       if (!resolved.usable) throw new Error(resolved.issues[0]?.message ?? "It has no usable calendar.");
     }
   } catch (e) {
-    handleApiError(e, apiSinks, (x) => `Couldn't open the saved timeline: ${errorText(x)}`);
+    handleApiError(e, apiSinks, (x) => `Couldn't open the saved timeline${discard ? ", so nothing was discarded" : ""}: ${errorText(x)}`);
     return;
   }
+  // Only now: a failure above leaves the page, and where its changes are kept, as they were.
+  docState.switchPage(id);
+  if (discard) clearDraft(changed);
   const draft = readDraft(docState.pageId);
   // A draft keeps the version it was started on, so saving it over a newer one asks first.
   docState.openedVersion(draft ? draft.base : (remote?.sha ?? null), !!draft);
   // Their changes at a conflict are told from the version the draft started on, which is only at hand when it is the newest.
   docState.noteStarted(remote && (!draft || draft.base === remote.sha) ? remote.doc : null);
-  const next = draft?.doc ?? remote?.doc;
-  if (next) swapDoc(next, { unsaved: !!draft });
+  const next = draft?.doc ?? remote?.doc ?? (discard ? structuredClone(loaded.doc) : null);
+  if (next) swapDoc(next, { unsaved: !!draft, fresh: discard });
   else editor.reset();
   if (remote && docState.missingShown) $("banner").hidden = true;
   setSaveState(docState.dirty ? "unsaved" : remote ? "saved" : "sample");

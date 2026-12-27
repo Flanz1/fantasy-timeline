@@ -82,7 +82,7 @@ the API signed it). Only when the address is unknown or not the site's is the an
 | `GET /timelines/<id>` | listed | `{ id, sha, doc }` as it is on the branch now. |
 | `PUT /timelines/<id>` | `edit` | Body `{ doc, base, message? }`; `base` is the `sha` last read, `null` for a new timeline. `201`/`200` with `{ id, sha, commit }`, `409` when the file moved on, `422` with `errors: […]` when the timeline is refused (see below). |
 | `DELETE /timelines/<id>` | `delete` | Body `{ base }`. The file stays in the repository's history. |
-| `GET /access` | `users` | `{ users, sha, owner }`. |
+| `GET /access` | `users` | `{ users, sha, owner }`. A `content/access.json` that can't be read is a `502` here and on `PUT`: fix the file in the repository. |
 | `PUT /access` | `users` | Body `{ users: [{ id, permissions }], base }`; `base` is the `sha` last read (`null` when there is no list yet). The API fills in the username GitHub has for a new id and who added them. |
 | `GET /users/<login>` | `users` | A GitHub account by username: `{ id, login }`. People only. |
 | `GET /waiting`, `DELETE /waiting/<id>` | `users` | People who asked for access; dismiss one. |

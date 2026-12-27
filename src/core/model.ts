@@ -277,18 +277,22 @@ function emptyResolved(doc: TimelineDoc, why: string): Resolved {
   };
 }
 
+/** `text` as a slug of at most `max` characters: "Époque (old)" is "epoque-old". Empty when nothing in it can be used. */
+export function slug(text: string, max = 48): string {
+  return text
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, max)
+    .replace(/-+$/, "");
+}
+
 /** A slug that is unique among `taken`: "battle-of-greyfields", "battle-of-greyfields-2". */
 export function uniqueId(name: string, taken: Iterable<string>): string {
   const used = new Set(taken);
-  const base =
-    name
-      .normalize("NFKD")
-      .replace(/[̀-ͯ]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 48)
-      .replace(/-+$/, "") || "item";
+  const base = slug(name) || "item";
   if (!used.has(base)) return base;
   for (let i = 2; ; i++) {
     const id = `${base.slice(0, 44)}-${i}`;

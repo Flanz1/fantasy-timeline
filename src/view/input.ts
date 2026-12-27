@@ -93,7 +93,8 @@ export function bindInput(this: TimelineView): void {
         if (e.type === "pointercancel") gesture.cancel();
         else gesture.up(p.x, p.y, down.moved);
       }
-      else if (!down.moved) {
+      // A press the browser took away (a scroll, a system gesture) is not a tap.
+      else if (!down.moved && e.type !== "pointercancel") {
         const hit = down.hit;
         this.select(hit.type === "event" || hit.type === "era" ? { type: hit.type, id: hit.id! } : null);
       }
@@ -152,6 +153,9 @@ export function bindInput(this: TimelineView): void {
       e.preventDefault();
       return;
     }
+    // Ctrl, Cmd and Alt belong to the browser (page zoom, Back), except that AltGr (Ctrl+Alt on Windows) and Option type [ and ].
+    const typed = e.altKey && !e.metaKey && (e.key === "[" || e.key === "]");
+    if ((e.ctrlKey || e.metaKey || e.altKey) && !typed) return;
     const step = e.shiftKey ? this.w * 0.5 : 80;
     const rise = e.shiftKey ? (this.h - this.bodyTop) * 0.5 : 80;
     if (e.key === "ArrowLeft") this.panBy(-step);

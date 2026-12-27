@@ -83,11 +83,6 @@ export class DocumentState {
     this.#dirty = true;
   }
 
-  /** The address names a timeline that doesn't exist anywhere: the page works on the document it shows instead. */
-  followDocId(): void {
-    this.#pageId = this.#doc.id;
-  }
-
   /** The newest saved version was opened: `base` is what the changes build on (a draft keeps its own), for this page's timeline. */
   openedVersion(base: string | null, hasDraft: boolean): void {
     this.#base = base;
@@ -109,7 +104,10 @@ export class DocumentState {
     this.#baseId = id;
   }
 
-  /** An imported timeline with another id was saved as its own timeline: this page is now that one. */
+  /**
+   * This page is now another timeline: an imported one was saved under its own id, or the address names a timeline that
+   * doesn't exist anywhere and the page works on the one it shows instead.
+   */
   switchPage(id: string): void {
     this.#pageId = id;
   }

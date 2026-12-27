@@ -37,7 +37,7 @@ function setup(dates: { start: string; end: string } = { start: "900PA", end: "9
   };
   const host = {
     view,
-    panel: null,
+    panel: { querySelector: () => null },
     getDoc: () => doc,
     setDoc(next: TimelineDoc, transient: boolean) {
       doc = next;

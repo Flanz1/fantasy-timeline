@@ -1,5 +1,7 @@
 // The Worker's compiled validators must come from the schemas as they are now, and agree with them on the sample.
 
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 import { describe, expect, it } from "vitest";
 import sample from "../content/timelines/inara.timeline.json";
 import access from "../content/access.json";
@@ -16,6 +18,19 @@ describe("worker/src/generated/validators.js", () => {
   it("accepts the sample timeline and the access list", () => {
     expect(validateTimeline(sample), JSON.stringify(validateTimeline.errors)).toBe(true);
     expect(validateAccess(access), JSON.stringify(validateAccess.errors)).toBe(true);
+  });
+
+  // What npm run validate (Ajv with ajv-formats) refuses must not get past the API: the deploy would stop on it.
+  it("reads addresses as npm run validate does", () => {
+    const ajv = new Ajv2020();
+    addFormats(ajv);
+    const strict = ajv.compile({ type: "string", format: "uri" });
+    const withWiki = (baseUrl: string) => ({ ...sample, integrations: { wiki: { type: "quartz", baseUrl } } });
+    const good = ["https://wiki.garmeley.com", "http://localhost:8080/a%20b/?q=1#x", "https://[::1]/", "https://xn--uhuri-m3a.example/"];
+    const bad = ["https://wiki.example.com/my wiki", "https://wiki.example.com/žuhuri", "https://x.com/{a}", "https://x.com/[a]", "https://x.com/%zz", "wiki.example.com"];
+    for (const [list, ok] of [[good, true], [bad, false]] as const) {
+      for (const url of list) expect([strict(url), validateTimeline(withWiki(url))], url).toEqual([ok, ok]);
+    }
   });
 
   it("refuses what the schemas refuse", () => {

@@ -24,6 +24,8 @@ function setup() {
   let doc = base();
   let resolved: Resolved = resolveDoc(doc);
   let selection: Selection = null;
+  /** What the focused field of the form does when the focus leaves it (its change event). */
+  let onBlur: (() => void) | null = null;
   const toasts: { message: string; undo?: () => void }[] = [];
   let filter: Filter = NO_FILTER;
   const view = {
@@ -45,7 +47,12 @@ function setup() {
   };
   const host = {
     view,
-    panel: { querySelector: () => null },
+    panel: {
+      querySelector: (q: string) => {
+        const run = onBlur;
+        return q === ":focus" && run ? { blur: () => ((onBlur = null), run()) } : null;
+      },
+    },
     getDoc: () => doc,
     setDoc(next: TimelineDoc) {
       doc = next;
@@ -65,6 +72,7 @@ function setup() {
       return selection;
     },
     select: (s: Selection) => void (selection = s),
+    typing: (change: () => void) => void (onBlur = change),
     setFilter: (f: Filter) => void (filter = f),
   };
 }
@@ -280,5 +288,69 @@ describe("reset", () => {
     expect([t.editor.canUndo, t.editor.canRedo]).toEqual([true, true]);
     t.editor.reset();
     expect([t.editor.canUndo, t.editor.canRedo]).toEqual([false, false]);
+  });
+});
+
+describe("undo and redo with something selected", () => {
+  it("drop the selection when its item is gone, so Delete does nothing and redo survives", () => {
+    const t = setup();
+    t.editor.dblclick({ type: "lane", track: "b" }, 912);
+    t.editor.undo();
+    expect(t.selection).toBeNull();
+    t.editor.key(key("Delete"));
+    expect(t.toasts).toEqual([]);
+    expect(t.editor.canRedo).toBe(true);
+    t.editor.redo();
+    expect(t.getDoc().events.map((e) => e.id)).toEqual(["war", "new-event"]);
+  });
+
+  it("keep it when the item is still there", () => {
+    const t = setup();
+    t.select({ type: "event", id: "war" });
+    t.editor.patch({ name: "Peace" });
+    t.editor.undo();
+    expect(t.selection).toEqual({ type: "event", id: "war" });
+    t.editor.redo();
+    expect(t.selection).toEqual({ type: "event", id: "war" });
+  });
+
+  it("Delete on an item the document no longer has changes nothing", () => {
+    const t = setup();
+    const before = t.getDoc();
+    t.select({ type: "event", id: "gone" });
+    t.editor.key(key("Delete"));
+    expect(t.getDoc()).toBe(before);
+    expect(t.toasts).toEqual([]);
+    expect(t.editor.canUndo).toBe(false);
+  });
+});
+
+describe("pressing the canvas while a form field has the focus", () => {
+  it("applies what was typed to the item it was typed for, then selects the pressed one", () => {
+    const t = setup();
+    t.select({ type: "event", id: "war" });
+    t.typing(() => t.editor.patch({ name: "Long war" }, true));
+    t.editor.down({ type: "era", id: "age" } as Hit, 920, 0, pointer());
+    expect(t.getDoc().events[0].name).toBe("Long war");
+    expect(t.getDoc().eras![0].name).toBe("An age");
+    expect(t.selection).toEqual({ type: "era", id: "age" });
+  });
+
+  it("applies it before a press on an empty lane too", () => {
+    const t = setup();
+    t.select({ type: "event", id: "war" });
+    t.typing(() => t.editor.patch({ summary: "It was long." }));
+    expect(t.editor.down({ type: "lane", track: "b" }, 920, 150, pointer())).toBeNull();
+    expect(t.getDoc().events[0].summary).toBe("It was long.");
+  });
+
+  it("follows a new item whose id its first name just changed, and drags it with that name", () => {
+    const t = setup();
+    t.editor.dblclick({ type: "lane", track: "b" }, 912);
+    t.typing(() => t.editor.patch({ name: "Siege" }, true));
+    const g = t.editor.down({ type: "event", id: "new-event" } as Hit, 912, 150, pointer())!;
+    expect(t.selection).toEqual({ type: "event", id: "siege" });
+    g.up(915, 150, true);
+    expect(t.getDoc().events.at(-1)).toMatchObject({ id: "siege", name: "Siege", start: "915PA" });
   });
 });

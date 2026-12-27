@@ -2,7 +2,7 @@
 // calls them), the way view/draw.ts runs as methods of `TimelineView`.
 
 import { DateError, parseDate, spanOf } from "../core/calendar";
-import { uniqueId, type REvent } from "../core/model";
+import { slug, uniqueId, type REvent } from "../core/model";
 import type { DateValue, Era, TimelineEvent } from "../core/types";
 import { h } from "../shared/dom";
 import type { Editor } from "./editor";
@@ -193,6 +193,7 @@ export function eventForm(this: Editor, ev: TimelineEvent, item: REvent | undefi
 }
 
 export function eraForm(this: Editor, era: Era): HTMLElement {
+  let row = era.band ?? "";
   const bands = [...new Set((this.host.getDoc().eras ?? []).map((e) => e.band).filter((b): b is string => !!b))];
   return h(
     "form",
@@ -225,7 +226,13 @@ export function eraForm(this: Editor, era: Era): HTMLElement {
               value: era.band ?? "",
               list: "era-bands",
               placeholder: "e.g. ages",
-              onchange: (e: Event) => this.patch({ band: (e.target as HTMLInputElement).value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") }),
+              onchange: (e: Event) => {
+                const input = e.target as HTMLInputElement;
+                const band = slug(input.value, 64);
+                // A name with no letter or digit a row can use leaves the era where it is. The field shows what was kept.
+                if (band || !input.value.trim()) this.patch({ band: (row = band) });
+                input.value = row;
+              },
             }),
             h("datalist", { id: "era-bands" }, ...bands.map((b) => h("option", { value: b }))),
           ),
