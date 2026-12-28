@@ -15891,6 +15891,15 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Gishard the Green"
     },
     {
+      "id": "gisela-ii-establishes-the-hall-of-accounts",
+      "name": "Gisela II establishes the Hall of Accounts at Korsfall",
+      "start": "711PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
+    },
+    {
       "id": "gisela-ii-marries-count-alberic-von-lot",
       "name": "Gisela II marries Count Alberic von Lot",
       "start": "712PA",
@@ -15909,6 +15918,33 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath"
     },
     {
+      "id": "gisela-ii-allows-scutage-in-meadrath",
+      "name": "Gisela II allows the vassals of Meadrath to pay scutage instead of sending knights",
+      "start": "716PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
+    },
+    {
+      "id": "gisela-ii-taxes-the-lands-of-the-clergy",
+      "name": "Gisela II taxes the lands of the clergy in Meadrath, Iztaw protests in vain",
+      "start": "724PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
+    },
+    {
+      "id": "gisela-ii-takes-the-minting-rights-of-meadrath",
+      "name": "Gisela II takes the minting rights of Meadrath for the Crown, the silver Drak is first struck at Korsfall and Giselstatt",
+      "start": "727PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
+    },
+    {
       "id": "gishard-the-green-completes-gishards-almanach",
       "name": "Gishard the Green completes Gishards Almanach",
       "start": "730PA",
@@ -15925,6 +15961,24 @@
       "category": "person",
       "importance": 1,
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath"
+    },
+    {
+      "id": "gisela-ii-forbids-the-export-of-raw-wool",
+      "name": "Gisela II forbids the export of raw wool from Meadrath",
+      "start": "741PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
+    },
+    {
+      "id": "druell-receives-a-royal-charter-as-the-cloth-town",
+      "name": "Druell receives a royal charter as the cloth town of the Crown",
+      "start": "742PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
     },
     {
       "id": "treaty-of-ott",
