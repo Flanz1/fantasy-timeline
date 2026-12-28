@@ -15864,6 +15864,24 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath"
     },
     {
+      "id": "praum-affair",
+      "name": "Praum Affair, the lords gathered at Dellweid demand that Gisela II marry Duke Otto von Praum of Risfalt, who is arrested on his way to his own wedding and beheaded at Korsfall",
+      "start": "708PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
+    },
+    {
+      "id": "the-grand-affirmation",
+      "name": "The Grand Affirmation, the great vassals of Meadrath renew their oaths to Gisela II on new terms",
+      "start": "709PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
+    },
+    {
       "id": "gishard-the-green-declines-the-bishopric-of-jera",
       "name": "Gishard the Green declines the Bishopric of Jera",
       "start": "712PA",
@@ -15873,6 +15891,24 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Gishard the Green"
     },
     {
+      "id": "gisela-ii-marries-count-alberic-von-lot",
+      "name": "Gisela II marries Count Alberic von Lot",
+      "start": "712PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
+    },
+    {
+      "id": "birth-of-margaret-von-kor",
+      "name": "Birth of Margaret von Kor, the later Queen Margaret I of Meadrath",
+      "start": "714PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath"
+    },
+    {
       "id": "gishard-the-green-completes-gishards-almanach",
       "name": "Gishard the Green completes Gishards Almanach",
       "start": "730PA",
@@ -15880,6 +15916,33 @@
       "category": "learning",
       "importance": 1,
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Gishard the Green"
+    },
+    {
+      "id": "prince-karil-von-kor-is-killed-near-visdack",
+      "name": "Prince Karil von Kor is killed fighting Skori raiders near Visdack",
+      "start": "738PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath"
+    },
+    {
+      "id": "treaty-of-ott",
+      "name": "Treaty of Ott, Gisela II opens the road to the Ottian Pass and ends the tolls of the von Buhr of Wargel",
+      "start": "743PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
+    },
+    {
+      "id": "gisela-ii-orders-royal-granaries",
+      "name": "After two failed harvests in the Meadi Highlands, Gisela II orders royal granaries to be built in the great cities of Meadrath",
+      "start": "749PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
     },
     {
       "id": "death-of-gishard-the-green",
@@ -25910,6 +25973,15 @@
         }
       ],
       "wiki": "Dramatis Personae/Commanders & Conquerors/Contemporary/Asper Inrates"
+    },
+    {
+      "id": "house-von-borock-of-weisch-dies-out",
+      "name": "The House von Borock of Weisch dies out, Gisela III grants the Landgraviate to the von der Rend",
+      "start": "885PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Weisch"
     },
     {
       "id": "the-gryphpons-league-takes-merbridge",
