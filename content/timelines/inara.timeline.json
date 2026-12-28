@@ -15882,6 +15882,15 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Gishard the Green"
     },
     {
+      "id": "death-of-gishard-the-green",
+      "name": "Death of Gishard the Green at Mirrful Lake",
+      "start": "756PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Gishard the Green"
+    },
+    {
       "id": "gisela-ii-founds-the-mirrful-academy",
       "name": "Gisela II founds the Mirrful Academy",
       "start": "760PA",
