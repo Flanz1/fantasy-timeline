@@ -15810,6 +15810,42 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Gishard the Green"
     },
     {
+      "id": "winter-council-at-anweide",
+      "name": "Winter Council at Anweide, the great vassals of Meadrath march on Korsfall and overthrow the Counts von Tassing, who are quartered alive",
+      "start": "684PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath"
+    },
+    {
+      "id": "gishard-the-green-declines-the-bishopric-of-jera",
+      "name": "Gishard the Green declines the Bishopric of Jera",
+      "start": "712PA",
+      "track": "ilrakhan",
+      "category": "faith",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Gishard the Green"
+    },
+    {
+      "id": "gishard-the-green-completes-gishards-almanach",
+      "name": "Gishard the Green completes Gishards Almanach",
+      "start": "730PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Gishard the Green"
+    },
+    {
+      "id": "gisela-ii-founds-the-mirrful-academy",
+      "name": "Gisela II founds the Mirrful Academy",
+      "start": "760PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 2,
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Gishard the Green"
+    },
+    {
       "id": "battvia-invades-jeledo-to-reunify-the-region-of-cevolia",
       "name": "Battvia invades Jeledo to reunify the region of Cevolia",
       "start": "672PA",
@@ -15987,7 +16023,7 @@
     {
       "id": "death-of-gildher-i-gisela-i-becomes-queen-of-meadrath",
       "name": "Death of Gildher I, Gisela I becomes Queen of Meadrath",
-      "start": "680PA",
+      "start": "683PA",
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
@@ -16054,8 +16090,8 @@
     },
     {
       "id": "queen-gisela-i-dies-in-childbirth-gildher-ii-becomes",
-      "name": "Queen Gisela I dies in childbirth, Gildher II becomes King of Meadrath",
-      "start": "682PA",
+      "name": "Queen Gisela I dies of a sudden illness, Gildher II becomes King of Meadrath",
+      "start": "683PA",
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
@@ -16991,7 +17027,7 @@
     {
       "id": "rise-of-gisela-ii-in-meadrath",
       "name": "Rise of Gisela II in Meadrath",
-      "start": "704PA",
+      "start": "706PA",
       "track": "ilrakhan",
       "importance": 3,
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath"
