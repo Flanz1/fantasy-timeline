@@ -14689,6 +14689,15 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Vihri Nations/Dalniz"
     },
     {
+      "id": "battle-of-merl",
+      "name": "Battle of Merl, Lesmere defeats the Kingdom of Aaland",
+      "start": "625PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Lesmere"
+    },
+    {
       "id": "demise-of-fogor-kol",
       "name": "Demise of Fogor-Kol",
       "start": "626PA",
@@ -14961,6 +14970,15 @@
       "track": "behera",
       "importance": 1,
       "wiki": "Nation Entries/Nations of Behera/Safir Nations/Koshtir"
+    },
+    {
+      "id": "battle-of-guldam",
+      "name": "Battle of Guldam, second victory of Lesmere over the Kingdom of Aaland",
+      "start": "638PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Lesmere"
     },
     {
       "id": "the-var-of-trazlova-founds-the-table-of-trazlov-the",
@@ -15484,6 +15502,15 @@
       "wiki": "Cities, Locations & Wonders/Locations/Henmars Passage"
     },
     {
+      "id": "battle-of-sudtor",
+      "name": "Battle of Sudtor, Lesmere defeats the Skori of the Great Kingdom of Skorland",
+      "start": "662PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Lesmere"
+    },
+    {
       "id": "george-the-brave",
       "name": "George the Brave",
       "start": "~663PA",
@@ -15808,6 +15835,24 @@
         }
       ],
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Gishard the Green"
+    },
+    {
+      "id": "lesmere-takes-mellruck",
+      "name": "Lesmere defeats the Skori garrison of Follborg and takes the island of Mellruck",
+      "start": "673PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 2,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Lesmere"
+    },
+    {
+      "id": "abelard-i-von-kran-swears-fealty-to-gildher-i",
+      "name": "Duke Abelard I von Kran swears fealty to Gildher I at Korsfall, Lesmere becomes a vassal of Meadrath",
+      "start": "676PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Lesmere"
     },
     {
       "id": "winter-council-at-anweide",
@@ -19355,7 +19400,7 @@
     },
     {
       "id": "frostwen-is-the-first-city-to-join-the-blijgrat-league",
-      "name": "Frostwen is the first city to join the Blijgrat League, Sanbur refuses and is chartered as a free city by Margaret I",
+      "name": "Fostwen is the first city to join the Blijgrat League, Sanbur refuses and is chartered as a free city by Margaret I",
       "start": "778PA",
       "track": "ilrakhan",
       "category": "politics",
@@ -21686,6 +21731,15 @@
         }
       ],
       "wiki": "Nation Entries/Nations of Ilrakhan/Nostroyan Nations/Grachy"
+    },
+    {
+      "id": "princes-watch-is-erected-on-mellruck",
+      "name": "The von Kran erect the castle port of Princes Watch on Mellruck, named after Prince Arngil von Kor",
+      "start": "835PA",
+      "track": "ilrakhan",
+      "category": "founding",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Lesmere"
     },
     {
       "id": "ingvald-ii-of-baeling-proclaims-the-bishop-of-kastock",
