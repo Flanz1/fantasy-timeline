@@ -15782,6 +15782,34 @@
       "wiki": "Nation Entries/Nations of Nirydia/Southern Nirydia/Jink"
     },
     {
+      "id": "gishard-von-kor",
+      "name": "Gishard von Kor, \"the Green\"",
+      "start": "~671PA",
+      "end": "756PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "around 671PA, Korsfall"
+        },
+        {
+          "label": "Died",
+          "value": "756PA, Mirrful Lake"
+        },
+        {
+          "label": "Occupation",
+          "value": "Deacon of Jera, naturalist and healer"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Scholars & Mages/Historical/Gishard the Green"
+    },
+    {
       "id": "battvia-invades-jeledo-to-reunify-the-region-of-cevolia",
       "name": "Battvia invades Jeledo to reunify the region of Cevolia",
       "start": "672PA",
@@ -16548,6 +16576,15 @@
       "importance": 1
     },
     {
+      "id": "urien-refugees-settled-on-the-kings-acres",
+      "name": "Urien refugees are settled on the \"King's Acres\" in Gisvale",
+      "start": "695PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
+    },
+    {
       "id": "battle-of-hadley",
       "name": "Battle of Hadley",
       "start": "694PA",
@@ -16672,6 +16709,15 @@
         }
       ],
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Muglig Ruv"
+    },
+    {
+      "id": "gildher-ii-unites-the-chanceries-and-grants-giselstatt-six-fairs",
+      "name": "Gildher II unites the chanceries of Korsfall and Gisvale and grants Giselstatt the charter of its six fairs",
+      "start": "699PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Giselstatt"
     },
     {
       "id": "thalkil-twice-born-is-slain-by-the-locni-three",
@@ -16932,6 +16978,15 @@
         }
       ],
       "wiki": "Nation Entries/Nations of Ilrakhan/Urien Nations/Eldmar"
+    },
+    {
+      "id": "royal-diplomatic-corps-of-korsfall",
+      "name": "Gildher II founds the Royal Diplomatic Corps of Korsfall",
+      "start": "704PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
     },
     {
       "id": "rise-of-gisela-ii-in-meadrath",
