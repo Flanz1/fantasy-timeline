@@ -16514,6 +16514,16 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
     },
     {
+      "id": "war-of-688",
+      "name": "War of 688",
+      "start": "688PA",
+      "end": "701PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 2,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Wynvale"
+    },
+    {
       "id": "tensions-between-the-paths-grow-within-riarang-the",
       "name": "Tensions between the Paths grow within Riarang, the Empire begins to fully splinter from within",
       "start": "689PA",
@@ -16789,6 +16799,38 @@
       "category": "war",
       "importance": 2,
       "wiki": "Politics/Wars and Conflicts/Zuhuri Holy Wars#Second and Third Holy Wars"
+    },
+    {
+      "id": "margraviate-of-wynvale",
+      "name": "Margraviate of Wynvale",
+      "start": "701PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "realm",
+      "importance": 2,
+      "fields": [
+        {
+          "label": "Government",
+          "value": "Feudal Monarchy"
+        },
+        {
+          "label": "Head of State",
+          "value": "Margravine Isaure du Gritin"
+        },
+        {
+          "label": "Capital",
+          "value": "Touwyn"
+        },
+        {
+          "label": "Preceded by",
+          "value": "Tribe of Wyn, Dominion of Lisim, Kingdom of Lissean"
+        },
+        {
+          "label": "Formed",
+          "value": "701PA"
+        }
+      ],
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Wynvale"
     },
     {
       "id": "parol-anshor-the-risen-reef",
@@ -21230,6 +21272,16 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1
+    },
+    {
+      "id": "battle-of-touwyn",
+      "name": "Battle of Touwyn, Margrave Fabien du Gareux beats back a force of the Lissvalley Federation",
+      "start": "825PA",
+      "parent": "meadi-othiri-war",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Wynvale"
     },
     {
       "id": "ribus-by-carassa-al-kael-is-published",
@@ -27248,7 +27300,7 @@
     },
     {
       "id": "war-between-ravland-and-erlmondy",
-      "name": "War between Ravland and Erlmondy",
+      "name": "Visian War",
       "start": "894PA",
       "end": "899PA",
       "track": "ilrakhan",
@@ -27918,6 +27970,16 @@
       "category": "founding",
       "importance": 2,
       "wiki": "Organisations/Political Institutions/Royal Congress"
+    },
+    {
+      "id": "battle-of-new-reeds",
+      "name": "Battle of New Reeds, Edmond du Gritin slays Megora Hios, the Great Evoker",
+      "start": "898PA",
+      "parent": "war-between-ravland-and-erlmondy",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Wynvale"
     },
     {
       "id": "sar-damok",
