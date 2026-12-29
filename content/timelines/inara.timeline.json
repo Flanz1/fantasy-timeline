@@ -17584,7 +17584,7 @@
       "track": "ilrakhan",
       "category": "person",
       "importance": 1,
-      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Liara von Kor"
     },
     {
       "id": "a-jueli-relief-fleet-is-beaten-at-the-mouth-of-the",
@@ -19923,6 +19923,25 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1
+    },
+    {
+      "id": "liara-von-kor-the-candle-princess-dies-at-rahn",
+      "name": "Liara von Kor, the Candle Princess, dies at Rahn of a camp fever while nursing the wounded of the Twins War",
+      "start": "783PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Liara von Kor"
+    },
+    {
+      "id": "the-peace-of-jedir-ends-the-5th-war-of-baeling-succession",
+      "name": "The Peace of Jedir ends the 5th War of Baeling Succession, Troese returns to Baeling and Seldrland is divided between the crowns",
+      "start": "783PA",
+      "parent": "5th-war-of-baeling-succession",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Politics/Wars and Conflicts/Wars of Baeling Succession"
     },
     {
       "id": "xolor-purges",
