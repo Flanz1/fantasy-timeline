@@ -15928,7 +15928,7 @@
     },
     {
       "id": "gisela-ii-taxes-the-lands-of-the-clergy",
-      "name": "Gisela II taxes the lands of the clergy in Meadrath, Iztaw protests in vain",
+      "name": "Gisela II taxes the lands of the clergy in Meadrath, Iztaw protests in vain and the Meadi bishops close their churches for a winter",
       "start": "724PA",
       "track": "ilrakhan",
       "category": "politics",
@@ -17507,6 +17507,15 @@
       "wiki": "Politics/Wars and Conflicts/90 Days War"
     },
     {
+      "id": "gisela-ii-forbids-dirneux-to-attack-the-lissvalley-federation",
+      "name": "Gisela II forbids Dirneux to attack the young Lissvalley Federation and reaffirms Wynvale as a fief of the du Jera",
+      "start": "713PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II#The Lissean Question"
+    },
+    {
       "id": "2nd-war-of-baeling-succession",
       "name": "2nd War of Baeling Succession",
       "start": "714PA",
@@ -17567,6 +17576,15 @@
       "track": "ilrakhan",
       "importance": 3,
       "wiki": "Organisations/Commercial/Trazlov Consortium"
+    },
+    {
+      "id": "birth-of-princess-liara-von-kor",
+      "name": "Birth of Princess Liara von Kor, the Candle Princess",
+      "start": "717PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
     },
     {
       "id": "a-jueli-relief-fleet-is-beaten-at-the-mouth-of-the",
@@ -17892,6 +17910,15 @@
       "wiki": "Arcanum Obscuriae/Transmogrification#History"
     },
     {
+      "id": "erasmus-of-pilg-leaves-korsfall-college-the-shadefont-begins",
+      "name": "Erasmus of Pilg leaves Korsfall College for the Hiffel Valley, the Shadefont begins to spread through the western Trinwood",
+      "start": "730PA",
+      "track": "ilrakhan",
+      "category": "disaster",
+      "importance": 2,
+      "wiki": "Organisations/Adventuring Parties/Heroes of the Trinwood"
+    },
+    {
       "id": "council-of-patwin-tower",
       "name": "Council of Patwin Tower",
       "start": "731PA",
@@ -17910,6 +17937,15 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Vihri Nations/Iztaw"
     },
     {
+      "id": "the-heroes-of-the-trinwood-end-the-shadefont",
+      "name": "The Heroes of the Trinwood end the Shadefont, Prince Karil von Kor dies of his wounds at Anweide",
+      "start": "731PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Organisations/Adventuring Parties/Heroes of the Trinwood"
+    },
+    {
       "id": "izrafur-theorizes-the-4-axis-model",
       "name": "Izrafur theorizes the 4-Axis Model",
       "start": "733PA",
@@ -17917,6 +17953,24 @@
       "category": "learning",
       "importance": 1,
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Izrafur"
+    },
+    {
+      "id": "the-statues-of-the-heroes-of-the-trinwood-are-erected-at",
+      "name": "The statues of the Heroes of the Trinwood are erected at Rahn",
+      "start": "733PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Organisations/Adventuring Parties/Heroes of the Trinwood"
+    },
+    {
+      "id": "margaret-von-kor-marries-jakob-von-kersberg",
+      "name": "Margaret von Kor marries Jakob von Kersberg, Count of Anweide",
+      "start": "734PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
     },
     {
       "id": "uhl-accepts-vihr-as-her-liege-as-duke-kaspar-i-von-kran",
@@ -18096,6 +18150,15 @@
         }
       ],
       "wiki": "Dramatis Personae/Political Figures/Historical/Lords of Tal/Piri Cao"
+    },
+    {
+      "id": "birth-of-the-twins-gildher-and-kilean-von-kor",
+      "name": "Birth of the twins Gildher and Kilean von Kor",
+      "start": "738PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
     },
     {
       "id": "3rd-war-of-baeling-succession",
@@ -18587,6 +18650,15 @@
       "wiki": "Organisations/Magical Institutions/Liandar"
     },
     {
+      "id": "death-of-alberic-von-lot-at-giselstatt",
+      "name": "Death of Alberic von Lot at Giselstatt, his grandson Kilean von Kor takes his place as Royal Envoy to Gisvale",
+      "start": "755PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
+    },
+    {
       "id": "4th-war-of-baeling-succession",
       "name": "4th War of Baeling Succession",
       "start": "757PA",
@@ -18847,6 +18919,15 @@
         }
       ],
       "wiki": "Dramatis Personae/Political Figures/Historical/Guido II"
+    },
+    {
+      "id": "rianna-von-kor-marries-thomas-von-buhr",
+      "name": "Rianna von Kor marries Thomas von Buhr, the later Duke of Wargel",
+      "start": "763PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela II"
     },
     {
       "id": "conclave-at-trinfurt-and-the-great-schism",
