@@ -79,6 +79,7 @@ function select(name: string, value: string, options: [string, string][], onchan
 
 export function eventForm(this: Editor, ev: TimelineEvent, item: REvent | undefined): HTMLElement {
   const doc = this.host.getDoc();
+  let globeRegion = ev.globe?.region ?? "";
   const text = (name: keyof TimelineEvent, placeholder = "") =>
     h("input", {
       type: "text",
@@ -179,11 +180,26 @@ export function eventForm(this: Editor, ev: TimelineEvent, item: REvent | undefi
         h("input", {
           type: "text",
           name: "globe",
-          value: ev.globe?.region ?? "",
+          value: globeRegion,
           placeholder: "region id, e.g. vihr",
           onchange: (e: Event) => {
-            const region = (e.target as HTMLInputElement).value.trim();
-            this.patch({ globe: region ? { ...ev.globe, region } : undefined });
+            const input = e.target as HTMLInputElement;
+            const region = slug(input.value, 64);
+            if (region || !input.value.trim()) {
+              globeRegion = region;
+              const sel = this.host.view.selection;
+              const cur = sel?.type === "event" ? this.host.getDoc().events.find((x) => x.id === sel.id)?.globe : ev.globe;
+              let globe: TimelineEvent["globe"];
+              if (region) {
+                globe = { ...cur, region };
+              } else if (cur) {
+                const rest = { ...cur };
+                delete rest.region;
+                if (Object.keys(rest).length) globe = rest;
+              }
+              this.patch({ globe });
+            }
+            input.value = globeRegion;
           },
         }),
       ),

@@ -324,3 +324,25 @@ test("with the tracks scrolled down, selecting, moving, resizing and adding stil
   await expect(page.locator("#panel input[name=name]")).toHaveValue(added.name);
   expect(errors).toEqual([]);
 });
+
+test("editing Globe region slugifies input and preserves other globe fields when cleared", async ({ page }) => {
+  const errors = await startEditing(page);
+  const ev = await selectWidest(page);
+  await page.evaluate((id) => {
+    const cur = window.__ft!.getDoc();
+    const events = cur.events.map((e) => (e.id === id ? { ...e, globe: { region: "vihr", lat: 12, lon: 34 } } : e));
+    window.__ft!.editor.commit({ ...cur, events });
+  }, ev.id);
+
+  const globe = page.locator("#panel input[name=globe]");
+  await expect(globe).toHaveValue("vihr");
+  await globe.fill("New Region!");
+  await globe.press("Tab");
+  await expect(globe).toHaveValue("new-region");
+  expect((await currentDoc(page)).events.find((e) => e.id === ev.id)?.globe).toEqual({ region: "new-region", lat: 12, lon: 34 });
+
+  await globe.fill("");
+  await globe.press("Tab");
+  expect((await currentDoc(page)).events.find((e) => e.id === ev.id)?.globe).toEqual({ lat: 12, lon: 34 });
+  expect(errors).toEqual([]);
+});

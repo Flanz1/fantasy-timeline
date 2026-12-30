@@ -149,8 +149,8 @@ export function resolveDoc(doc: TimelineDoc): Resolved {
     earliest = Math.min(earliest, d.start);
     latest = Math.max(latest, d.end ?? d.start);
   }
-  // Point events cover their whole period (a year, say); count its end too.
-  for (const d of datedEvents) if (d.end === undefined) latest = Math.max(latest, spanOf(d.startP).end);
+  // Point events and open-ended eras cover their whole starting period (a year, say); count its end too.
+  for (const d of [...datedEvents, ...datedEras]) if (d.end === undefined) latest = Math.max(latest, spanOf(d.startP).end);
 
   let now = Number.isFinite(latest) ? latest : 0;
   let hasNow = false;

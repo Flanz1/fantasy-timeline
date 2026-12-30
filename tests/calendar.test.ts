@@ -161,6 +161,56 @@ describe("other calendars", () => {
     expect(loop.problems.join(" ")).toMatch(/loop/);
     expect([...loop.cals.keys()]).toEqual(["common"]);
   });
+
+  it("rejects sub-day lunar/observed periods and overly dense observed anchors", () => {
+    const subLunar = buildCalendars([doc.calendars[0], { id: "l", name: "L", kind: "lunar", epoch: "1PA", lunation: 0.5, monthsPerYear: 12 }], "common");
+    expect(subLunar.cals.has("l")).toBe(false);
+    expect(subLunar.problems.join(" ")).toMatch(/at least 1 day/);
+
+    const subObs = buildCalendars([doc.calendars[0], { id: "o", name: "O", kind: "observed", epoch: "1PA", nominalYearDays: 0.5 }], "common");
+    expect(subObs.cals.has("o")).toBe(false);
+    expect(subObs.problems.join(" ")).toMatch(/at least 1 day/);
+
+    const dense = buildCalendars(
+      [
+        doc.calendars[0],
+        { id: "o", name: "O", kind: "observed", epoch: "1PA", yearCount: { zeroYear: true }, nominalYearDays: 100, anchors: [{ year: 1000, at: "2PA" }] },
+      ],
+      "common",
+    );
+    expect(dense.cals.has("o")).toBe(false);
+    expect(dense.problems.join(" ")).toMatch(/fewer than one day per year/);
+  });
+
+  it("rejects out-of-range years and terminates on extreme days", () => {
+    expect(() => day("100000000000000000000PA")).toThrow(/whole number/);
+    expect(() => spanOf(parseDate({ year: 1e20 }, set))).toThrow(/whole number/);
+    expect(() => spanOf(parseDate({ year: Number.MAX_SAFE_INTEGER }, set))).toThrow(/out of range/);
+    expect(() => cal("alder").yearOf(Number.POSITIVE_INFINITY)).toThrow(/out of range/);
+    expect(() => cal("rakhian").yearOf(Number.NaN)).toThrow(/out of range/);
+    expect(Number.isFinite(cal("alder").yearOf(1e18))).toBe(true);
+    expect(Number.isFinite(cal("rakhian").yearOf(1e18))).toBe(true);
+  });
+
+  it("keeps negative multiplier dates distinct from a calendar's after suffix", () => {
+    const s = buildCalendars(
+      [
+        {
+          id: "m",
+          name: "M",
+          kind: "fixed",
+          yearCount: { after: { suffix: "M" } },
+          months: [{ days: 100 }],
+        },
+      ],
+      "m",
+    );
+    const c = s.defaultCal;
+    const before = toDateString(c, c.yearStart(-2_000_000), "year", { defaultCal: c });
+    expect(before).toBe("-2M");
+    expect(spanOf(parseDate(before, s)).start).toBe(c.yearStart(-2_000_000));
+    expect(spanOf(parseDate("500M", s)).start).toBe(c.yearStart(499));
+  });
 });
 
 describe("date strings", () => {

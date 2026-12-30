@@ -244,9 +244,10 @@ describe("the wiki theme", () => {
     const source = { repo: "o/r", path: "p.scss", commit: "a".repeat(40) };
     expect(parseCss(renderCss(TODAY, source))).toEqual(TODAY);
     expect(parseModule(renderModule(TODAY, source))).toEqual(TODAY);
-    // A stylesheet whose light rules disagree, or that lacks a token, is not read as a theme.
+    // A stylesheet whose light rules disagree, that lacks a token, or has an unclosed block is not read as a theme.
     expect(parseCss(renderCss(TODAY, source).replace(/(data-wge-theme="auto"\] \{ --wge-bg: )#fffaf3/, "$1#000000"))).toBeNull();
     expect(parseCss(generated.replace(/--wge-on-accent: #[0-9a-f]{6}; \}\n:root\[data/, "}\n:root[data"))).toBeNull();
+    expect(parseCss(renderCss(TODAY, source).replaceAll("}", ""))).toBeNull();
     expect(themeDiff(TODAY, TODAY)).toEqual([]);
     expect(themeDiff(TODAY, { ...TODAY, dark: { ...TODAY.dark, accent: "#123456" } })).toEqual(["| dark | accent | `#e6aaa8` | `#123456` |"]);
   });

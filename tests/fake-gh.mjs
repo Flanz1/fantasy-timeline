@@ -15,7 +15,7 @@ export function runWithFakeGh(script, env, openIssue) {
     const log = path.join(dir, "calls");
     fs.writeFileSync(path.join(dir, "gh"), `#!/bin/sh\necho "$*" >> "${log}"\nif [ "$1 $2" = "issue list" ]; then echo "${openIssue}"; fi\n`, { mode: 0o755 });
     fs.writeFileSync(path.join(dir, "body.md"), "body\n");
-    execFileSync("bash", ["-e", "-o", "pipefail", "-c", script], { cwd: dir, env: { PATH: `${dir}:${process.env.PATH}`, ...env } });
+    execFileSync("bash", ["--noprofile", "--norc", "-e", "-o", "pipefail", "-c", script], { cwd: dir, env: { PATH: `${dir}:${process.env.PATH}`, ...env } });
     return fs.existsSync(log) ? fs.readFileSync(log, "utf8").trim().split("\n").slice(1) : [];
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

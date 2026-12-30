@@ -95,6 +95,16 @@ describe("globeUrl year", () => {
     expect(make(undefined, GLOBE_MAX_YEAR, "before").searchParams.get("year")).toBe("-1000000");
     expect(make(undefined, GLOBE_MAX_YEAR + 1, "before").searchParams.has("year")).toBe(false);
   });
+  it("uses astronomical numbering only when the calendar has no year zero", () => {
+    const astro = (zeroYear: boolean) => {
+      const c = { zeroYear, yearOf: () => -1, yearNumber: () => ({ n: 1, side: "before" as const }) };
+      const r = { doc: { integrations: { globe: { baseUrl: "https://globe.example.com/v/x/", year: { before: "astronomical" } } } }, set: { cals: new Map(), defaultCal: c } };
+      const e = { start: 0, ev: { globe: { region: "r1" } } };
+      return new URL(globeUrl(r as never, e as never)!).searchParams.get("year");
+    };
+    expect(astro(false)).toBe("0");
+    expect(astro(true)).toBe("-1");
+  });
 });
 
 describe("theme forwarding", () => {

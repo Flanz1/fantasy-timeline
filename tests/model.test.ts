@@ -65,6 +65,15 @@ describe("era overlap boundaries", () => {
   it("flags spans that share one day", () => {
     expect(warnings(base({ eras: [era("a", "1", "10"), era("b", "10", "20")] })).map((i) => i.id)).toEqual(["b"]);
   });
+  it("counts an open-ended era's full starting period in extent and default now", () => {
+    const r = resolveDoc(base({ eras: [era("open", "20")] }));
+    expect(r.eras[0].end).toBe(20 * 360 - 1);
+    expect(r.now).toBe(20 * 360 - 1);
+    expect(r.extent.max).toBe(20 * 360 - 1);
+    const afterNow = resolveDoc(base({ now: "10", eras: [era("future", "20")] }));
+    expect(afterNow.eras[0].end).toBe(20 * 360 - 1);
+    expect(afterNow.extent.max).toBe(20 * 360 - 1);
+  });
 });
 
 describe("no usable calendar", () => {

@@ -137,7 +137,7 @@ export function globeUrl(r: Resolved, e: REvent): string | null {
   if (year === undefined) {
     const cal = r.set.cals.get(g.year?.calendar ?? "") ?? r.set.defaultCal;
     const { n, side } = cal.yearNumber(cal.yearOf(e.start));
-    year = side === "after" ? n : g.year?.before === "astronomical" ? 1 - n : -n;
+    year = side === "after" ? n : g.year?.before === "astronomical" && !cal.zeroYear ? 1 - n : -n;
   }
   // The globe ignores years beyond this, so none is sent rather than a value it would drop.
   // A year already in the base address is dropped too.
