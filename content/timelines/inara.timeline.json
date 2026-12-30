@@ -17460,6 +17460,15 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Othir Nations/Ballina"
     },
     {
+      "id": "the-dominion-of-ballina-is-revived-under-the-protection-of",
+      "name": "The Dominion of Ballina is revived under the protection of Cimfon and Lissvalley, laying the foundation of the later Visian League",
+      "start": "830PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Othir Nations/Ballina"
+    },
+    {
       "id": "free-city-of-korwyn",
       "name": "Free City of Korwyn",
       "start": "713PA",
@@ -20059,6 +20068,17 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Gisvale"
     },
     {
+      "id": "siege-of-trinfurt",
+      "name": "Siege of Trinfurt: Count Taddeus von Dall besieges the royal garrison for six years until the city is stormed",
+      "start": "780PA",
+      "end": "786PA",
+      "parent": "twins-war",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Trinfurt"
+    },
+    {
       "id": "death-of-ras-orian-i-of-vihr-miskomir-iv-becomes-ras",
       "name": "Death of Ras Orian I of Vihr, Miskomir IV becomes Ras",
       "start": "786PA",
@@ -20626,6 +20646,24 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Zeeport"
+    },
+    {
+      "id": "the-eastgate-of-korsfall-is-renamed-the-martensgate",
+      "name": "The Eastgate of Korsfall is renamed the Martensgate",
+      "start": "789PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Korsfall"
+    },
+    {
+      "id": "death-of-gildher-iii-arngil-i-becomes-king-of-meadrath",
+      "name": "Death of Gildher III, his son Arngil I becomes King of Meadrath",
+      "start": "801PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gildher III"
     },
     {
       "id": "ligoggia",
@@ -27588,6 +27626,15 @@
       "wiki": "Religions/Gethric Faith/Diarism"
     },
     {
+      "id": "irina-von-kirl-foils-the-wizard-ikas-the-mindbender-at",
+      "name": "Irina von Kirl of the Order of the Iron Tower foils the wizard Ikas the Mindbender in his attempt on the Archduke of Gisvale at Giselstatt",
+      "start": "894PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Relics & Artifacts/Plate of Muxul"
+    },
+    {
       "id": "war-between-ravland-and-erlmondy",
       "name": "Visian War",
       "start": "894PA",
@@ -28943,7 +28990,7 @@
     },
     {
       "id": "following-an-assassination-attempt-perrin-diar-is",
-      "name": "Following an assassination attempt, Perrin Diar is granted protection by the Lord of Ballina",
+      "name": "Following an assassination attempt, Perrin Diar is granted protection by Kyan Treffyn Effel of Ballina",
       "start": "912PA",
       "track": "ilrakhan",
       "category": "politics",
