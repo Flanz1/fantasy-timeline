@@ -13,6 +13,7 @@ import { sessionStore, startSignIn, takeFragment } from "./api/session";
 import { parseDate, spanOf } from "./core/calendar";
 import { filterFromLists } from "./core/filter";
 import { resolveDoc } from "./core/model";
+import { SLUG } from "./core/paths";
 import { tryStorage } from "./core/storage";
 import type { TimelineDoc } from "./core/types";
 import { Editor } from "./edit/editor";
@@ -287,7 +288,15 @@ $<HTMLInputElement>("file").onchange = async (e) => {
   if (!file) return;
   try {
     const next = JSON.parse(await file.text()) as TimelineDoc;
-    if (!next || !Array.isArray(next.calendars) || !Array.isArray(next.events)) throw new Error("It has no calendars or events.");
+    if (!next || typeof next !== "object" || !Array.isArray(next.calendars) || !Array.isArray(next.events)) {
+      throw new Error("It has no calendars or events.");
+    }
+    if (typeof next.id !== "string" || !SLUG.test(next.id)) {
+      throw new Error("It needs an id made of lowercase letters, digits and hyphens.");
+    }
+    if (typeof next.title !== "string" || !next.title.trim()) {
+      throw new Error("It has no title.");
+    }
     const resolved = resolveDoc(next);
     if (!resolved.usable) throw new Error(resolved.issues[0]?.message ?? "It has no usable calendar.");
     $("banner").hidden = true;
@@ -408,6 +417,7 @@ async function saveToSite(over = false): Promise<void> {
     clearDraft(docState.pageId);
     if (sent.id !== docState.pageId) {
       // An imported timeline with another id was saved as its own timeline: this page is now that one.
+      clearDraft(sent.id);
       docState.switchPage(sent.id);
       history.replaceState(null, "", `${location.pathname}?t=${encodeURIComponent(docState.pageId)}`);
     }

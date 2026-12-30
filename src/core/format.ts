@@ -80,7 +80,10 @@ export function toDateString(
   const suffix = side === "after" ? cal.after : cal.before;
   let s = opts.circa ? "~" : "";
   if (side === "before" && !suffix) s += "-";
-  s += bigNumber(n);
+  const abbrev = bigNumber(n);
+  const mult = /[kM]$/.exec(abbrev)?.[0];
+  // Avoid emitting "2M" without an after suffix when the calendar has "M" as a suffix (it would parse as that suffix).
+  s += mult && !suffix && side === "after" && cal.hasSuffix(mult) ? String(n) : abbrev;
   if (precision !== "year" && parts.month) {
     s += `-${parts.month.id ?? parts.month.index + 1}`;
     if (precision === "day") s += `-${parts.dayOfMonth}`;

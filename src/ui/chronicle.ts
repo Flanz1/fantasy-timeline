@@ -450,7 +450,9 @@ export function wireChronicle(root: HTMLElement, host: ChronicleHost): Chronicle
     if (e.target instanceof HTMLButtonElement && e.target.classList.contains("fc-row")) setStop(e.target);
   });
   root.addEventListener("keydown", (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || !(e.target instanceof Element)) return;
+    // AltGr (Ctrl+Alt on Windows) and Option (Alt on macOS) type [ and ] on European keyboards.
+    const typed = e.altKey && !e.metaKey && (e.key === "[" || e.key === "]");
+    if (((e.altKey || e.ctrlKey || e.metaKey) && !typed) || !(e.target instanceof Element)) return;
     // [ and ] step through the rows as they do through the events of the timeline.
     if (e.key === "[" || e.key === "]") {
       if (!rows.length) return;

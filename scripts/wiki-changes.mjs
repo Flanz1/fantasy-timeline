@@ -100,7 +100,12 @@ async function main(args) {
   if (!queue) return console.log("No queued notes in those files.");
   const [base] = await get(`commits?sha=main&until=${queue.since}&per_page=1`);
   if (!base) throw new Error(`The wiki has no commit before ${queue.since}`);
-  const head = until ? (await get(`commits?sha=main&until=${until}&per_page=1`))[0].sha : "main";
+  let head = "main";
+  if (until) {
+    const [tip] = await get(`commits?sha=main&until=${until}&per_page=1`);
+    if (!tip) throw new Error(`The wiki has no commit before ${until}`);
+    head = tip.sha;
+  }
   const { files = [] } = await get(`compare/${base.sha}...${head}`);
   const notes = files.filter((f) => f.filename.endsWith(".md") && !SKIP.has(noteOf(f.filename)));
 

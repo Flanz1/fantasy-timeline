@@ -161,6 +161,149 @@ describe("other calendars", () => {
     expect(loop.problems.join(" ")).toMatch(/loop/);
     expect([...loop.cals.keys()]).toEqual(["common"]);
   });
+
+  it("rejects sub-day lunar/observed periods and overly dense observed anchors", () => {
+    const subLunar = buildCalendars([doc.calendars[0], { id: "l", name: "L", kind: "lunar", epoch: "1PA", lunation: 0.5, monthsPerYear: 12 }], "common");
+    expect(subLunar.cals.has("l")).toBe(false);
+    expect(subLunar.problems.join(" ")).toMatch(/at least 1 day/);
+
+    const subObs = buildCalendars([doc.calendars[0], { id: "o", name: "O", kind: "observed", epoch: "1PA", nominalYearDays: 0.5 }], "common");
+    expect(subObs.cals.has("o")).toBe(false);
+    expect(subObs.problems.join(" ")).toMatch(/at least 1 day/);
+
+    const dense = buildCalendars(
+      [
+        doc.calendars[0],
+        { id: "o", name: "O", kind: "observed", epoch: "1PA", yearCount: { zeroYear: true }, nominalYearDays: 100, anchors: [{ year: 1000, at: "2PA" }] },
+      ],
+      "common",
+    );
+    expect(dense.cals.has("o")).toBe(false);
+    expect(dense.problems.join(" ")).toMatch(/fewer than one day per year/);
+  });
+
+  it("rejects out-of-range years and terminates on extreme days", () => {
+    expect(() => day("100000000000000000000PA")).toThrow(/whole number/);
+    expect(() => spanOf(parseDate({ year: 1e20 }, set))).toThrow(/whole number/);
+    expect(() => spanOf(parseDate({ year: Number.MAX_SAFE_INTEGER }, set))).toThrow(/out of range/);
+    expect(() => cal("alder").yearOf(Number.POSITIVE_INFINITY)).toThrow(/out of range/);
+    expect(() => cal("rakhian").yearOf(Number.NaN)).toThrow(/out of range/);
+    expect(Number.isFinite(cal("alder").yearOf(1e18))).toBe(true);
+    expect(Number.isFinite(cal("rakhian").yearOf(1e18))).toBe(true);
+  });
+
+  it("keeps negative multiplier dates distinct from a calendar's after suffix", () => {
+    const s = buildCalendars(
+      [
+        {
+          id: "m",
+          name: "M",
+          kind: "fixed",
+          yearCount: { after: { suffix: "M" } },
+          months: [{ days: 100 }],
+        },
+      ],
+      "m",
+    );
+    const c = s.defaultCal;
+    const before = toDateString(c, c.yearStart(-2_000_000), "year", { defaultCal: c });
+    expect(before).toBe("-2M");
+    expect(spanOf(parseDate(before, s)).start).toBe(c.yearStart(-2_000_000));
+    expect(spanOf(parseDate("500M", s)).start).toBe(c.yearStart(499));
+
+    const sb = buildCalendars(
+      [
+        {
+          id: "mb",
+          name: "MB",
+          kind: "fixed",
+          yearCount: { before: { suffix: "M" } },
+          months: [{ days: 100 }],
+        },
+      ],
+      "mb",
+    );
+    const cb = sb.defaultCal;
+    const after = toDateString(cb, cb.yearStart(1_999_999), "year", { defaultCal: cb });
+    expect(after).toBe("2000000");
+    expect(spanOf(parseDate(after, sb)).start).toBe(cb.yearStart(1_999_999));
+  });
+
+  it("rejects invalid fixed month counts, days, leap days, and cycle overflow", () => {
+    const check = (calDef: Calendar) => buildCalendars([doc.calendars[0], calDef], "common");
+    expect(check({ id: "z", name: "Z", kind: "fixed", epoch: "1PA", months: [{ days: 0 }] }).cals.has("z")).toBe(false);
+    expect(check({ id: "f", name: "F", kind: "fixed", epoch: "1PA", months: [{ days: 10.5 }] }).cals.has("f")).toBe(false);
+    expect(check({ id: "r0", name: "R0", kind: "fixed", epoch: "1PA", months: [{ days: 10, repeat: 0 }] }).cals.has("r0")).toBe(false);
+    expect(check({ id: "huge", name: "Huge", kind: "fixed", epoch: "1PA", months: [{ days: 10, repeat: 1e9 }] }).cals.has("huge")).toBe(false);
+    expect(
+      check({ id: "neg", name: "Neg", kind: "fixed", epoch: "1PA", months: [{ days: 10 }], leap: [{ month: 1, days: -10, rule: "2" }] }).cals.has("neg"),
+    ).toBe(false);
+    expect(
+      check({
+        id: "ovf",
+        name: "Ovf",
+        kind: "fixed",
+        epoch: "1PA",
+        months: [{ days: Number.MAX_SAFE_INTEGER }, { days: 1 }],
+      }).cals.has("ovf"),
+    ).toBe(false);
+  });
+
+  it("rejects observed anchors with both negative year and suffix or conflicting epoch year", () => {
+    const negSuffix = buildCalendars(
+      [
+        doc.calendars[0],
+        {
+          id: "o",
+          name: "O",
+          kind: "observed",
+          epoch: "1PA",
+          yearCount: { after: { suffix: "A" } },
+          nominalYearDays: 100,
+          anchors: [{ year: -5, suffix: "A", at: "10PA" }],
+        },
+      ],
+      "common",
+    );
+    expect(negSuffix.cals.has("o")).toBe(false);
+    expect(negSuffix.problems.join(" ")).toMatch(/both a negative year and a suffix/);
+
+    const conflict = buildCalendars(
+      [
+        doc.calendars[0],
+        {
+          id: "o",
+          name: "O",
+          kind: "observed",
+          epoch: "1PA",
+          yearCount: { zeroYear: true },
+          nominalYearDays: 100,
+          anchors: [{ year: 0, at: "2PA" }],
+        },
+      ],
+      "common",
+    );
+    expect(conflict.cals.has("o")).toBe(false);
+    expect(conflict.problems.join(" ")).toMatch(/epoch year to a different day/);
+
+    const matching = buildCalendars(
+      [
+        doc.calendars[0],
+        {
+          id: "o",
+          name: "O",
+          kind: "observed",
+          epoch: "1PA",
+          yearCount: { zeroYear: true },
+          nominalYearDays: 100,
+          anchors: [{ year: 0, at: "1PA" }],
+        },
+      ],
+      "common",
+    );
+    expect(matching.cals.has("o")).toBe(true);
+    expect(matching.problems).toEqual([]);
+  });
 });
 
 describe("date strings", () => {

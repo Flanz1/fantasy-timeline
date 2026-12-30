@@ -47,6 +47,7 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
  * too). The timeline API refuses to save anything near this long: see MAX_LEAP_YEARS in worker/src/check.ts.
  */
 const MAX_LEAP_CYCLE = 1_000_000;
+const MAX_FIXED_MONTHS = 10_000;
 
 /** The parts of a leap rule: "4,!100,400" is 4 on, 100 off, 400 on. A part that isn't a whole number gives NaN. */
 export function leapTokens(rule: string): { n: number; off: boolean }[] {
@@ -114,7 +115,16 @@ export class CalendarRt {
 
     if (def.kind === "fixed") {
       for (const m of def.months ?? []) {
+        if (!Number.isSafeInteger(m.days) || m.days < 1) {
+          throw new DateError(`Calendar "${def.id}": every month must have at least 1 whole day.`);
+        }
         const n = m.repeat ?? 1;
+        if (!Number.isSafeInteger(n) || n < 1) {
+          throw new DateError(`Calendar "${def.id}": month repeat must be a positive whole number.`);
+        }
+        if (this.baseMonths.length + n > MAX_FIXED_MONTHS) {
+          throw new DateError(`Calendar "${def.id}" has too many months (at most ${MAX_FIXED_MONTHS}).`);
+        }
         for (let i = 0; i < n; i++) {
           this.baseMonths.push({
             id: n === 1 ? m.id : undefined,
@@ -127,6 +137,9 @@ export class CalendarRt {
       if (!this.baseMonths.length) throw new DateError(`Calendar "${def.id}" has no months.`);
       for (const rule of def.leap ?? []) {
         const month = this.monthIndexByToken(String(rule.month));
+        if (!Number.isSafeInteger(rule.days) || rule.days < 1) {
+          throw new DateError(`Calendar "${def.id}": leap days must be a positive whole number.`);
+        }
         const tokens = leapTokens(rule.rule);
         if (tokens.some((t) => !Number.isInteger(t.n) || t.n < 1)) {
           throw new DateError(`Calendar "${def.id}": leap rule "${rule.rule}" is not valid.`);
@@ -142,16 +155,21 @@ export class CalendarRt {
         this.prefix[y] = total;
         total += this.fixedYearLength(y);
       }
+      if (!Number.isSafeInteger(total) || total < 1) {
+        throw new DateError(`Calendar "${def.id}": leap cycle length is out of range.`);
+      }
       this.cycleDays = total;
     } else if (def.kind === "lunar") {
       this.lunation = def.lunation ?? 0;
       this.mpy = def.monthsPerYear ?? 0;
-      if (!(this.lunation > 0) || !(this.mpy >= 1)) {
-        throw new DateError(`Calendar "${def.id}" needs a lunation and months per year.`);
+      if (!Number.isFinite(this.lunation) || !(this.lunation >= 1) || !Number.isSafeInteger(this.mpy) || !(this.mpy >= 1)) {
+        throw new DateError(`Calendar "${def.id}" needs a lunation of at least 1 day and months per year.`);
       }
     } else {
       this.nominal = def.nominalYearDays ?? 0;
-      if (!(this.nominal > 0)) throw new DateError(`Calendar "${def.id}" needs a nominal year length.`);
+      if (!Number.isFinite(this.nominal) || !(this.nominal >= 1)) {
+        throw new DateError(`Calendar "${def.id}" needs a nominal year length of at least 1 day.`);
+      }
     }
   }
 
@@ -169,7 +187,7 @@ export class CalendarRt {
   }
 
   yearIndex(n: number, side: "before" | "after"): number {
-    if (!Number.isInteger(n) || n < 0) throw new DateError(`"${n}" is not a whole year.`);
+    if (!Number.isSafeInteger(n) || n < 0) throw new DateError(`"${n}" is not a whole year.`);
     if (side === "after") {
       if (!this.zeroYear && n < 1) throw new DateError(`The ${this.def.name} has no year 0.`);
       return this.zeroYear ? n : n - 1;
@@ -217,9 +235,16 @@ export class CalendarRt {
   }
 
   private lunarMonthOf(day: number): number {
+    if (!Number.isFinite(day)) throw new DateError("Date is out of range.");
     let m = Math.floor((day - this.zero) / this.lunation);
-    while (this.lunarMonthStart(m + 1) <= day) m++;
-    while (this.lunarMonthStart(m) > day) m--;
+    while (this.lunarMonthStart(m + 1) <= day) {
+      if (m + 1 === m) break;
+      m++;
+    }
+    while (this.lunarMonthStart(m) > day) {
+      if (m - 1 === m) break;
+      m--;
+    }
     return m;
   }
 
@@ -258,21 +283,27 @@ export class CalendarRt {
       return c * this.cycle + lo;
     }
     if (this.kind === "lunar") return floorDiv(this.lunarMonthOf(day), this.mpy);
+    if (!Number.isFinite(day)) throw new DateError("Date is out of range.");
     // observed: yearStart is monotonic, so bracket and bisect.
     let lo = Math.floor((day - this.zero) / this.nominal);
     let hi = lo + 1;
     let step = 1;
     while (this.yearStart(lo) > day) {
-      lo -= step;
+      const next = lo - step;
+      if (!Number.isFinite(next) || next >= lo) break;
+      lo = next;
       step *= 2;
     }
     step = 1;
     while (this.yearStart(hi) <= day) {
-      hi += step;
+      const next = hi + step;
+      if (!Number.isFinite(next) || next <= hi) break;
+      hi = next;
       step *= 2;
     }
     while (hi - lo > 1) {
-      const mid = Math.floor((lo + hi) / 2);
+      const mid = Math.floor(lo + (hi - lo) / 2);
+      if (mid <= lo || mid >= hi) break;
       if (this.yearStart(mid) <= day) lo = mid;
       else hi = mid;
     }
@@ -439,17 +470,26 @@ function settleCalendar(cal: CalendarRt, set: CalendarSet, visiting: Set<string>
     if (cal.kind === "observed") {
       const points = [{ y: 0, day: cal.zero }];
       for (const a of cal.def.anchors ?? []) {
+        if (a.year < 0 && a.suffix) throw new DateError(`Calendar "${cal.id}": anchor uses both a negative year and a suffix.`);
         const side = a.suffix ? cal.sideOfSuffix(a.suffix) : a.year < 0 ? "before" : "after";
         const y = cal.yearIndex(Math.abs(a.year), side);
         const at = parseDate(a.at, set);
         if (at.cal === cal) throw new DateError(`An anchor of "${cal.id}" must be dated in another calendar.`);
         settleCalendar(at.cal, set, visiting);
-        if (y !== 0) points.push({ y, day: spanOf(at).start });
+        const day = spanOf(at).start;
+        if (y === 0) {
+          if (day !== cal.zero) throw new DateError(`Calendar "${cal.id}" anchors its epoch year to a different day.`);
+        } else {
+          points.push({ y, day });
+        }
       }
       points.sort((p, q) => p.y - q.y);
       for (let i = 1; i < points.length; i++) {
         if (points[i].y === points[i - 1].y) throw new DateError(`Calendar "${cal.id}" anchors the same year twice.`);
         if (points[i].day <= points[i - 1].day) throw new DateError(`Calendar "${cal.id}": anchors must run forward in time.`);
+        if (points[i].day - points[i - 1].day < points[i].y - points[i - 1].y) {
+          throw new DateError(`Calendar "${cal.id}": anchors leave fewer than one day per year.`);
+        }
       }
       cal.anchorPoints = points;
     }
@@ -461,7 +501,7 @@ function settleCalendar(cal: CalendarRt, set: CalendarSet, visiting: Set<string>
 
 // ---- parsing ----------------------------------------------------------------
 
-const DATE_RE = /^(~)?(-)?(\d+(?:\.\d+)?)([kM])?(?:-([a-z0-9]+)(?:-(\d+))?)? ?([A-Za-z]*)(?:@([a-z0-9][a-z0-9-]*))?$/;
+const DATE_RE = /^(~)?(-)?(\d+(?:\.\d+)?)([kM])?(?:-([a-z0-9]+)(?:-(\d+))?)?( )?([A-Za-z]*)(?:@([a-z0-9][a-z0-9-]*))?$/;
 
 function calendarOf(set: CalendarSet, id: string | undefined): CalendarRt {
   if (!id) return set.defaultCal;
@@ -478,18 +518,18 @@ export function parseDate(value: DateValue, set: CalendarSet): ParsedDate {
 function parseDateString(text: string, set: CalendarSet): ParsedDate {
   const m = DATE_RE.exec(text.trim());
   if (!m) throw new DateError(`"${text}" is not a date. Write it like 903PA, ~2.8M BA or 927-3-14PA.`);
-  const [, circa, neg, digits, multRaw, monthTok, dayTok, suffixRaw, calId] = m;
+  const [, circa, neg, digits, multRaw, monthTok, dayTok, space, suffixRaw, calId] = m;
   const cal = calendarOf(set, calId);
   let mult = multRaw;
   let suffix = suffixRaw;
-  // "500ME" in a calendar whose suffix is ME: the M belongs to the suffix.
-  if (mult && !cal.hasSuffix(suffix) && cal.hasSuffix(mult + suffix)) {
+  // "500ME" in a calendar whose suffix is ME: the M belongs to the suffix (never across a minus sign, month, or space).
+  if (mult && !neg && !monthTok && !space && !cal.hasSuffix(suffix) && cal.hasSuffix(mult + suffix)) {
     suffix = mult + suffix;
     mult = "";
   }
   const scaled = Number(digits) * (mult === "M" ? 1_000_000 : mult === "k" ? 1_000 : 1);
   const n = Math.round(scaled);
-  if (Math.abs(n - scaled) > 1e-6) throw new DateError(`"${text}": the year must be a whole number.`);
+  if (!Number.isSafeInteger(n) || Math.abs(n - scaled) > 1e-6) throw new DateError(`"${text}": the year must be a whole number.`);
   if (neg && suffix) throw new DateError(`"${text}": use either a minus sign or a suffix, not both.`);
   const side = suffix ? cal.sideOfSuffix(suffix) : neg ? "before" : "after";
   const y = cal.yearIndex(n, side);
@@ -501,7 +541,7 @@ function parseDateObject(o: DateObject, set: CalendarSet): ParsedDate {
   if (o.year < 0 && o.suffix) throw new DateError("Use either a negative year or a suffix, not both.");
   const side = o.suffix ? cal.sideOfSuffix(o.suffix) : o.year < 0 ? "before" : "after";
   const n = Math.abs(o.year);
-  if (!Number.isInteger(n)) throw new DateError("The year must be a whole number.");
+  if (!Number.isSafeInteger(n)) throw new DateError("The year must be a whole number.");
   return finishParse(cal, cal.yearIndex(n, side), o.month, o.day, o.circa ?? false, o.label);
 }
 
@@ -516,7 +556,7 @@ function finishParse(
   if (monthTok === undefined) return { cal, y, circa, label, precision: "year" };
   const month = cal.monthIndex(monthTok);
   if (day === undefined) return { cal, y, month, circa, label, precision: "month" };
-  if (!Number.isInteger(day) || day < 1) throw new DateError(`Day ${day} does not exist.`);
+  if (!Number.isSafeInteger(day) || day < 1) throw new DateError(`Day ${day} does not exist.`);
   return { cal, y, month, day, circa, label, precision: "day" };
 }
 
@@ -526,10 +566,17 @@ export function spanOf(p: ParsedDate): DaySpan {
   if (!cal.placed) throw new DateError(`Calendar "${cal.id}" could not be placed in time.`);
   const approx = p.circa || cal.approx || !cal.isAnchored(p.y);
   const ys = cal.yearStart(p.y);
-  if (p.month === undefined) return { start: ys, end: cal.yearStart(p.y + 1) - 1, approx };
+  if (!Number.isSafeInteger(ys)) throw new DateError("Date is out of range.");
+  if (p.month === undefined) {
+    const next = cal.yearStart(p.y + 1);
+    if (!Number.isSafeInteger(next) || next <= ys) throw new DateError("Date is out of range.");
+    return { start: ys, end: next - 1, approx };
+  }
   const m = cal.monthsIn(p.y)[p.month];
   const ms = ys + m.start;
-  if (p.day === undefined) return { start: ms, end: ms + m.days - 1, approx };
+  const me = ms + m.days - 1;
+  if (!Number.isSafeInteger(ms) || !Number.isSafeInteger(me) || m.days < 1) throw new DateError("Date is out of range.");
+  if (p.day === undefined) return { start: ms, end: me, approx };
   if (p.day > m.days) throw new DateError(`${m.name} has ${m.days} days; there is no day ${p.day}.`);
   const d = ms + p.day - 1;
   return { start: d, end: d, approx };

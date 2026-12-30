@@ -210,6 +210,11 @@ test("the list is one Tab stop: the arrow keys move through its rows, Enter open
   await page.keyboard.press("[");
   await expect(openItem(page)).toHaveAttribute("data-id", ids[at]);
   expect(await selection(page)).toEqual({ type: "event", id: ids[at] });
+  // AltGr (Ctrl+Alt) and Option (Alt) also type [ and ] on European keyboards.
+  await page.locator(`.fc-item[data-id="${ids[at]}"] > .fc-row`).dispatchEvent("keydown", { key: "]", altKey: true, ctrlKey: true, bubbles: true });
+  await expect(openItem(page)).toHaveAttribute("data-id", ids[at + 1]);
+  await page.locator(`.fc-item[data-id="${ids[at + 1]}"] > .fc-row`).dispatchEvent("keydown", { key: "[", altKey: true, bubbles: true });
+  await expect(openItem(page)).toHaveAttribute("data-id", ids[at]);
 
   // Escape closes the open row, from inside its details too, and the focus is on the row.
   await openItem(page).getByRole("button", { name: "Show on timeline" }).focus();

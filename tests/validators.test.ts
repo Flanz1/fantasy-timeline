@@ -36,5 +36,10 @@ describe("worker/src/generated/validators.js", () => {
   it("refuses what the schemas refuse", () => {
     expect(validateTimeline({ ...sample, id: "Not A Slug" })).toBe(false);
     expect(validateAccess({ users: [{ id: 1, login: "ann", permissions: ["everything"] }] })).toBe(false);
+    const withCal = (cal: Record<string, unknown>) => ({ ...sample, calendars: [sample.calendars[0], cal] });
+    expect(validateTimeline(withCal({ id: "l", name: "L", kind: "lunar", epoch: "1PA", lunation: 0.5, monthsPerYear: 12 }))).toBe(false);
+    expect(validateTimeline(withCal({ id: "l", name: "L", kind: "lunar", epoch: "1PA", lunation: 1, monthsPerYear: 12 }))).toBe(true);
+    expect(validateTimeline(withCal({ id: "o", name: "O", kind: "observed", epoch: "1PA", nominalYearDays: 0.5 }))).toBe(false);
+    expect(validateTimeline(withCal({ id: "o", name: "O", kind: "observed", epoch: "1PA", nominalYearDays: 1 }))).toBe(true);
   });
 });

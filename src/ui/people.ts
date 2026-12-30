@@ -160,13 +160,21 @@ export function peopleDialog(api: Api, me: Me, onSignedOut: () => void): void {
                     {
                       type: "button",
                       class: "text",
-                      onclick: async () => {
+                      onclick: async (e: Event) => {
+                        if (busy) return;
+                        const btn = e.currentTarget as HTMLButtonElement;
+                        busy = true;
+                        btn.disabled = true;
+                        error.textContent = "";
                         try {
                           await api.dismissWaiting(w.id);
                           waiting = waiting.filter((x) => x !== w);
                           render();
-                        } catch (e) {
-                          fail(e);
+                        } catch (err) {
+                          fail(err);
+                        } finally {
+                          busy = false;
+                          btn.disabled = false;
                         }
                       },
                     },

@@ -193,7 +193,7 @@ export function syncOverlay(this: TimelineView): void {
           els.groups.set(g.key, b);
           els.root.append(b);
         }
-        const shown = `${g.key}|${g.text}|${g.start}|${g.end}`;
+        const shown = `${g.key}|${g.text}|${g.start}|${g.end}|${lane.name}|${cal.id}`;
         if (b.dataset.key !== shown) {
           b.dataset.key = shown;
           b.textContent = g.text;

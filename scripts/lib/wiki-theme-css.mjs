@@ -34,7 +34,9 @@ export function renderCss(theme, { repo, path, commit }) {
 function rule(text, selector) {
   const at = text.indexOf(`${selector} {`);
   if (at < 0) return null;
-  const body = text.slice(at, text.indexOf("}", at));
+  const end = text.indexOf("}", at);
+  if (end < 0) return null;
+  const body = text.slice(at, end);
   const get = (name) => new RegExp(`${name}:\\s*(#[0-9a-f]{6});`).exec(body)?.[1];
   const c = { panel: get("--wge-bg"), text: get("--wge-on"), accent: get("--wge-accent"), onAccent: get("--wge-on-accent") };
   return Object.values(c).every(Boolean) ? c : null;
