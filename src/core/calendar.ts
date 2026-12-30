@@ -47,6 +47,7 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
  * too). The timeline API refuses to save anything near this long: see MAX_LEAP_YEARS in worker/src/check.ts.
  */
 const MAX_LEAP_CYCLE = 1_000_000;
+const MAX_FIXED_MONTHS = 10_000;
 
 /** The parts of a leap rule: "4,!100,400" is 4 on, 100 off, 400 on. A part that isn't a whole number gives NaN. */
 export function leapTokens(rule: string): { n: number; off: boolean }[] {
@@ -114,7 +115,16 @@ export class CalendarRt {
 
     if (def.kind === "fixed") {
       for (const m of def.months ?? []) {
+        if (!Number.isSafeInteger(m.days) || m.days < 1) {
+          throw new DateError(`Calendar "${def.id}": every month must have at least 1 whole day.`);
+        }
         const n = m.repeat ?? 1;
+        if (!Number.isSafeInteger(n) || n < 1) {
+          throw new DateError(`Calendar "${def.id}": month repeat must be a positive whole number.`);
+        }
+        if (this.baseMonths.length + n > MAX_FIXED_MONTHS) {
+          throw new DateError(`Calendar "${def.id}" has too many months (at most ${MAX_FIXED_MONTHS}).`);
+        }
         for (let i = 0; i < n; i++) {
           this.baseMonths.push({
             id: n === 1 ? m.id : undefined,
@@ -127,6 +137,9 @@ export class CalendarRt {
       if (!this.baseMonths.length) throw new DateError(`Calendar "${def.id}" has no months.`);
       for (const rule of def.leap ?? []) {
         const month = this.monthIndexByToken(String(rule.month));
+        if (!Number.isSafeInteger(rule.days) || rule.days < 1) {
+          throw new DateError(`Calendar "${def.id}": leap days must be a positive whole number.`);
+        }
         const tokens = leapTokens(rule.rule);
         if (tokens.some((t) => !Number.isInteger(t.n) || t.n < 1)) {
           throw new DateError(`Calendar "${def.id}": leap rule "${rule.rule}" is not valid.`);
@@ -141,6 +154,9 @@ export class CalendarRt {
       for (let y = 0; y < this.cycle; y++) {
         this.prefix[y] = total;
         total += this.fixedYearLength(y);
+      }
+      if (!Number.isSafeInteger(total) || total < 1) {
+        throw new DateError(`Calendar "${def.id}": leap cycle length is out of range.`);
       }
       this.cycleDays = total;
     } else if (def.kind === "lunar") {
@@ -454,12 +470,18 @@ function settleCalendar(cal: CalendarRt, set: CalendarSet, visiting: Set<string>
     if (cal.kind === "observed") {
       const points = [{ y: 0, day: cal.zero }];
       for (const a of cal.def.anchors ?? []) {
+        if (a.year < 0 && a.suffix) throw new DateError(`Calendar "${cal.id}": anchor uses both a negative year and a suffix.`);
         const side = a.suffix ? cal.sideOfSuffix(a.suffix) : a.year < 0 ? "before" : "after";
         const y = cal.yearIndex(Math.abs(a.year), side);
         const at = parseDate(a.at, set);
         if (at.cal === cal) throw new DateError(`An anchor of "${cal.id}" must be dated in another calendar.`);
         settleCalendar(at.cal, set, visiting);
-        if (y !== 0) points.push({ y, day: spanOf(at).start });
+        const day = spanOf(at).start;
+        if (y === 0) {
+          if (day !== cal.zero) throw new DateError(`Calendar "${cal.id}" anchors its epoch year to a different day.`);
+        } else {
+          points.push({ y, day });
+        }
       }
       points.sort((p, q) => p.y - q.y);
       for (let i = 1; i < points.length; i++) {

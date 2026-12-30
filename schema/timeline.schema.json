@@ -143,7 +143,7 @@
         },
         "lunation": {
           "type": "number",
-          "exclusiveMinimum": 0,
+          "minimum": 1,
           "description": "lunar only. Mean length of a month in days, e.g. 39.5. Month n starts on day floor(n * lunation) after the zero point."
         },
         "monthsPerYear": {
@@ -158,7 +158,7 @@
         },
         "nominalYearDays": {
           "type": "number",
-          "exclusiveMinimum": 0,
+          "minimum": 1,
           "description": "observed only. Expected length of a year, used between and beyond anchors."
         },
         "anchors": {
