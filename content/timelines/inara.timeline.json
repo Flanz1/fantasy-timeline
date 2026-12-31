@@ -17802,7 +17802,7 @@
           "value": "889PA, the Jakubine Speculum"
         }
       ],
-      "wiki": "Cultures & Traditions/Traditions/Speculum Regni"
+      "wiki": "Cultures & Traditions/Codes Of Law/Speculum Regni"
     },
     {
       "id": "zazir-ibn-brahmis",
@@ -19744,6 +19744,46 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Sertovan Nations/Revelle"
     },
     {
+      "id": "arngil-i",
+      "name": "Arngil I",
+      "start": "774PA",
+      "end": "820PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "774PA, Korsfall"
+        },
+        {
+          "label": "Died",
+          "value": "820PA, Korsfall"
+        },
+        {
+          "label": "Epithet",
+          "value": "the Judge"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Meadrath"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Meadrath"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Kor"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil I"
+    },
+    {
       "id": "twins-war",
       "name": "Twins War",
       "start": "780PA",
@@ -20883,6 +20923,34 @@
       "wiki": "Nation Entries/Nations of Nirydia/Khaganates of the Steppe/Gökol Khaganate"
     },
     {
+      "id": "assize-of-korsfall-compiles-the-codex-meadiae",
+      "name": "Assize of Korsfall, summoned by Arngil I, compiles the Codex Meadiae",
+      "start": "803PA",
+      "end": "806PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "fields": [
+        {
+          "label": "Compiled by",
+          "value": "the Assize of Korsfall"
+        },
+        {
+          "label": "Compiled",
+          "value": "803PA to 806PA"
+        },
+        {
+          "label": "Revised",
+          "value": "914PA to 917PA by Paul Krumbrunn"
+        },
+        {
+          "label": "Valid in",
+          "value": "Meadrath"
+        }
+      ],
+      "wiki": "Cultures & Traditions/Codes Of Law/Codex Meadiae"
+    },
+    {
       "id": "invention-of-the-ottian-gun",
       "name": "Invention of the Ottian Gun",
       "start": "803PA",
@@ -21160,6 +21228,15 @@
       "importance": 1
     },
     {
+      "id": "prince-siegesmar-von-kor-dies-in-a-hunting-accident",
+      "name": "Prince Siegesmar von Kor dies in a hunting accident",
+      "start": "812PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil I"
+    },
+    {
       "id": "ahrmiz-saceren-becomes-lord-elect-of-kulum",
       "name": "Ahrmiz Saceren becomes Lord-Elect of Kulum",
       "start": "812PA",
@@ -21289,6 +21366,15 @@
       "wiki": "Politics/International Treaties/Treaty of Danipol"
     },
     {
+      "id": "death-of-prince-korman-the-only-child-of-king-arngil-i",
+      "name": "Death of Prince Korman, the only child of King Arngil I",
+      "start": "815PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil I"
+    },
+    {
       "id": "gorm-of-syttr",
       "name": "Gorm of Syttr",
       "start": "~815PA",
@@ -21378,6 +21464,15 @@
       "importance": 1
     },
     {
+      "id": "prince-torvald-von-kor-dies-at-roiberg-as-warden-of-the",
+      "name": "Prince Torvald von Kor dies at Roiberg as Warden of the western border",
+      "start": "819PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil I"
+    },
+    {
       "id": "fall-of-kulum",
       "name": "Fall of Kulum",
       "start": "820PA",
@@ -21397,12 +21492,12 @@
     },
     {
       "id": "margaret-ii-von-kor-becomes-queen-of-meadrath",
-      "name": "Margaret II von Kor becomes Queen of Meadrath",
+      "name": "Death of King Arngil I, his sister Margaret II von Kor becomes Queen of Meadrath",
       "start": "820PA",
       "track": "ilrakhan",
       "category": "politics",
       "importance": 1,
-      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Meadrath"
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil I"
     },
     {
       "id": "andre",
@@ -23260,6 +23355,38 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Cevoli Nations/Albesan"
     },
     {
+      "id": "paul-krumbrunn",
+      "name": "Paul Krumbrunn",
+      "start": "862PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Occupation",
+          "value": "Royal Deacon of Meadrath; Baron of Krumbrunn"
+        },
+        {
+          "label": "Born",
+          "value": "862PA, Krumbrunn"
+        },
+        {
+          "label": "Died",
+          "value": "alive"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Meadrath"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Government Officials/Paul Krumbrunn"
+    },
+    {
       "id": "lorana",
       "name": "Lorana",
       "start": "859PA",
@@ -23837,7 +23964,7 @@
     {
       "id": "odrick-von-fulmer",
       "name": "Odrick von Fulmer",
-      "start": "867PA",
+      "start": "873PA",
       "ongoing": true,
       "track": "ilrakhan",
       "category": "person",
@@ -23845,7 +23972,7 @@
       "fields": [
         {
           "label": "Born",
-          "value": "867PA, Fulmer"
+          "value": "873PA, Fulmer"
         },
         {
           "label": "Died",
@@ -28308,6 +28435,15 @@
       "wiki": "Organisations/Political Institutions/Royal Congress"
     },
     {
+      "id": "paul-krumbrunn-becomes-royal-deacon-of-meadrath",
+      "name": "Paul Krumbrunn becomes Royal Deacon of Meadrath",
+      "start": "898PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Government Officials/Paul Krumbrunn"
+    },
+    {
       "id": "battle-of-new-reeds",
       "name": "Battle of New Reeds, Edmond du Gritin slays Megora Hios, the Great Evoker",
       "start": "898PA",
@@ -28989,6 +29125,15 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Magda Bazena Nib"
     },
     {
+      "id": "royal-deacon-paul-krumbrunn-prevents-the-dissolution-of-the",
+      "name": "Royal Deacon Paul Krumbrunn prevents the dissolution of the Royal Congress of Meadrath",
+      "start": "911PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Government Officials/Paul Krumbrunn"
+    },
+    {
       "id": "following-an-assassination-attempt-perrin-diar-is",
       "name": "Following an assassination attempt, Perrin Diar is granted protection by Kyan Treffyn Effel of Ballina",
       "start": "912PA",
@@ -29157,6 +29302,22 @@
       "category": "learning",
       "importance": 1,
       "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Bianca di Mindano#The Rings of the Strait"
+    },
+    {
+      "id": "second-assize-of-korsfall-revises-the-codex-meadiae",
+      "name": "Queen Gisela IV summons the Second Assize of Korsfall, led by Paul Krumbrunn, which revises the Codex Meadiae",
+      "start": "914PA",
+      "end": "917PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Revised",
+          "value": "914PA to 917PA by Paul Krumbrunn"
+        }
+      ],
+      "wiki": "Cultures & Traditions/Codes Of Law/Codex Meadiae"
     },
     {
       "id": "cartographer-viande-jeh-kaldin-publishes-his-atlas-of",
