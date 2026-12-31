@@ -20904,6 +20904,38 @@
       "wiki": "Organisations/Knightly Orders/Knights of the Trident"
     },
     {
+      "id": "gellard-inker",
+      "name": "Gellard Inker",
+      "start": "~802PA",
+      "end": "856PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 802PA, Dellweid, Lesmere"
+        },
+        {
+          "label": "Died",
+          "value": "winter 856PA, Korsfall"
+        },
+        {
+          "label": "Epithet",
+          "value": "the Ink Baron"
+        },
+        {
+          "label": "Occupation",
+          "value": "Drost of Meadrath, Baron of Kleefurt, Minister of the Church"
+        },
+        {
+          "label": "Culture",
+          "value": "Kranmer Human"
+        }
+      ],
+      "wiki": "Dramatis Personae/Government Officials/Gellard Inker"
+    },
+    {
       "id": "gokol-khaganate",
       "name": "Gökol Khaganate",
       "start": "~802PA",
@@ -21455,6 +21487,46 @@
       "category": "faith",
       "importance": 1,
       "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Barzin"
+    },
+    {
+      "id": "arngil-ii",
+      "name": "Arngil II",
+      "start": "~817PA",
+      "end": "858PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "c. 817PA, Korsfall"
+        },
+        {
+          "label": "Died",
+          "value": "autumn 858PA, Fort Kranig, Lesmere"
+        },
+        {
+          "label": "Epithet",
+          "value": "the Winter King"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Meadrath"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Meadrath"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Kor"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
     },
     {
       "id": "pact-of-orenburg-is-declared-by-the-original-orenburg",
@@ -23092,7 +23164,7 @@
     {
       "id": "battle-of-the-bay",
       "name": "Battle of the Bay",
-      "start": "852PA",
+      "start": "851PA",
       "parent": "war-of-horn-and-fang",
       "track": "ilrakhan",
       "category": "war",
@@ -23145,7 +23217,7 @@
     },
     {
       "id": "dance-of-husks-in-southern-vihr-and-most-dominantly",
-      "name": "\"Dance of Husks\" in southern Vihr and most dominantly affects Garmeley, central and southern Ur and the lands around the Stormy Sea, slowly reaches Cevolia but doesn't seem to be as effective in the northern lands",
+      "name": "\"Dance of Husks\" in southern Vihr and most dominantly affects Garmeley, central and southern Ur and the lands around the Stormy Sea, slowly reaches Cevolia but doesn't seem to be as effective in the northern lands, where Meadrath closes its harbours",
       "start": "854PA",
       "parent": "dance-of-husks",
       "track": "ilrakhan",
@@ -23228,6 +23300,15 @@
       "wiki": "Religions/Gethric Faith/Gethricism"
     },
     {
+      "id": "gellard-inker-the-drost-of-meadrath-is-beheaded-for",
+      "name": "Gellard Inker, the Drost of Meadrath, is beheaded for treason at Korsfall",
+      "start": "856PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Government Officials/Gellard Inker"
+    },
+    {
       "id": "the-risen-reef-dominion-completes-its-ascension-process",
       "name": "The Risen Reef Dominion completes its ascension process to the surface",
       "start": "857PA",
@@ -23307,7 +23388,8 @@
       "start": "858PA",
       "track": "ilrakhan",
       "category": "politics",
-      "importance": 1
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
     },
     {
       "id": "the-dwarf-bazur-becomes-the-final-bearer-of-the-seal-of",
