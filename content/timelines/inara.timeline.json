@@ -23754,6 +23754,46 @@
       "wiki": "Dramatis Personae/Religious Figures/Contemporary/White Sister"
     },
     {
+      "id": "gisela-iii",
+      "name": "Gisela III \"the Kind\"",
+      "start": "862PA",
+      "end": "910PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "February 862PA, Korsfall"
+        },
+        {
+          "label": "Died",
+          "value": "autumn 910PA, Korsfall"
+        },
+        {
+          "label": "Epithet",
+          "value": "the Kind"
+        },
+        {
+          "label": "Occupation",
+          "value": "Queen of Meadrath"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Meadrath"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Kor"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela III"
+    },
+    {
       "id": "droil-is-granted-nominal-autonomy-under-the-crown-of",
       "name": "Droil is granted nominal autonomy under the Crown of Tintarol to appease Independence movements",
       "start": "863PA",
@@ -23821,6 +23861,46 @@
         }
       ],
       "wiki": "Dramatis Personae/Religious Figures/Contemporary/Timothy Mevan"
+    },
+    {
+      "id": "gishard-the-antlerknight",
+      "name": "Gishard von Kor, \"the Antlerknight\"",
+      "start": "863PA",
+      "end": "917PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "January 863PA, Korsfall"
+        },
+        {
+          "label": "Died",
+          "value": "winter 917PA, Swanrise"
+        },
+        {
+          "label": "Epithet",
+          "value": "the Antlerknight"
+        },
+        {
+          "label": "Occupation",
+          "value": "Prince of Meadrath, commander of the household cavalry, Count of Turv"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Meadrath"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Kor, von Hard"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gishard the Antlerknight"
     },
     {
       "id": "qarzi-diplomats-successfully-establish-an-embassy-on",
@@ -26680,6 +26760,15 @@
       "wiki": "Dramatis Personae/Explorers & Pirates/Kylian Juz"
     },
     {
+      "id": "prince-gishard-kneels-before-gisela-iii-at-the-lists-of",
+      "name": "Prince Gishard kneels before Gisela III at the Lists of Lake Rog, end of the contested accession in Meadrath",
+      "start": "886PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gisela III"
+    },
+    {
       "id": "mikael-bivaldi-slays-the-troll-of-tirbridge",
       "name": "Mikael Bivaldi slays the Troll of Tirbridge",
       "start": "887PA",
@@ -27488,6 +27577,15 @@
         }
       ],
       "wiki": "Dramatis Personae/Explorers & Pirates/Karlaz the Razor"
+    },
+    {
+      "id": "jean-du-jera-marries-gisela-iii",
+      "name": "Jean du Jera marries Gisela III at Jera and becomes Prince-Consort",
+      "start": "890PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Contemporary/Jean du Jera"
     },
     {
       "id": "great-charter-of-891-in-blijgrat",
@@ -28344,12 +28442,12 @@
     },
     {
       "id": "war-of-896-turv-passes-from-gelmsburg-to-gisvale-after",
-      "name": "War of 896, Turv passes from Gelmsburg to Gisvale after a coup in the city, backed by the Archduke, and the march of his knights",
+      "name": "Conquest of Turv, the city passes from Gelmsburg to Gisvale after a coup backed by the Archduke and the march of his knights under Prince Gishard von Kor, who becomes the first Count of Turv and founds the House von Hard",
       "start": "896PA",
       "track": "ilrakhan",
       "category": "war",
       "importance": 2,
-      "wiki": "Politics/Wars and Conflicts/War of 896"
+      "wiki": "Politics/Wars and Conflicts/Conquest of Turv"
     },
     {
       "id": "the-yadu-khaganate-is-the-last-of-the-great-khaganates",
@@ -29745,6 +29843,15 @@
       "track": "ilrakhan",
       "importance": 1,
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Korman van Schipwig"
+    },
+    {
+      "id": "death-of-gishard-von-kor-the-antlerknight",
+      "name": "Death of Gishard von Kor, the Antlerknight, his daughter Fiara Margaret von Hard becomes Countess of Turv",
+      "start": "917PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gishard the Antlerknight"
     },
     {
       "id": "independence-movements-grow-once-again-in-droil",
