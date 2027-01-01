@@ -21175,6 +21175,15 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Trykkerogi Nations/Bykmali Nations/Tversby"
     },
     {
+      "id": "storm-of-806-extinguishes-the-old-candle-of-schipwig",
+      "name": "The storm of 806PA puts out the fire of the Old Candle at Schipwig, eleven ships are lost on the bar",
+      "start": "806PA",
+      "track": "ilrakhan",
+      "category": "disaster",
+      "importance": 1,
+      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Schipwig"
+    },
+    {
       "id": "jaime-di-dilin",
       "name": "Jaime di Dilin",
       "start": "~806PA",
@@ -29451,6 +29460,15 @@
       "track": "nirydia",
       "category": "politics",
       "importance": 1
+    },
+    {
+      "id": "jan-van-de-spiegel-is-elected-stadtholder-of-the-blijgrat-league",
+      "name": "The Council of Cities votes Stadtholder Willem van Barnevelt out of office, Jan van de Spiegel is elected Stadtholder of the Blijgrat League",
+      "start": "909PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 2,
+      "wiki": "Cities, Locations & Wonders/Cities/Meadi Cities/Schipwig"
     },
     {
       "id": "vorellan-wars",
