@@ -25331,6 +25331,16 @@
       "wiki": "Timeline/Yoresong Crisis"
     },
     {
+      "id": "kedax-kin-is-destroyed-and-ott-seals-the-grand-way",
+      "name": "The Gnomish complex at Kedax Kin is destroyed and Ott seals the Grand Way through the Kortopis",
+      "start": "879PA",
+      "parent": "yoresong-crisis",
+      "track": "ilrakhan",
+      "category": "disaster",
+      "importance": 1,
+      "wiki": "Timeline/Yoresong Crisis"
+    },
+    {
       "id": "the-gri-zi-taar-is-officially-recognised-as-a-subject",
       "name": "The Gri zi Taar is officially recognised as a subject under the protection of the Crown of Vihr by Ras Orian II",
       "start": "879PA",
@@ -25532,6 +25542,16 @@
       "category": "war",
       "importance": 1,
       "wiki": "Timeline/Yoresong Crisis#Meadoi"
+    },
+    {
+      "id": "the-town-of-yorfyn-is-found-empty",
+      "name": "The town of Yorfyn is found empty, more than ten thousand are lost",
+      "start": "880PA",
+      "parent": "yoresong-crisis",
+      "track": "ilrakhan",
+      "category": "disaster",
+      "importance": 1,
+      "wiki": "Timeline/Yoresong Crisis"
     },
     {
       "id": "new-fryd-is-founded-in-the-new-world-on-the-north",
