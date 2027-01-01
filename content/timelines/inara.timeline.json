@@ -21529,6 +21529,46 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
     },
     {
+      "id": "gilmar-i",
+      "name": "Gilmar I",
+      "start": "835PA",
+      "end": "885PA",
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "summer 835PA, Fort Kranig, Lesmere"
+        },
+        {
+          "label": "Died",
+          "value": "885PA, Korsfall"
+        },
+        {
+          "label": "Epithet",
+          "value": "Dragonblood"
+        },
+        {
+          "label": "Occupation",
+          "value": "King of Meadrath"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Meadrath"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Kor"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gilmar I"
+    },
+    {
       "id": "pact-of-orenburg-is-declared-by-the-original-orenburg",
       "name": "Pact of Orenburg is declared by the original Orenburg Nine",
       "start": "817PA",
@@ -21785,6 +21825,26 @@
       "track": "ilrakhan",
       "category": "war",
       "importance": 1
+    },
+    {
+      "id": "dame-eirlys-of-kavis-deters-a-meadi-column-at-afgillion",
+      "name": "Dame Eirlys of Kavis deters a Meadi column at Afgillion for nine days with eighty men",
+      "start": "826PA",
+      "parent": "meadi-othiri-war",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Organisations/Knightly Orders/Knights of the Green Tree"
+    },
+    {
+      "id": "meadi-knights-cross-pawtyr-forest",
+      "name": "Meadi knights cross Pawtyr Forest under Therry du Rux, nearly a third of the battalion is lost",
+      "start": "826PA",
+      "parent": "meadi-othiri-war",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Politics/Wars and Conflicts/Meadi Othiri War"
     },
     {
       "id": "rivalt-du-chian-is-exchanged-for-sir-berengar-harffan",
@@ -23383,6 +23443,16 @@
       "wiki": "Nation Entries/Nations of Ilrakhan/Vihri Nations/Vihr"
     },
     {
+      "id": "gilmar-i-storms-fort-dilwatch-and-becomes-known-as-dragonblood",
+      "name": "Gilmar I of Meadrath storms Fort Dilwatch over the frozen sea and becomes known as Dragonblood",
+      "start": "863PA",
+      "parent": "war-of-horn-and-fang",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 2,
+      "wiki": "Politics/Wars and Conflicts/War of Horn and Fang"
+    },
+    {
       "id": "death-of-king-arngil-ii-von-kor-and-accession-of-gilmar",
       "name": "Death of King Arngil II von Kor and accession of Gilmar I",
       "start": "858PA",
@@ -23991,6 +24061,15 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Politics/Wars and Conflicts/War of Horn and Fang"
+    },
+    {
+      "id": "gilmar-i-dismisses-the-last-drost-of-meadrath",
+      "name": "Gilmar I dismisses the last Drost of Meadrath",
+      "start": "867PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Organisations/Political Institutions/Royal Congress"
     },
     {
       "id": "emirate-of-tusul",
@@ -25954,8 +26033,8 @@
     },
     {
       "id": "gisela-iii-the-kind-becomes-queen-of-meadrath",
-      "name": "Gisela III the Kind becomes Queen of Meadrath",
-      "start": "883PA",
+      "name": "Death of King Gilmar I von Kor, Gisela III the Kind becomes Queen of Meadrath",
+      "start": "885PA",
       "track": "ilrakhan",
       "category": "politics",
       "importance": 2,
