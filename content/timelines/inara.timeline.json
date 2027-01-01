@@ -24504,6 +24504,15 @@
       "wiki": "Dramatis Personae/Government Officials/Inquisitioners/Darvid Maerlon"
     },
     {
+      "id": "gilmar-i-holds-the-first-lists-of-lake-rog",
+      "name": "Gilmar I of Meadrath holds the first Lists of Lake Rog",
+      "start": "869PA",
+      "track": "ilrakhan",
+      "category": "founding",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gilmar I"
+    },
+    {
       "id": "8th-war-of-baeling-succession",
       "name": "8th War of Baeling Succession",
       "start": "870PA",
@@ -25810,6 +25819,16 @@
       "wiki": "Timeline/Yoresong Crisis#The Fellward"
     },
     {
+      "id": "huners-war",
+      "name": "Huners War",
+      "start": "881PA",
+      "end": "882PA",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 2,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gishard the Antlerknight"
+    },
+    {
       "id": "astral-space-by-carassa-al-kael-is-published-in-elven",
       "name": "\"Astral Space\" by Carassa al-Kael, is published in elven, gnomish and meadi simultaneously",
       "start": "881PA",
@@ -25995,6 +26014,16 @@
       "category": "politics",
       "importance": 1,
       "wiki": "Timeline/Yoresong Crisis#Aftermath and Legacy"
+    },
+    {
+      "id": "gishard-von-kor-defeats-mortimer-vom-aal-at-gresel",
+      "name": "Prince Gishard von Kor defeats Mortimer vom Aal, \"the Leech\", at Gresel",
+      "start": "882PA",
+      "parent": "huners-war",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gishard the Antlerknight"
     },
     {
       "id": "kur-pharabal-becomes-the-9th-karnak-of-gaal",
@@ -26256,6 +26285,15 @@
       "category": "learning",
       "importance": 1,
       "wiki": "Dramatis Personae/Scholars & Mages/Historical/Abelard von Fulmer#Work"
+    },
+    {
+      "id": "gishard-von-kor-marries-elisabeth-van-hevn",
+      "name": "Prince Gishard von Kor, the Antlerknight, marries Elisabeth van Hevn, the Pearl of Hevn",
+      "start": "884PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Gishard the Antlerknight"
     },
     {
       "id": "fernando-belaquez",
