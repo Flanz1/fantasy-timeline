@@ -24906,7 +24906,7 @@
     {
       "id": "jean-du-jera",
       "name": "Jean du Jera",
-      "start": "875PA",
+      "start": "865PA",
       "ongoing": true,
       "track": "ilrakhan",
       "category": "person",
@@ -24914,7 +24914,7 @@
       "fields": [
         {
           "label": "Born",
-          "value": "875PA, Jera"
+          "value": "865PA, Jera"
         },
         {
           "label": "Occupation",
@@ -28603,6 +28603,15 @@
       "category": "founding",
       "importance": 2,
       "wiki": "Organisations/Political Institutions/Royal Congress"
+    },
+    {
+      "id": "crown-prince-guillaume-von-kor-the-fourteen-year-old",
+      "name": "Crown Prince Guillaume von Kor, the fourteen year old heir of Gisela III, dies after running into a door lintel",
+      "start": "907PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Contemporary/Heads of State/Gisela IV"
     },
     {
       "id": "paul-krumbrunn-becomes-royal-deacon-of-meadrath",
