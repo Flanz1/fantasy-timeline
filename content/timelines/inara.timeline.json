@@ -25321,6 +25321,16 @@
       "wiki": "Politics/Political Periods and Eras/Crisis of the Untouched"
     },
     {
+      "id": "yoresong-crisis",
+      "name": "Yoresong Crisis",
+      "start": "879PA",
+      "end": "880PA",
+      "track": "ilrakhan",
+      "category": "disaster",
+      "importance": 3,
+      "wiki": "Timeline/Yoresong Crisis"
+    },
+    {
       "id": "the-gri-zi-taar-is-officially-recognised-as-a-subject",
       "name": "The Gri zi Taar is officially recognised as a subject under the protection of the Crown of Vihr by Ras Orian II",
       "start": "879PA",
@@ -25512,6 +25522,16 @@
         }
       ],
       "wiki": "Dramatis Personae/Government Officials/Eryl Rimond"
+    },
+    {
+      "id": "battle-of-meadoi",
+      "name": "Battle of Meadoi",
+      "start": "880PA",
+      "parent": "yoresong-crisis",
+      "track": "ilrakhan",
+      "category": "war",
+      "importance": 1,
+      "wiki": "Timeline/Yoresong Crisis#Meadoi"
     },
     {
       "id": "new-fryd-is-founded-in-the-new-world-on-the-north",
@@ -25752,6 +25772,24 @@
       "wiki": "Dramatis Personae/Heroes & Adventurers/Adventuring Parties/Piero & Friends/Piero Digolo"
     },
     {
+      "id": "korsfall-college-creates-the-fellward",
+      "name": "Korsfall College creates the Fellward, a chair for the study of the supernatural; Nicolas Imelin is its first head",
+      "start": "881PA",
+      "track": "ilrakhan",
+      "category": "learning",
+      "importance": 1,
+      "wiki": "Timeline/Yoresong Crisis#The Fellward"
+    },
+    {
+      "id": "tancredis-pass-is-discovered-in-the-kortopis",
+      "name": "Tancredis Pass is discovered in the Kortopis by an expedition under Tancredi Bargio",
+      "start": "881PA",
+      "track": "ilrakhan",
+      "category": "discovery",
+      "importance": 1,
+      "wiki": "Timeline/Yoresong Crisis#The Fellward"
+    },
+    {
       "id": "astral-space-by-carassa-al-kael-is-published-in-elven",
       "name": "\"Astral Space\" by Carassa al-Kael, is published in elven, gnomish and meadi simultaneously",
       "start": "881PA",
@@ -25928,6 +25966,15 @@
         }
       ],
       "wiki": "Dramatis Personae/Merchants &  Criminals/Gislif Mellwing"
+    },
+    {
+      "id": "ott-reopens-the-grand-way",
+      "name": "Ott opens the Grand Way again after the quarantine of the west",
+      "start": "882PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Timeline/Yoresong Crisis#Aftermath and Legacy"
     },
     {
       "id": "kur-pharabal-becomes-the-9th-karnak-of-gaal",
