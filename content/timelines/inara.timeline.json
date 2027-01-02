@@ -28997,6 +28997,74 @@
       "wiki": "Organisations/Political Institutions/Royal Congress"
     },
     {
+      "id": "renard-du-jera",
+      "name": "Renard Jeskir du Jera",
+      "start": "899PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "899PA, Korsfall"
+        },
+        {
+          "label": "Occupation",
+          "value": "Heir to the Archduchy of Dirneux, envoy of the Archduke"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Archduchy of Dirneux, Kingdom of Meadrath"
+        },
+        {
+          "label": "Culture",
+          "value": "High Meadmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "du Jera"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Contemporary/Renard du Jera"
+    },
+    {
+      "id": "gilmar-philippe",
+      "name": "Gilmar Philippe von Kor",
+      "start": "902PA",
+      "ongoing": true,
+      "track": "ilrakhan",
+      "category": "person",
+      "importance": 1,
+      "fields": [
+        {
+          "label": "Born",
+          "value": "902PA, Korsfall"
+        },
+        {
+          "label": "Epithet",
+          "value": "Golden Philippe"
+        },
+        {
+          "label": "Occupation",
+          "value": "Prince of Meadrath"
+        },
+        {
+          "label": "Allegiance",
+          "value": "Meadrath"
+        },
+        {
+          "label": "Culture",
+          "value": "Rhilmer Human"
+        },
+        {
+          "label": "Dynasty",
+          "value": "von Kor"
+        }
+      ],
+      "wiki": "Dramatis Personae/Political Figures/Contemporary/Gilmar Philippe"
+    },
+    {
       "id": "crown-prince-guillaume-von-kor-the-fourteen-year-old",
       "name": "Crown Prince Guillaume von Kor, the fourteen year old heir of Gisela III, dies after running into a door lintel",
       "start": "907PA",
@@ -30132,6 +30200,15 @@
       "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Hannah Verick#Rector and Retirement"
     },
     {
+      "id": "prince-gilmar-philippe-von-kor-marries-caterina-di-battvia",
+      "name": "Prince Gilmar Philippe von Kor marries Caterina di Battvia",
+      "start": "919PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Contemporary/Gilmar Philippe"
+    },
+    {
       "id": "korsfall-lifts-the-ban-on-enchantment-magics-going",
       "name": "Korsfall lifts the ban on Enchantment Magics, going against the Wermian Accords",
       "start": "920PA",
@@ -30404,6 +30481,15 @@
       "wiki": "Politics/Wars and Conflicts/Garmish Succession Crisis#923PA: The Outbreak"
     },
     {
+      "id": "renard-du-jera-arrives-in-dueren-as-the-first-member-of-the",
+      "name": "Renard du Jera arrives in Dueren as the first member of the Meadi royal bloodline in the New World",
+      "start": "923PA",
+      "track": "aisligos",
+      "category": "discovery",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Contemporary/Renard du Jera"
+    },
+    {
       "id": "discovery-of-sirenna",
       "name": "The Voyage of the Cylla and discovery of Sirenna",
       "start": "924PA",
@@ -30448,6 +30534,15 @@
       "category": "learning",
       "importance": 1,
       "wiki": "Dramatis Personae/Scholars & Mages/Contemporary/Fernando Belaquez#Findings"
+    },
+    {
+      "id": "renard-du-jera-is-wounded-when-he-discovers-the-nest-of-the",
+      "name": "Renard du Jera is wounded when he discovers the nest of the Triarog on Giselland",
+      "start": "924PA",
+      "track": "aisligos",
+      "category": "discovery",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Contemporary/Renard du Jera"
     },
     {
       "id": "rylla-is-captured-by-lord-eric-zallon-of-almersport-and",
