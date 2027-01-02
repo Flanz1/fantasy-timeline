@@ -23471,6 +23471,114 @@
       "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
     },
     {
+      "id": "prince-arngil-von-kor-is-sent-to-schipwig",
+      "name": "Prince Arngil von Kor is sent to Schipwig to finish his education",
+      "start": "830PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
+    },
+    {
+      "id": "prince-arngil-von-kor-marries-antonia-von-kran",
+      "name": "Prince Arngil von Kor marries Antonia von Kran, daughter of the Duke of Lesmere",
+      "start": "834PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
+    },
+    {
+      "id": "lennart-von-kran-dies-in-the-cells-of-uhl",
+      "name": "Lennart von Kran dies in the cells of Uhl, the Vihri send a bill for the coffin to Dellweid",
+      "start": "837PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
+    },
+    {
+      "id": "thorsten-von-firsberg-marries-klara-von-kor",
+      "name": "Thorsten von Firsberg marries Klara von Kor, sister of Prince Arngil",
+      "start": "~840PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
+    },
+    {
+      "id": "death-of-giselher-i-arngil-ii-becomes-king-of-meadrath",
+      "name": "Death of King Giselher I von Kor, Arngil II the Winter King becomes King of Meadrath",
+      "start": "841PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
+    },
+    {
+      "id": "gellard-inker-becomes-drost-of-meadrath",
+      "name": "Gellard Inker replaces Count Anselm von Mussling as Drost of Meadrath",
+      "start": "842PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
+    },
+    {
+      "id": "death-of-rosalind-von-lindfalls-the-queen-mother",
+      "name": "Death of Rosalind von Lindfalls, the Queen-Mother of Meadrath",
+      "start": "846PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
+    },
+    {
+      "id": "arngil-ii-grants-the-barony-of-kleefurt-to-gellard-inker",
+      "name": "Arngil II grants the barony of Kleefurt on the Lind to Gellard Inker",
+      "start": "846PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
+    },
+    {
+      "id": "inquiry-into-the-fiefs-in-meadrath",
+      "name": "Inquiry into the Fiefs, royal commissioners demand that every lord of Meadrath shows the title to his land",
+      "start": "848PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
+    },
+    {
+      "id": "von-munspoet-warns-arngil-ii-against-war-over-uhl",
+      "name": "Ludger von Munspoet warns Arngil II that a war over Uhl would last some fifteen years, the report is filed",
+      "start": "850PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
+    },
+    {
+      "id": "drost-inker-closes-the-northern-harbours-of-meadrath",
+      "name": "The Drost closes the northern harbours of Meadrath against the Dance of Husks",
+      "start": "854PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
+    },
+    {
+      "id": "princess-mathilda-von-kor-marries-burkhard-von-buhr",
+      "name": "Princess Mathilda von Kor marries Burkhard von Buhr, Duke of Wargel, at Fort Kranig",
+      "start": "857PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Historical/Meadi & Weadi Royals/Arngil II"
+    },
+    {
       "id": "the-dwarf-bazur-becomes-the-final-bearer-of-the-seal-of",
       "name": "The Dwarf Bazur becomes the final Bearer of the Seal of Ran",
       "start": "858PA",
