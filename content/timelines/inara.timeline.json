@@ -29024,6 +29024,10 @@
         {
           "label": "Dynasty",
           "value": "du Jera"
+        },
+        {
+          "label": "Spouse",
+          "value": "Alais du Gritin (from 925PA)"
         }
       ],
       "wiki": "Dramatis Personae/Political Figures/Contemporary/Renard du Jera"
@@ -29060,6 +29064,10 @@
         {
           "label": "Dynasty",
           "value": "von Kor"
+        },
+        {
+          "label": "Spouse",
+          "value": "Caterina di Battvia (from 919PA)"
         }
       ],
       "wiki": "Dramatis Personae/Political Figures/Contemporary/Gilmar Philippe"
@@ -30562,6 +30570,24 @@
       "category": "war",
       "importance": 2,
       "wiki": "Dramatis Personae/Heroes & Adventurers/Historical Figures/Rylla"
+    },
+    {
+      "id": "bernard-du-gritin-of-wynvale-abdicates-in-favour-of-isaure",
+      "name": "Margrave Bernard du Gritin of Wynvale abdicates in favour of his daughter Isaure",
+      "start": "925PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Nation Entries/Nations of Ilrakhan/Meadi Nations/Wynvale"
+    },
+    {
+      "id": "renard-du-jera-marries-alais-du-gritin",
+      "name": "Renard du Jera marries Alais du Gritin, sister of the Margravine of Wynvale",
+      "start": "925PA",
+      "track": "ilrakhan",
+      "category": "politics",
+      "importance": 1,
+      "wiki": "Dramatis Personae/Political Figures/Contemporary/Renard du Jera"
     },
     {
       "id": "battle-of-jestrick-fields",
